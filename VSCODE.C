@@ -1,13 +1,16 @@
 /*
- * ED.C - ED : editeur de texte pour MS-DOS avec retour automatique
- *         a la ligne, pour des fichiers de plusieurs Mo
+ * VSCODE.C - VSCODE : editeur de sources C pour MS-DOS
+ *
+ * Tire d'ED 5.0.2 (https://github.com/olivier256/ED), dont il garde le
+ * moteur et l'ergonomie. Les lignes ne sont jamais coupees : l'affichage
+ * defile de cote.
  *
  * Limites : environ 500ko en m‚moire conventionnelle,
  *           8Mo en m‚moire pagin‚e (HIMEM.SYS /NUMHANDLES=128)
  *           Prevoir environ trois fois la taille du texte en m‚moire
  *
  * Compilation (Turbo C 2.0, modele small) : voir MAKE.BAT
- * Usage : ED [fichier]
+ * Usage : VSCODE [fichier]
  *
  * Boucle principale : on lit une touche, on l'execute, et on ne
  * redessine que s'il ne reste plus de touche en attente. Les
@@ -18,7 +21,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "ed.h"
+#include "vscode.h"
 
 unsigned _heaplen = 1024;       /* tas proche : presque inutilise */
 unsigned _stklen = 4096;      /* boites de dialogue imbriquees */
@@ -27,7 +30,7 @@ static pos_t cur = 0;           /* position du curseur */
 static pos_t anchor = NOPOS;    /* autre bout de la selection */
 static pos_t top = 0;           /* debut de la rangee en haut d'ecran */
 static pos_t curpara = 1, npara = 1, clipnl = 0;
-static int goal = -1;           /* colonne visee par Haut/Bas */
+static long goal = -1;          /* colonne visee par Haut/Bas */
 static int insmode = 1, dirty = 0, neednorm = 0, quit = 0;
 static int asdirty = 0;          /* modifie depuis la derniere sauvegarde auto */
 static unsigned long lastsave = 0, lastkey = 0;   /* tops d'horloge */
@@ -36,8 +39,8 @@ static unsigned long lastsave = 0, lastkey = 0;   /* tops d'horloge */
 #define T_PAUSE  36L            /* ...apres 2 s sans frappe... */
 #define T_FORCE  2184L          /* ...ou au bout de 120 s quoi qu'il arrive */
 #define T_MSG    55L            /* 3 s : duree d'un message d'information */
-static int trows;               /* rangees de texte */
-static int crow = 0, ccol = 0;  /* curseur a l'ecran */
+static int trows = TROWS;       /* rangees de texte affichees (TROWS au plus) */
+static int crow = 0, ccol = 0;  /* curseur, dans la zone de texte */
 static char fname[81];
 static char *msg = 0;           /* message de la ligne du bas, ou 0 */
 static int msg_warn = 0;        /* avertissement (rouge) et non information */
@@ -48,6 +51,21 @@ static char repstr[64];         /* texte de remplacement */
 static int f_case = 0, f_word = 0;  /* differencier la casse, mot entier */
 static int bar_hot = 0;         /* Alt enfonce : lettres d'acces des menus allumees */
 static pos_t rs[4 * SROWS + 1];
+
+/* Entier non signe en decimal ; rend la fin de la chaine */
+static char *utos(unsigned long v, char *d)
+{
+    char t[11];
+    int n = 0;
+
+    do {
+        t[n++] = (char)('0' + (int)(v % 10));
+        v /= 10;
+    } while (v);
+    while (n) *d++ = t[--n];
+    *d = 0;
+    return d;
+}
 
 /*
  * Message dans la ligne du bas (la bordure du cadre, remplacee un
@@ -70,7 +88,7 @@ static int on_break(void)
 /*
  * Erreur critique (disquette absente, disque protege...) : on repond
  * "Echec" a DOS, qui rend une erreur a open()/write(). Sans cela, DOS
- * proposerait "Abandonner", qui tuerait ED sans liberer l'EMS.
+ * proposerait "Abandonner", qui tuerait VSCODE sans liberer l'EMS.
  */
 static int on_crit(void)    /* les 4 parametres passes par harderr() sont ignores */
 {
@@ -433,6 +451,73 @@ static void type_char(int c)
     neednorm = 1;
 }
 
+/* Le nom du document, sans le chemin */
+static char *base_name(void)
+{
+    char *p, *base = fname;
+
+    for (p = fname; *p; p++)
+        if (*p == '\\' || *p == '/' || *p == ':') base = p + 1;
+    return base;
+}
+
+/* MAKEFILE, MAKEFILE.*, *.MAK : MAKE exige de vraies tabulations */
+static int real_tabs(void)
+{
+    static char mk[] = "MAKEFILE";
+    char *b = base_name();
+    int i, n = strlen(b);
+
+    for (i = 0; mk[i] && (b[i] & 0xDF) == mk[i]; i++)
+        ;
+    if (!mk[i] && (b[i] == 0 || b[i] == '.')) return 1;
+    return n > 4 && b[n - 4] == '.' && (b[n - 3] & 0xDF) == 'M' &&
+           (b[n - 2] & 0xDF) == 'A' && (b[n - 1] & 0xDF) == 'K';
+}
+
+/* Tab : des espaces jusqu'au prochain taquet ; toujours en insertion */
+static void type_tab(void)
+{
+    pos_t p = has_sel() ? sel_a() : cur;
+    int n, im = insmode;
+
+    insmode = 1;
+    if (real_tabs())
+        type_char('\t');
+    else
+        for (n = TABW - (int)(col_of(row_start(p), p) % TABW); n > 0; n--)
+            type_char(' ');
+    insmode = im;
+}
+
+/* Entree : la nouvelle ligne reprend l'indentation de la precedente */
+static void type_enter(void)
+{
+    pos_t p = has_sel() ? sel_a() : cur, r = row_start(p);
+    int c, im = insmode;
+
+    insmode = 1;
+    type_char('\n');                    /* rien ne bouge avant p */
+    for (; r < p && ((c = buf_at(r)) == ' ' || c == '\t'); r++)
+        type_char(c);
+    insmode = im;
+}
+
+/* Retour arriere : dans une indentation faite d'espaces, recule d'un
+   taquet (l'inverse de Tab) ; sinon, d'un caractere */
+static void type_bksp(void)
+{
+    pos_t r = row_start(cur), p;
+    int n = 1;
+
+    for (p = r; p < cur && buf_at(p) == ' '; p++)
+        ;
+    if (p == cur && cur > r)
+        n = (int)((cur - r - 1) % TABW) + 1;
+    while (n-- > 0)
+        bksp_char();
+}
+
 /* --------------------------------------------------------- mouvements */
 
 static void line_up(int shift)
@@ -452,7 +537,7 @@ static void line_down(int shift)
     pos_t r = row_start(cur), e;
 
     if (goal < 0) goal = col_of(r, cur);
-    e = lay_row(r, (cell_t *)0, 0);
+    e = row_next(r);
     if (e > BLEN()) {
         if (shift) move_to(BLEN(), shift);
         return;
@@ -467,10 +552,10 @@ static void page_down(int shift)
 
     if (goal < 0) goal = col_of(r, cur);
     for (i = 0; i < trows - 1; i++) {
-        e = lay_row(r, (cell_t *)0, 0);
+        e = row_next(r);
         if (e > L) break;
         r = e;
-        e = lay_row(top, (cell_t *)0, 0);
+        e = row_next(top);
         if (e <= L) top = e;
     }
     move_to(pos_at_col(r, goal), shift);
@@ -489,10 +574,10 @@ static void page_up(int shift)
     move_to(pos_at_col(r, goal), shift);
 }
 
+/* Fin de la ligne qui contient p */
 static pos_t row_end(pos_t p)
 {
-    pos_t e = lay_row(row_start(p), (cell_t *)0, 0);
-    return e > BLEN() ? BLEN() : e - 1;
+    return row_next(p) - 1;
 }
 
 static int isword(int c)
@@ -537,27 +622,37 @@ static pos_t para_down(pos_t p)
 
 /*
  * Barre d'etat (derniere rangee) : a gauche, le message en cours ou
- * l'aide permanente ; a droite, le mode de frappe (INS ou RFP).
+ * l'aide permanente ; a droite, la ligne et la colonne du curseur, puis
+ * le mode de frappe (INS ou RFP).
  * Information : blanc sur cyan, 3 s ou jusqu'a la touche suivante.
  * Avertissement : blanc sur rouge, jusqu'a la touche suivante.
  */
-#define SDIV    (SCOLS - 6)             /* colonne du separateur */
+#define SDIV    (SCOLS - 6)             /* separateur avant INS / RFP */
+#define SPOS    (SDIV - 21)             /* separateur avant Li, Col */
 
 static void draw_status(void)
 {
     int a = (msg && msg_warn) ? A_WARN : A_STAT;
+    char t[40], *p;
 
-    scr_fill(SROW, 0, SDIV, ' ', a);
-    scr_puts(SROW, 1, msg ? msg : "ED " ED_VERSION "   F1=Aide   ALT=Activer le menu", a);
+    scr_fill(SROW, 0, SPOS, ' ', a);
+    scr_puts(SROW, 1, msg ? msg : "VSCODE " VSC_VERSION "   F1=Aide   ALT=Activer le menu", a);
+    scr_fill(SROW, SPOS, SCOLS - SPOS, ' ', A_STAT2);
+    scr_fill(SROW, SPOS, 1, 0xB3, A_STAT2);
+    strcpy(t, "Li ");
+    p = utos(curpara, t + 3);
+    strcpy(p, ", Col ");
+    utos(lay_x + ccol + 1, p + 6);
+    scr_puts(SROW, SPOS + 2, t, A_STAT2);
     scr_fill(SROW, SDIV, SCOLS - SDIV, ' ', A_STAT2);
     scr_fill(SROW, SDIV, 1, 0xB3, A_STAT2);
     scr_puts(SROW, SDIV + 2, insmode ? "INS" : "RFP", A_STAT2);
 }
 
-/* Cadre du texte : rangees TROW0 - 1 et TROW0 + TROWS */
+/* Cadre du texte : rangees TROW0 - 1 et TROW0 + trows */
 static void draw_frame(void)
 {
-    int r, rb = TROW0 + TROWS;
+    int r, rb = TROW0 + trows;
 
     scr_fill(TROW0 - 1, 0, SCOLS, 0xC4, A_FRAME);
     scr_fill(TROW0 - 1, 0, 1, 0xDA, A_FRAME);
@@ -579,10 +674,10 @@ static void draw_frame(void)
 static void draw_scroll(void)
 {
     pos_t L = BLEN();
-    int nrail = TROWS - 2, k;
+    int nrail = trows - 2, k;
 
     scr_fill(TROW0, SCOLS - 1, 1, 0x18, A_SBAR);                /* fleche haut */
-    scr_fill(TROW0 + TROWS - 1, SCOLS - 1, 1, 0x19, A_SBAR);    /* fleche bas */
+    scr_fill(TROW0 + trows - 1, SCOLS - 1, 1, 0x19, A_SBAR);    /* fleche bas */
     for (k = 0; k < nrail; k++)
         scr_fill(TROW0 + 1 + k, SCOLS - 1, 1, 0xB0, A_SBAR);    /* rail */
     k = L ? (int)((unsigned long)cur * (nrail - 1) / L) : 0;
@@ -595,9 +690,7 @@ static void draw_title(void)
     char t[40], *p, *base;
     int n = 0;
 
-    base = fname;
-    for (p = fname; *p; p++)
-        if (*p == '\\' || *p == '/' || *p == ':') base = p + 1;
+    base = base_name();
     if (!*base) base = "SANS-NOM";
     t[n++] = ' ';
     for (p = base; *p && n < 30; p++)
@@ -609,10 +702,23 @@ static void draw_title(void)
     scr_puts(TROW0 - 1, (SCOLS - n) / 2, t, A_TITLE);
 }
 
+/* Largeur des numeros de ligne, avec l'espace qui les suit */
+static int gutter(void)
+{
+    pos_t v = npara;
+    int n = 1;
+
+    while (v >= 10) { v /= 10; n++; }
+    return (n < 3 ? 3 : n) + 1;
+}
+
+/* Place la fenetre (top, lay_x) pour montrer le curseur ; calcule sa
+   place dans la zone de texte (crow, ccol) */
 static void ensure_visible(void)
 {
     pos_t rc, r, L = BLEN();
-    int i, lim = 4 * trows;
+    int i, lim = 4 * trows, w = TCOLS - gutter();
+    long c;
 
     if (top > L) top = L;
     if (neednorm) {
@@ -620,65 +726,108 @@ static void ensure_visible(void)
         neednorm = 0;
     }
     rc = row_start(cur);
+
+    c = col_of(rc, cur);
+    if (c < lay_x)                      /* a gauche : montrer le debut de la */
+        lay_x = c < w ? 0 : c;          /* ligne (indentation) si possible */
+    else if (c >= lay_x + w)
+        lay_x = c - w + 1;
+    ccol = (int)(c - lay_x);
+
     if (rc <= top) {
         top = rc;
+        crow = 0;
         return;
     }
     r = top;
     i = 0;
     while (i < lim && r < rc) {
         rs[i++] = r;
-        r = lay_row(r, (cell_t *)0, 0);
+        r = row_next(r);
     }
     if (r == rc) {
         rs[i] = r;
-        if (i >= trows) top = rs[i - trows + 1];
+        if (i >= trows) {
+            top = rs[i - trows + 1];
+            i = trows - 1;
+        }
+        crow = i;
         return;
     }
     /* curseur loin : on le place en bas d'ecran */
     top = rc;
     for (i = 0; i < trows - 1 && top > 0; i++)
         top = row_start(top - 1);
+    crow = i;
 }
+
+/* Numero de ligne n, cale a droite dans les gw - 1 premieres colonnes */
+static void draw_num(int row, pos_t n, int gw)
+{
+    char t[12];
+    int k = (int)(utos(n, t) - t);
+
+    scr_fill(row, TCOL0, gw, ' ', A_TEXT);
+    scr_puts(row, TCOL0 + gw - 1 - k, t, n == curpara ? A_NUMC : A_NUM);
+}
+
+#ifdef VSC_CHECK
+/* Banc d'essai : verifie la coherence de l'etat, et l'etat de la
+   coloration contre un calcul fait depuis le debut du texte */
+static void check(void)
+{
+    pos_t r = top;
+    int i, st = 0;
+
+    for (i = 0; i < crow; i++) r = row_next(r);
+    if (r != row_start(cur) || crow >= trows || row_start(top) != top ||
+        curpara != buf_count(0, cur, '\n') + 1 ||
+        npara != buf_count(0, BLEN(), '\n') + 1) {
+        printf("INCOHERENCE cur=%ld top=%ld crow=%d li=%ld/%ld\n",
+               cur, top, crow, curpara, npara);
+        exit(3);
+    }
+    for (r = 0; r < top; ) r = syn_line(r, &st, (cell_t *)0, 0L, 0);
+    if (r != top || syn_state(top) != st) {
+        printf("COLORATION top=%ld r=%ld etat=%d\n", top, r, st);
+        exit(3);
+    }
+}
+#endif
 
 /* Compose tout l'ecran dans scr_sh, sans l'afficher (sert aussi de
    fond aux menus : ui_paint) */
 static void compose(void)
 {
-    pos_t r, L = BLEN();
-    int i;
+    pos_t r, q, L = BLEN();
+    int i, st = 0, gw, w, color = syn_isc(fname);
+    cell_t *d;
 
     ensure_visible();
-    lay_cur = cur;
-    lay_curcol = -1;
+    gw = gutter();
+    w = TCOLS - gw;
     if (has_sel()) {
         lay_sa = sel_a();
         lay_sb = sel_b();
     } else
         lay_sa = lay_sb = 0;
 
-    crow = -1;
+#ifdef VSC_CHECK
+    check();
+#endif
+    if (color) st = syn_state(top);
     r = top;
     for (i = 0; i < trows; i++) {
         if (r > L) {
             scr_fill(TROW0 + i, TCOL0, TCOLS, ' ', A_TEXT);
             continue;
         }
-        r = lay_row(r, scr_sh + (TROW0 + i) * SCOLS + TCOL0, TCOLS);
-        if (crow < 0 && lay_curcol >= 0) {
-            crow = i;
-            ccol = lay_curcol;
-        }
+        draw_num(TROW0 + i, curpara - crow + i, gw);
+        d = scr_sh + (TROW0 + i) * SCOLS + TCOL0 + gw;
+        q = lay_row(r, d, w);
+        if (color) syn_line(r, &st, d, lay_x, w);
+        r = q;
     }
-#ifdef EDW_CHECK
-    if (crow < 0 || curpara != buf_count(0, cur, '\n') + 1 ||
-        npara != buf_count(0, L, '\n') + 1 || row_start(top) != top) {
-        printf("INCOHERENCE cur=%ld top=%ld crow=%d par=%ld/%ld\n",
-               cur, top, crow, curpara, npara);
-        exit(3);
-    }
-#endif
-    if (crow < 0) { crow = 0; ccol = 0; }
     mnu_bar(-1, bar_hot);
     draw_frame();
     draw_title();
@@ -690,7 +839,7 @@ static void render(void)
 {
     compose();
     scr_flush();
-    scr_cursor(TROW0 + crow, TCOL0 + ccol);
+    scr_cursor(TROW0 + crow, TCOL0 + gutter() + ccol);
     scr_shape(insmode);
 }
 
@@ -707,7 +856,7 @@ static void err_box(char *text)
 
 /*
  * NOM.SAV n'existe que si une session s'est terminee anormalement :
- * ED le supprime a chaque enregistrement et quand on abandonne les
+ * VSCODE le supprime a chaque enregistrement et quand on abandonne les
  * modifications. A l'ouverture de NOM, on demande donc quoi en faire.
  */
 #define S_NONE   0              /* pas de NOM.SAV */
@@ -732,31 +881,16 @@ static int sav_choice(char *name, int atlaunch)
     b[0] = "Recuperer";
     if (fio_exists(name)) {
         b[1] = "Supprimer la sauvegarde";
-        b[2] = atlaunch ? "Quitter ED" : "Annuler";
+        b[2] = atlaunch ? "Quitter VSCODE" : "Annuler";
         nb = 3;
     } else {                    /* NOM absent : la sauvegarde est la seule copie */
-        b[1] = atlaunch ? "Quitter ED" : "Annuler";
+        b[1] = atlaunch ? "Quitter VSCODE" : "Annuler";
         nb = 2;
     }
     r = dlg_box("Erreur", t, b, nb, 0, nb - 1);
     render();
     if (r == 0) return S_TAKE;
     return (nb == 3 && r == 1) ? S_DROP : S_CANCEL;
-}
-
-/* Entier non signe en decimal ; rend la fin de la chaine */
-static char *utos(unsigned v, char *d)
-{
-    char t[6];
-    int n = 0;
-
-    do {
-        t[n++] = (char)('0' + v % 10);
-        v /= 10;
-    } while (v);
-    while (n) *d++ = t[--n];
-    *d = 0;
-    return d;
 }
 
 /* Ctrl+P : a propos (version, mode et occupation memoire) */
@@ -768,8 +902,8 @@ static void about_box(void)
     char *q;
 
     buf_mem(&kc, &kh);
-    strcpy(t, "ED version " ED_VERSION "\n\n"
-              "Editeur de texte pour MS-DOS, facon EDIT\n"
+    strcpy(t, "VSCODE version " VSC_VERSION "\n\n"
+              "Editeur de sources C pour MS-DOS, tire d'ED 5.0.2\n"
               "Turbo C 2.0, modele small\n\n"
               "Texte en memoire ");
     strcat(t, buf_where[0] == 'E' ? "paginee (EMS)" : "conventionnelle");
@@ -780,7 +914,7 @@ static void about_box(void)
         q = utos(kh, q + 3);
     }
     strcpy(q, kh ? " Ko (conventionnelle + EMS)" : " Ko (conventionnelle)");
-    dlg_box("A propos de ED", t, ok, 1, 0, 0);
+    dlg_box("A propos de VSCODE", t, ok, 1, 0, 0);
     render();
 }
 
@@ -1168,6 +1302,7 @@ static char *keys_txt[] = {
     "  Ctrl+V               Coller",
     "  Suppr                Effacer (la s\202lection)",
     "  Ctrl+A               Tout s\202lectionner",
+    "  Tab                  Espaces jusqu'au taquet (4 colonnes)",
     "  Inser                Insertion / remplacement",
     "",
     "RECHERCHE",
@@ -1176,10 +1311,10 @@ static char *keys_txt[] = {
     "  Ctrl+H               Remplacer",
     "",
     "DEPLACEMENTS (Maj en plus : s\202lection)",
-    "  Fl\212ches             Caract\212re, rang\202e",
+    "  Fl\212ches             Caract\212re, ligne",
     "  Ctrl+Gauche/Droite   Mot pr\202c\202dent / suivant",
-    "  Ctrl+Haut/Bas        Paragraphe pr\202c\202dent / suivant",
-    "  D\202but, Fin           D\202but / fin de la rang\202e",
+    "  Ctrl+Haut/Bas        D\202but de la ligne pr\202c. / suivante",
+    "  D\202but, Fin           D\202but / fin de la ligne",
     "  PgPrec, PgSuiv       Page pr\202c\202dente / suivante",
     "  Ctrl+D\202but, Ctrl+Fin D\202but / fin du texte",
     "  Echap                Annule la s\202lection",
@@ -1193,7 +1328,7 @@ static char *keys_txt[] = {
     "  Alt, F10             Active la barre de menus",
     "  Alt+F, E, R, A       Ouvre un menu",
     "  F1                   Cette liste",
-    "  Ctrl+P               A propos de ED"
+    "  Ctrl+P               A propos de VSCODE"
 };
 
 static void keys_box(void)
@@ -1387,7 +1522,7 @@ static void handle(int k, int shift)
     case C_PARDOWN:  move_to(para_down(cur), shift); break;
     case C_BKSP:
         if (has_sel()) del_sel_rec();
-        else if (cur > 0) bksp_char();
+        else if (cur > 0) type_bksp();
         break;
     case C_DEL:
         if (has_sel()) del_sel_rec();
@@ -1402,8 +1537,8 @@ static void handle(int k, int shift)
         if (has_sel()) del_sel_rec();
         else del_rec(cur, word_right(cur));
         break;
-    case C_ENTER:    type_char('\n'); break;
-    case C_TAB:      type_char('\t'); break;
+    case C_ENTER:    type_enter(); break;
+    case C_TAB:      type_tab(); break;
     case C_INS:      insmode = !insmode; break;
     case C_ESC:      anchor = NOPOS; break;
     case C_SELALL:   anchor = 0; set_cur(BLEN()); break;
@@ -1437,14 +1572,14 @@ static void handle(int k, int shift)
 
 static void usage(void)
 {
-    puts("ED version " ED_VERSION " - editeur de texte avec retour automatique a la ligne");
-    puts("Usage : ED [fichier]");
+    puts("VSCODE version " VSC_VERSION " - editeur de sources C pour MS-DOS");
+    puts("Usage : VSCODE [fichier]");
     puts("Limites :");
     puts("    - environ 500ko en m‚moire conventionnelle");
     puts("    - 8Mo en memoire paginee (HIMEM.SYS /NUMHANDLES=128)");
     puts("    - Prevoir environ trois fois la taille du texte en memoire");
     puts("");
-    puts("Dans ED : Alt ou F10 pour les menus, F1 pour la liste des touches.");
+    puts("Dans VSCODE : Alt ou F10 pour les menus, F1 pour la liste des touches.");
 }
 
 int main(int argc, char *argv[])
@@ -1462,21 +1597,19 @@ int main(int argc, char *argv[])
             file = a;
     }
     if (file && strlen(file) > 79) {
-        puts("ED : nom de fichier trop long.");
+        puts("VSCODE : nom de fichier trop long.");
         return 1;
     }
     if (!buf_init()) {
-        puts("ED : memoire insuffisante.");
+        puts("VSCODE : memoire insuffisante.");
         return 1;
     }
     kbd_init();
     if (!scr_init()) {
-        puts("ED : mode video non gere.");
+        puts("VSCODE : mode video non gere.");
         buf_done();
         return 1;
     }
-    trows = TROWS;
-    lay_w = LAYW;
     ui_paint = compose;
     mnu_enabled = cmd_ok;
     fdl_init();

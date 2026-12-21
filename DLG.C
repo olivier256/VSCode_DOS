@@ -19,7 +19,7 @@
  *   Le tampon clavier est vide a l'ouverture : des touches frappees
  *   pendant que la boite apparait ne doivent pas repondre a sa place.
  *
- * dlg_run() : boite faite d'elements (struct dctl, voir ED.H) :
+ * dlg_run() : boite faite d'elements (struct dctl, voir VSCODE.H) :
  *   textes, champs de saisie, cases a cocher, listes et boutons.
  *   Tab / Maj+Tab : element suivant / precedent. Entree : bouton
  *   actif, sinon bouton par defaut. Echap : bouton Annuler.
@@ -35,7 +35,7 @@
 
 #include <string.h>
 #include <ctype.h>
-#include "ed.h"
+#include "vscode.h"
 
 #define MAXLIN  8
 #define MAXBTN  4

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Banc d'essai Linux d'ED : compile les vrais sources (repertoire parent)
+# Banc d'essai Linux de VSCODE : compile les vrais sources (repertoire parent)
 # avec des bouchons pour le BIOS, le DOS et Turbo C (stub/, host.c).
 #   ./build.sh                        construit ./edhost
 #   ./edhost DISQUE SCENARIO CAPTURES [fichier]
@@ -21,12 +21,12 @@ j=s.index('\n}\n',i)+3
 s=s[:i]+'void host_idle(void);\nvoid kbd_idle(void)\n{\n    host_idle();\n}\n'+s[j:]
 open('src/kbd.c','w').write(s)
 s=open('src/fio.c').read()
-s=s.replace('#include "ed.h"','#include "ed.h"\n#include "hostfs.h"',1)
+s=s.replace('#include "vscode.h"','#include "vscode.h"\n#include "hostfs.h"',1)
 open('src/fio.c','w').write(s)
 PY
-CF="-g -O0 -std=gnu99 -w -Istub -Isrc -fno-strict-aliasing"
-gcc $CF -Dmain=ed_main -c src/ed.c -o src/ed.o
-for m in buf lay scr kbd fio dlg mnu fdl; do gcc $CF -c src/$m.c -o src/$m.o; done
+CF="-DVSC_CHECK -g -O0 -std=gnu99 -w -Istub -Isrc -fno-strict-aliasing"
+gcc $CF -Dmain=ed_main -c src/vscode.c -o src/vscode.o
+for m in buf lay syn scr kbd fio dlg mnu fdl; do gcc $CF -c src/$m.c -o src/$m.o; done
 gcc $CF -c host.c -o src/host.o
 gcc $CF -o edhost src/*.o
 echo "edhost construit"

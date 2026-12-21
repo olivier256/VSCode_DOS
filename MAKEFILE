@@ -1,46 +1,51 @@
-# Compilation de ED et TEST (Turbo C 2.0, modele small), avec MAKE.EXE.
+# Compilation de VSCODE et TEST (Turbo C 2.0, modele small), avec MAKE.EXE.
 # Les OBJ sont dans le repertoire OBJ ; seul ce qui a change est recompile.
+#
+# Les modules de VSCODE sont listes dans VSCODE.LNK et lies par TLINK : la
+# ligne de commande de TCC depasserait les 127 caracteres du DOS.
+# TCLIB : le repertoire LIB de Turbo C.
 
-# Edition de liens : seulement -ms -f-, pour que la ligne de commande
-# reste sous les 127 caracteres du DOS.
+TCLIB = C:\TC\LIB
 
 OPT = -ms -G -O -Z -d -f-
 LOPT = -ms -f-
 CC = tcc -c $(OPT) -nOBJ
 
-ED.EXE: OBJ\ED.OBJ OBJ\BUF.OBJ OBJ\LAY.OBJ OBJ\SCR.OBJ OBJ\KBD.OBJ OBJ\FIO.OBJ OBJ\DLG.OBJ OBJ\MNU.OBJ OBJ\FDL.OBJ
-	tcc $(LOPT) -eED OBJ\ED.OBJ OBJ\BUF.OBJ OBJ\LAY.OBJ OBJ\SCR.OBJ OBJ\KBD.OBJ OBJ\FIO.OBJ OBJ\DLG.OBJ OBJ\MNU.OBJ OBJ\FDL.OBJ
+VSCODE.EXE: OBJ\VSCODE.OBJ OBJ\BUF.OBJ OBJ\LAY.OBJ OBJ\SYN.OBJ OBJ\SCR.OBJ OBJ\KBD.OBJ OBJ\FIO.OBJ OBJ\DLG.OBJ OBJ\MNU.OBJ OBJ\FDL.OBJ VSCODE.LNK
+	tlink /c /x $(TCLIB)\C0S @VSCODE.LNK,VSCODE,,$(TCLIB)\CS
 
 TEST.EXE: OBJ\TEST.OBJ OBJ\BUF.OBJ OBJ\LAY.OBJ OBJ\FIO.OBJ
 	tcc $(LOPT) -eTEST OBJ\TEST.OBJ OBJ\BUF.OBJ OBJ\LAY.OBJ OBJ\FIO.OBJ
 
-OBJ\ED.OBJ: ED.C ED.H
-	$(CC) ED.C
+OBJ\VSCODE.OBJ: VSCODE.C VSCODE.H
+	$(CC) VSCODE.C
 
-OBJ\BUF.OBJ: BUF.C ED.H
+OBJ\BUF.OBJ: BUF.C VSCODE.H
 	$(CC) BUF.C
 
-OBJ\LAY.OBJ: LAY.C ED.H
+OBJ\LAY.OBJ: LAY.C VSCODE.H
 	$(CC) LAY.C
 
-OBJ\SCR.OBJ: SCR.C ED.H
+OBJ\SYN.OBJ: SYN.C VSCODE.H
+	$(CC) SYN.C
+
+OBJ\SCR.OBJ: SCR.C VSCODE.H
 	$(CC) SCR.C
 
-OBJ\KBD.OBJ: KBD.C ED.H
+OBJ\KBD.OBJ: KBD.C VSCODE.H
 	$(CC) KBD.C
 
-OBJ\FIO.OBJ: FIO.C ED.H
+OBJ\FIO.OBJ: FIO.C VSCODE.H
 	$(CC) FIO.C
 
-OBJ\DLG.OBJ: DLG.C ED.H
+OBJ\DLG.OBJ: DLG.C VSCODE.H
 	$(CC) DLG.C
 
-OBJ\MNU.OBJ: MNU.C ED.H
+OBJ\MNU.OBJ: MNU.C VSCODE.H
 	$(CC) MNU.C
 
-OBJ\FDL.OBJ: FDL.C ED.H
+OBJ\FDL.OBJ: FDL.C VSCODE.H
 	$(CC) FDL.C
 
-OBJ\TEST.OBJ: TEST.C ED.H
+OBJ\TEST.OBJ: TEST.C VSCODE.H
 	$(CC) TEST.C
-

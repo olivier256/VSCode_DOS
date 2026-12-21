@@ -9,7 +9,7 @@
  */
 
 #include <dos.h>
-#include "ed.h"
+#include "vscode.h"
 
 cell_t scr_sh[SCOLS * SROWS];           /* image en preparation */
 

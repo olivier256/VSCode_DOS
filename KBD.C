@@ -10,7 +10,7 @@
  */
 
 #include <dos.h>
-#include "ed.h"
+#include "vscode.h"
 
 static int kbd_enh = 0;
 

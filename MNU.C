@@ -8,7 +8,7 @@
  * Gauche/Droite passent au menu voisin, Echap ou Alt referment tout.
  * Alt+lettre ouvre directement un menu.
  *
- * mnu_run() rend la commande choisie (C_*, voir ED.H) ; l'editeur
+ * mnu_run() rend la commande choisie (C_*, voir VSCODE.H) ; l'editeur
  * l'execute comme si on avait tape son raccourci. Les menus ne savent
  * rien de l'editeur : ils redessinent le fond par ui_paint() et
  * demandent a mnu_enabled() si une commande est disponible (sinon,
@@ -20,7 +20,7 @@
 
 #include <string.h>
 #include <ctype.h>
-#include "ed.h"
+#include "vscode.h"
 
 struct mitem {
     char *label;
@@ -47,7 +47,7 @@ static struct mitem m_file[] = {
       "Enregistre le document sous un autre nom" },
     { 0, 0, 0, 0 },
     { "&Quitter",              "Ctrl+Q",     C_QUIT,
-      "Quitte ED" }
+      "Quitte VSCODE" }
 };
 
 static struct mitem m_edit[] = {
@@ -83,7 +83,7 @@ static struct mitem m_help[] = {
       "Affiche la liste des raccourcis clavier" },
     { 0, 0, 0, 0 },
     { "&A propos de...",       "Ctrl+P",     C_ABOUT,
-      "Version d'ED et m\202moire utilis\202e" }
+      "Version de VSCODE et m\202moire utilis\202e" }
 };
 
 #define NITEMS(a) (sizeof(a) / sizeof(a[0]))

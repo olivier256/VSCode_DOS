@@ -1,5 +1,5 @@
 /*
- * BUF.C - Texte de taille quelconque, en blocs de 16 Ko (ED)
+ * BUF.C - Texte de taille quelconque, en blocs de 16 Ko
  *
  * Le texte est une suite ordonnee de blocs. Chaque bloc occupe une
  * page de 16 Ko et contient de 1 a 16 384 octets, ranges a partir du
@@ -33,7 +33,7 @@
 #ifdef __TURBOC__
 #include <mem.h>
 #endif
-#include "ed.h"
+#include "vscode.h"
 
 #define BLKSZ   16384u              /* taille d'un bloc = une page EMS */
 #define MAXBLK  512                 /* blocs de texte : 4 a 8 Mo */
@@ -43,6 +43,7 @@
 #define NOPAGE  0xFFFFu
 
 pos_t b_total = 0;
+pos_t buf_chg = 0;              /* modifie depuis cette position (SYN.C) */
 char *buf_where = "DOS";
 
 static unsigned bpage[MAXBLK];      /* page (EMS) ou segment (DOS) */
@@ -327,6 +328,7 @@ void buf_reset(void)
         nblk--;
     }
     b_total = 0;
+    buf_chg = 0;
     cb = 0;
     cstart = 0;
 }
@@ -387,6 +389,7 @@ static int ins_chunk(pos_t p, unsigned char far *src, unsigned n)
     int b, extra, i, at;
 
     if (n == 0) return 1;
+    if (p < buf_chg) buf_chg = p;
     if (nblk == 0) {
         if (!pg_alloc(&pg[0])) return 0;
         tbl_insert(0, pg[0], 0, 0);
@@ -470,6 +473,7 @@ void buf_del(pos_t p, pos_t n)
     int b;
 
     if (p < 0 || p >= b_total || n <= 0) return;
+    if (p < buf_chg) buf_chg = p;
     if (n > b_total - p) n = b_total - p;
     while (n > 0) {
         b = locate(p, &o);
@@ -972,7 +976,7 @@ pos_t buf_search(pos_t from, char *pat, int n, int exact)
 /* ------------------------------------------- occupation memoire */
 
 /*
- * Memoire consommee par ED, en Ko arrondis :
+ * Memoire consommee par VSCODE, en Ko arrondis :
  *   *conv : blocs DOS sous A000h appartenant a notre PSP (programme,
  *           environnement, blocs de texte sans EMS), en-tetes compris ;
  *   *high : pages EMS reservees (16 Ko chacune).

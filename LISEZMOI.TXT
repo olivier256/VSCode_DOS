@@ -1,16 +1,37 @@
-ED - editeur de texte pour MS-DOS, fichiers de plusieurs Mo
-===========================================================
+VSCODE - editeur de sources C pour MS-DOS
+=========================================
 
-Depuis la version 5, ED a l'apparence et l'ergonomie d'EDIT (MS-DOS 6.22) :
-barre de menus, boites de dialogue, barre d'etat. Le moteur (blocs de
-16 Ko en EMS, annulation, enregistrement sur) est celui de la 4.18.
+Tire d'ED 5.0.2, dont il garde l'apparence et l'ergonomie (celles d'EDIT
+de MS-DOS 6.22) et le moteur (blocs de 16 Ko en EMS, annulation,
+enregistrement sur).
 
-Usage : ED [fichier]
+Usage : VSCODE [fichier]
 
 Compilation : MAKE.BAT (Turbo C 2.0, modele small ; MAKE.EXE et MAKEFILE :
 les OBJ vont dans le repertoire OBJ, seul ce qui a change est recompile ;
-pour tout recompiler : del OBJ\*.OBJ), ou ED.PRJ
-dans l'environnement integre (Options > Compiler > Model : Small).
+pour tout recompiler : del OBJ\*.OBJ), ou VSCODE.PRJ dans l'environnement
+integre (Options > Compiler > Model : Small).
+  - Turbo C est suppose dans C:\TC ; sinon, changer TCLIB dans MAKEFILE.
+  - Si Turbo Assembler est aussi dans le PATH, C:\TC doit venir avant
+    C:\TASM\BIN : chacun a son MAKE.EXE et son TLINK.EXE.
+
+
+Edition de sources
+------------------
+- Une ligne de texte occupe toujours une seule rangee d'ecran. Quand le
+  curseur sort de la largeur visible, tout l'affichage defile de cote.
+- Numeros de ligne a gauche ; "Li 12, Col 34" dans la barre d'etat.
+- Coloration du C pour les fichiers .C et .H : mots-cles (C ANSI et mots
+  propres a Turbo C) en blanc, directives # en magenta, chaines et
+  caracteres en jaune, nombres en vert, commentaires en cyan. Un document
+  sans nom n'est colore qu'une fois enregistre en .C ou .H.
+- Tab insere des espaces jusqu'au prochain multiple de 4 colonnes. Dans
+  MAKEFILE, MAKEFILE.* et *.MAK, Tab insere une vraie tabulation, car MAKE
+  l'exige. Les tabulations deja presentes sont conservees, et affichees
+  sur 4 colonnes (TABW dans VSCODE.H).
+- Entree reprend l'indentation de la ligne precedente.
+- Retour arriere, dans une indentation faite d'espaces, recule d'un
+  taquet.
 
 
 Menus
@@ -34,9 +55,9 @@ Les menus sont decrits par les tables de MNU.C.
 
 Touches
 -------
-Fleches, Debut, Fin, PgPrec, PgSuiv    deplacements (par rangee d'ecran)
+Fleches, Debut, Fin, PgPrec, PgSuiv    deplacements
 Ctrl+Gauche / Ctrl+Droite              mot precedent / suivant
-Ctrl+Haut / Ctrl+Bas                   paragraphe precedent / suivant
+Ctrl+Haut / Ctrl+Bas                   debut de la ligne precedente / suivante
 Ctrl+Debut / Ctrl+Fin                  debut / fin du texte
 Maj + deplacement                      selection
 Ctrl+A                                 tout selectionner
@@ -78,7 +99,7 @@ colonnes) et liste "Rep./Lecteur" (.., sous-repertoires, lecteurs).
   - un nom de repertoire, ou un chemin qui finit par \ : on y va ;
   - un lecteur absent ou sans disquette donne une boite d'erreur.
 Enregistrer sous : la meme chose sans la liste des fichiers ; si le
-fichier existe deja, ED demande s'il faut le remplacer.
+fichier existe deja, VSCODE demande s'il faut le remplacer.
 Le repertoire courant du DOS n'est jamais change : le repertoire affiche
 est garde d'une boite a l'autre. Les fichiers sont memorises sous leur
 nom complet (C:\TEXTES\LETTRE.TXT).
@@ -98,11 +119,13 @@ Remplacer : texte cherche, texte de remplacement, memes options.
 
 Principes
 ---------
-- Le texte est un flux d'octets, un paragraphe se termine par un saut
-  de ligne. Aucune limite de longueur de ligne.
-- Le retour a la ligne n'existe qu'a l'affichage : on coupe apres le
-  dernier espace qui tient dans la largeur. Le fichier n'est jamais
-  modifie par la coupure.
+- Le texte est un flux d'octets, une ligne se termine par un saut de
+  ligne. Aucune limite de longueur de ligne.
+- Coloration (SYN.C) : une ligne peut commencer au milieu d'un commentaire
+  ouvert plus haut. L'etat au debut de quelques lignes est garde comme
+  repere, pour ne pas relire le fichier depuis le debut a chaque touche.
+  Aller pour la premiere fois a la fin d'un gros source demande de le
+  parcourir une fois.
 - Taille : jusqu'a 8 Mo de texte, presse-papiers compris (512 blocs
   de 16 Ko). Apres beaucoup d'editions, les blocs ne sont plus tous
   pleins : comptez au moins 4 Mo dans tous les cas.
@@ -122,7 +145,7 @@ Principes
            est alors limite par la memoire libre, environ 400 Ko).
 - Le presse-papiers est fait de pages du meme type, a la taille de la
   selection (une copie de tout le texte est possible).
-- En cas d'erreur disque (disquette absente...), EDW_BIG repond "Echec" a
+- En cas d'erreur disque (disquette absente...), VSCODE repond "Echec" a
   DOS et affiche une erreur au lieu de s'arreter brutalement.
 - Ecran 80x25 texte uniquement (le mode 3 est remis si besoin), comme
   EDIT : barre de menus en haut, texte gris sur bleu dans un cadre, nom
@@ -130,7 +153,8 @@ Principes
   droite (indicative, selon la position du curseur), barre d'etat en
   bas. Le texte occupe 21 lignes.
   Barre d'etat : a gauche, l'aide ("F1=Aide  ALT=Activer le menu") ou
-  le message en cours ; a droite, INS (insertion) ou RFP (remplacement).
+  le message en cours ; a droite, la ligne et la colonne du curseur, puis
+  INS (insertion) ou RFP (remplacement).
   Information blanc sur cyan, qui disparait au bout de 3 secondes ou a
   la touche suivante ; avertissement blanc sur rouge, jusqu'a la
   touche suivante (la touche n'est pas perdue). Dans les menus et les
@@ -153,14 +177,14 @@ Principes
   Le texte existe donc toujours sous un nom, et NOM.BAK garde la
   version precedente.
 - Sauvegarde automatique : une minute apres la derniere sauvegarde,
-  si le texte a change, EDW_BIG l'enregistre dans NOM.SAV (SANS-NOM.SAV
+  si le texte a change, VSCODE l'enregistre dans NOM.SAV (SANS-NOM.SAV
   pour un texte sans nom) des que vous marquez une pause de 2 secondes,
   ou au bout de 2 minutes si vous tapez sans arret. NOM et NOM.BAK ne
   sont pas touches ; memes precautions (fichier temporaire, relecture).
   NOM.SAV est supprime apres Ctrl+S, ou si vous quittez en refusant
   d'enregistrer. S'il existe a l'ouverture, c'est qu'une session a ete
   interrompue : une boite propose Recuperer (defaut), Supprimer la
-  sauvegarde (absent si NOM n'existe pas : c'est la seule copie), ou Quitter ED (Annuler en cours de session : on reste sur
+  sauvegarde (absent si NOM n'existe pas : c'est la seule copie), ou Quitter VSCODE (Annuler en cours de session : on reste sur
   le fichier courant). Entree valide, Tab/fleches changent de bouton,
   R/S/Q/A valident directement, Echap = 3e action. Ctrl+O : nom, choix
   SAV, confirmation d'abandon, puis chargement. Quand le texte est
@@ -168,7 +192,7 @@ Principes
   enregistrer / Annuler. Un fichier nomme *.SAV n'est jamais ecrase ni supprime par la sauvegarde automatique.
   La sauvegarde automatique est silencieuse.
   L'horloge utilisee est celle du BIOS. Pendant l'attente du clavier,
-  EDW_BIG ne scrute pas : il suspend le processeur (HLT) jusqu'a la
+  VSCODE ne scrute pas : il suspend le processeur (HLT) jusqu'a la
   prochaine interruption, touche ou top d'horloge (18,2 par seconde).
   Dans une VM (UTM, QEMU), l'hote ne consomme alors presque rien.
   Dans une session DOS de Windows 3.x, il rend la main par INT 2Fh 1680h.
@@ -185,7 +209,7 @@ Principes
   L'historique est un journal en pages, comme le presse-papiers (EMS si
   possible) : pour chaque modification, la position, le texte supprime
   et le texte insere (24 octets de gestion en plus). Il partage la
-  memoire avec le texte : quand elle manque, ED oublie d'abord ce qui
+  memoire avec le texte : quand elle manque, VSCODE oublie d'abord ce qui
   restait a refaire, puis les plus anciennes modifications ; le texte
   a toujours la priorite. Si une modification ne peut pas etre gardee,
   tout l'historique est abandonne (Ctrl+Z repond "Annulation
@@ -229,8 +253,7 @@ Limites de cette version
 - Pas de souris.
 - Pas d'aide en ligne : F1 affiche seulement la liste des raccourcis.
 - Les listes de la boite Ouvrir montrent environ 220 noms au plus.
-- Un tres long paragraphe (plusieurs Ko d'un seul tenant) ralentit
-  un peu les deplacements verticaux, car chaque rangee est recalculee
-  depuis le debut du paragraphe.
+- Une tres longue ligne (plusieurs Ko) ralentit un peu l'affichage.
+- Seul le C est colore.
 - La recherche (Ctrl+F) lit le texte jusqu'a trouver : sur plusieurs
   Mo, elle prend un temps proportionnel a la distance parcourue.

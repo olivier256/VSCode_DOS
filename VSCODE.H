@@ -1,5 +1,5 @@
 /*
- * ED.H - Declarations communes de l'editeur ED
+ * VSCODE.H - Declarations communes de VSCODE
  *
  * Cible : MS-DOS reel 16 bits, Borland Turbo C 2.0, modele small.
  * Le texte, de taille quelconque, est decoupe en blocs de 16 Ko :
@@ -8,10 +8,10 @@
  */
 
 /* Numero de version : defini ici, et nulle part ailleurs */
-#define ED_VERSION "5.0.2"
+#define VSC_VERSION "0.1.0"
 
-#ifndef EDW_H
-#define EDW_H
+#ifndef VSCODE_H
+#define VSCODE_H
 
 #include <dos.h>
 
@@ -33,6 +33,15 @@ typedef long pos_t;                 /* position dans le texte */
 #define A_WARN  0x4F                /* blanc sur rouge : avertissement */
 #define A_SBAR  0x70                /* barre de defilement : noir sur gris */
 #define A_THUMB 0x00                /* curseur de la barre : pave noir */
+#define A_NUM   0x13                /* numeros de ligne : cyan sur bleu */
+#define A_NUMC  0x1F                /* ...celui de la ligne du curseur : blanc */
+
+/* Coloration du C (SYN.C), sur le fond bleu du texte */
+#define A_CKEY  0x1F                /* mots-cles : blanc */
+#define A_CPRE  0x1D                /* directives # : magenta clair */
+#define A_CSTR  0x1E                /* chaines et caracteres : jaune */
+#define A_CNUM  0x1A                /* nombres : vert clair */
+#define A_CCOM  0x13                /* commentaires : cyan */
 
 /* Menus (MNU.C) */
 #define A_MENU  0x70                /* barre et menus : noir sur gris */
@@ -59,20 +68,18 @@ typedef long pos_t;                 /* position dans le texte */
 /* Disposition de l'ecran, facon EDIT :
  *   rangee 0       barre de menus
  *   rangee 1       haut du cadre, nom du fichier en negatif
- *   rangees 2-22   texte (21 rangees)
+ *   rangees 2-22   numeros de ligne et texte (21 rangees au plus)
  *   rangee 23      bas du cadre
  *   rangee 24      barre d'etat
  */
 #define MROW    0                   /* barre de menus */
 #define TROW0   2                   /* premiere rangee de texte */
-#define TROWS   21                  /* rangees 2 a 22 */
+#define TROWS   21                  /* rangees 2 a 22 : hauteur maximale (la
+                                       hauteur courante est trows, VSCODE.C) */
 #define TCOL0   1                   /* premiere colonne de texte */
 #define TCOLS   78                  /* colonnes 1 a 78 */
 #define SROW    (SROWS - 1)         /* barre d'etat */
-/* Largeur de coupure des rangees : une colonne de moins que la zone de
- * texte, pour que le curseur puisse se placer apres le dernier caractere
- * d'une rangee pleine. Seul endroit ou cette largeur est definie. */
-#define LAYW    (TCOLS - 1)
+#define TABW    4                   /* largeur des tabulations */
 
 /* ------------------------------------------------------------ BUF.C */
 /*
@@ -82,6 +89,9 @@ typedef long pos_t;                 /* position dans le texte */
  */
 extern pos_t b_total;               /* longueur du texte */
 extern char *buf_where;             /* "EMS" ou "DOS" */
+
+extern pos_t buf_chg;               /* plus petite position modifiee */
+#define NOCHG     0x7FFFFFFFL       /* buf_chg : rien n'a change */
 
 #define BLEN()    (b_total)
 
@@ -128,14 +138,20 @@ void  buf_mem(unsigned *conv, unsigned *high);
 int   buf_check(void);
 
 /* ------------------------------------------------------------ LAY.C */
-extern int   lay_w, lay_tab;
-extern pos_t lay_cur, lay_sa, lay_sb;
-extern int   lay_curcol;
+extern int   lay_tab;
+extern long  lay_x;
+extern pos_t lay_sa, lay_sb;
 
-pos_t lay_row(pos_t s, cell_t *out, int ncols);
+pos_t lay_row(pos_t r, cell_t *out, int ncols);
+pos_t row_next(pos_t r);
 pos_t row_start(pos_t p);
-int   col_of(pos_t r, pos_t p);
-pos_t pos_at_col(pos_t r, int goal);
+long  col_of(pos_t r, pos_t p);
+pos_t pos_at_col(pos_t r, long goal);
+
+/* ------------------------------------------------------------ SYN.C */
+int   syn_isc(char *name);
+int   syn_state(pos_t r);
+pos_t syn_line(pos_t r, int *st, cell_t *out, long x0, int ncols);
 
 /* ------------------------------------------------------------ SCR.C */
 extern cell_t scr_sh[SCOLS * SROWS];

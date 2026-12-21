@@ -13,7 +13,7 @@
 #include <sys/stat.h>
 #include <stdio.h>
 #include <string.h>
-#include "ed.h"
+#include "vscode.h"
 
 #define IOBUF 1024
 

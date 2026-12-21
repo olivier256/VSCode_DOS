@@ -1,0 +1,25 @@
+texte "int f(int n)"
+touche ENTER
+texte "{"
+touche ENTER TAB
+texte "if (n > 0) {"
+touche ENTER TAB
+texte "return n * 2; /* double */"
+touche ENTER BKSP
+texte "}"
+touche ENTER BKSP
+texte "}"
+snap 01_frappe
+touche UP UP UP HOME SHIFT+DOWN SHIFT+DOWN
+snap 02_selection
+touche CTRL+Z CTRL+Z CTRL+Z
+snap 03_annule
+touche CTRL+Y CTRL+Y CTRL+Y CTRL+Y
+touche CTRL+S
+texte "f.c"
+touche ENTER
+snap 04_enregistre_colore
+touche CTRL+HOME
+texte "/* ouvert "
+snap 05_commentaire_ouvert
+touche CTRL+Z CTRL+Q

@@ -23,7 +23,7 @@ static int cur_r, cur_c, cur_shape = 0x0607;
 /* ---- memoire DOS : blocs de 16 Ko */
 #define NSEG 600
 static struct { unsigned seg; unsigned char *p; } segs[NSEG];
-static unsigned nextseg = 0x2000;
+static unsigned nextseg = 0x10000;      /* au-dela de la memoire video simulee */
 
 int allocmem(unsigned size, unsigned *seg)
 {
@@ -135,7 +135,7 @@ int int86x(int n, union REGS *i, union REGS *o, struct SREGS *s)
  *   touche NOM         ENTER ESC TAB STAB BKSP UP DOWN LEFT RIGHT HOME END
  *                      PGUP PGDN DEL INS F1 F3 F10, CTRL+x, ALT+x, SHIFT+NOM
  *   alt                Alt appuye puis relache seul
- *   snap NOM           capture de l'ecran (quand ED attend une touche)
+ *   snap NOM           capture de l'ecran (quand VSCODE attend une touche)
  */
 static FILE *script;
 static int alt_phase = 0;
@@ -162,7 +162,9 @@ static void key_name(char *n)
     K("RIGHT", 0xE0, 0x4D) K("HOME", 0xE0, 0x47) K("END", 0xE0, 0x4F) K("PGUP", 0xE0, 0x49)
     K("PGDN", 0xE0, 0x51) K("DEL", 0xE0, 0x53) K("INS", 0xE0, 0x52) K("F1", 0, 0x3B)
     K("F3", 0, 0x3D) K("F10", 0, 0x44) K("SPACE", ' ', 0x39) K("CTRL+HOME", 0xE0, 0x77)
-    K("CTRL+END", 0xE0, 0x75)
+    K("CTRL+END", 0xE0, 0x75) K("CTRL+UP", 0xE0, 0x8D) K("CTRL+DOWN", 0xE0, 0x91)
+    K("CTRL+LEFT", 0xE0, 0x73) K("CTRL+RIGHT", 0xE0, 0x74) K("CTRL+DEL", 0xE0, 0x93)
+    K("CTRL+BKSP", 127, 0x0E)
     fprintf(stderr, "touche inconnue : %s\n", n);
     exit(7);
 }
@@ -332,7 +334,7 @@ int ed_main(int argc, char *argv[]);
 
 int main(int argc, char *argv[])
 {
-    /* host ROOT SCRIPT SNAPDIR [args ED...] */
+    /* host ROOT SCRIPT SNAPDIR [args VSCODE...] */
     if (argc < 4) { fprintf(stderr, "usage\n"); return 1; }
     snprintf(root, sizeof root, "%s", argv[1]);
     script = fopen(argv[2], "r");
@@ -340,6 +342,6 @@ int main(int argc, char *argv[])
     bios[0x96] = 0x10;
     bios[0x84] = 24;
     sync_bios();
-    argv[3] = "ED";
+    argv[3] = "VSCODE";
     return ed_main(argc - 3, argv + 3);
 }

@@ -1,5 +1,5 @@
 /*
- * TEST.C - Banc d'essai de ED (TEST.EXE), a lancer sous DOS,
+ * TEST.C - Banc d'essai de VSCODE (TEST.EXE), a lancer sous DOS,
  *          de preference sur un disque virtuel en memoire.
  *
  * Il utilise les vrais modules BUF.C, LAY.C et FIO.C (vraie EMS, vrai
@@ -41,7 +41,7 @@
 #ifdef __TURBOC__
 #include <mem.h>
 #endif
-#include "ed.h"
+#include "vscode.h"
 
 unsigned _stklen = 4096;
 
@@ -280,11 +280,11 @@ static void check_misc(void)
         a = (pos_t)rnd((unsigned)(rlen / 8 + 1)) * 8;
         if (a > rlen) a = rlen;
         r = row_start(a);
-        e = lay_row(r, (cell_t *)0, 0);
-        if (!(r <= a && a < e)) fail("rangee", a, r);
+        e = row_next(r);
+        if (!(r <= a && a < e)) fail("ligne", a, r);
         if (r > 0) {
             q = row_start(r - 1);
-            if (lay_row(q, (cell_t *)0, 0) != r) fail("chainage des rangees", q, r);
+            if (row_next(q) != r) fail("chainage des lignes", q, r);
         }
     }
 }
@@ -481,11 +481,11 @@ int main(int argc, char *argv[])
     if (argc > 4) biglen = atol(argv[4]) * 1024L;
     seed0 = seed;
 
-    mkname(fname, dir, "EDWTEST.TXT");
-    mkname(bname, dir, "EDWTEST.BAK");
-    mkname(sname, dir, "EDWTEST.SAV");
-    mkname(gname, dir, "EDWBIG.TXT");
-    mkname(gbname, dir, "EDWBIG.BAK");
+    mkname(fname, dir, "VSCTEST.TXT");
+    mkname(bname, dir, "VSCTEST.BAK");
+    mkname(sname, dir, "VSCTEST.SAV");
+    mkname(gname, dir, "VSCBIG.TXT");
+    mkname(gbname, dir, "VSCBIG.BAK");
 
     buf_init();
     ctrlbrk(on_break);
@@ -501,9 +501,8 @@ int main(int argc, char *argv[])
     if (allocmem(paras, &seg) != -1) { cleanup(); puts("Memoire insuffisante."); return 1; }
     cseg = seg;
     refmax = (pos_t)paras * 16 - 16;
-    lay_w = LAYW;
 
-    printf("Banc d'essai ED : %lu cycles, texte en %s, reference %ld Ko\n",
+    printf("Banc d'essai VSCODE : %lu cycles, texte en %s, reference %ld Ko\n",
            cycles, buf_where, refmax >> 10);
     if (ems)
         printf("Gros fichier : %ld Ko au 1er cycle puis tous les 100 cycles\n",

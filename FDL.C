@@ -18,14 +18,14 @@
  * affiche (fd_dir) est garde ici d'une boite a l'autre. Un lecteur
  * absent ou illisible (disquette...) donne une boite d'erreur ; on
  * reste alors ou l'on etait (le gestionnaire d'erreurs critiques
- * d'ED repond "Echec" a DOS).
+ * de VSCODE repond "Echec" a DOS).
  */
 
 #include <dir.h>
 #include <dos.h>
 #include <string.h>
 #include <ctype.h>
-#include "ed.h"
+#include "vscode.h"
 
 #define FDMAX   256                     /* noms en tout (fichiers + rep.) */
 #define PLEN    80                      /* chemins : 79 caracteres au plus */

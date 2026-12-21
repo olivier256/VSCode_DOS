@@ -1,0 +1,12 @@
+snap 01_ouvert
+touche DOWN DOWN DOWN DOWN DOWN DOWN END
+snap 02_defile
+touche RIGHT
+snap 03_ligne_suivante
+touche PGDN
+snap 04_page
+touche CTRL+A
+snap 05_tout_selectionne
+touche CTRL+END
+snap 06_fin
+touche CTRL+Q
