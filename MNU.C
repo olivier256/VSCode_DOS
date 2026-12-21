@@ -14,8 +14,10 @@
  * demandent a mnu_enabled() si une commande est disponible (sinon,
  * elle est grisee et ne peut pas etre choisie).
  *
- * Pour changer un menu, il suffit de modifier les tables ci-dessous :
- * '&' precede la lettre d'acces, un libelle nul est un trait.
+ * Pour changer un menu, il suffit de modifier les tables ci-dessous. Les
+ * textes sont dans LOC_xx.C : "libelle\ttouche", ou '&' precede la
+ * lettre d'acces. Un element nul est un trait. La place des titres dans
+ * la barre et les touches Alt+lettre se deduisent des textes.
  */
 
 #include <string.h>
@@ -23,76 +25,69 @@
 #include "vscode.h"
 
 struct mitem {
-    char *label;
-    char *key;                  /* raccourci affiche a droite */
-    int  cmd;
-    char *help;                 /* aide dans la barre d'etat */
+    int label;                  /* texte T_* : libelle et touche */
+    int help;                   /* texte T_* : aide dans la barre d'etat */
+    int cmd;
 };
 
 struct menu {
-    char *title;
-    int  col;                   /* colonne du titre dans la barre */
+    int  title;                 /* texte T_* */
     struct mitem *it;
     int  n;
+    int  col;                   /* colonne dans la barre (calculee) */
 };
 
 static struct mitem m_file[] = {
-    { "&Nouveau",              "Ctrl+N",     C_NEW,
-      "Commence un nouveau document" },
-    { "&Ouvrir...",            "Ctrl+O",     C_OPEN,
-      "Charge un fichier existant" },
-    { "&Enregistrer",          "Ctrl+S",     C_SAVE,
-      "Enregistre le document sous son nom" },
-    { "En&registrer sous...",  "Maj+Ctrl+S", C_SAVEAS,
-      "Enregistre le document sous un autre nom" },
-    { 0, 0, 0, 0 },
-    { "&Quitter",              "Ctrl+Q",     C_QUIT,
-      "Quitte VSCODE" }
+    { T_I_NEW, T_H_NEW, C_NEW },
+    { T_I_OPEN, T_H_OPEN, C_OPEN },
+    { T_I_SAVE, T_H_SAVE, C_SAVE },
+    { T_I_SAVEAS, T_H_SAVEAS, C_SAVEAS },
+    { 0, 0, 0 },
+    { T_I_QUIT, T_H_QUIT, C_QUIT }
 };
 
 static struct mitem m_edit[] = {
-    { "&Annuler",              "Ctrl+Z",     C_UNDO,
-      "Annule la derni\212re modification" },
-    { "&Refaire",              "Ctrl+Y",     C_REDO,
-      "Refait ce qui a \202t\202 annul\202" },
-    { 0, 0, 0, 0 },
-    { "Co&uper",               "Ctrl+X",     C_CUT,
-      "Supprime le texte s\202lectionn\202 et le copie dans le presse-papiers" },
-    { "&Copier",               "Ctrl+C",     C_COPY,
-      "Copie le texte s\202lectionn\202 dans le presse-papiers" },
-    { "C&oller",               "Ctrl+V",     C_PASTE,
-      "Ins\212re le contenu du presse-papiers" },
-    { "&Effacer",              "Suppr",      C_CLEAR,
-      "Supprime le texte s\202lectionn\202 sans le copier" },
-    { 0, 0, 0, 0 },
-    { "&Tout s\202lectionner",   "Ctrl+A",     C_SELALL,
-      "S\202lectionne tout le texte" }
+    { T_I_UNDO, T_H_UNDO, C_UNDO },
+    { T_I_REDO, T_H_REDO, C_REDO },
+    { 0, 0, 0 },
+    { T_I_CUT, T_H_CUT, C_CUT },
+    { T_I_COPY, T_H_COPY, C_COPY },
+    { T_I_PASTE, T_H_PASTE, C_PASTE },
+    { T_I_CLEAR, T_H_CLEAR, C_CLEAR },
+    { 0, 0, 0 },
+    { T_I_SELALL, T_H_SELALL, C_SELALL }
 };
 
 static struct mitem m_search[] = {
-    { "&Chercher...",          "Ctrl+F",     C_FIND,
-      "Cherche le texte sp\202cifi\202" },
-    { "&Poursuivre la recherche", "Ctrl+G",  C_FINDNEXT,
-      "Cherche l'occurrence suivante du m\210me texte" },
-    { "&Remplacer...",         "Ctrl+H",     C_REPLACE,
-      "Remplace un texte par un autre" }
+    { T_I_FIND, T_H_FIND, C_FIND },
+    { T_I_NEXT, T_H_NEXT, C_FINDNEXT },
+    { T_I_REPL, T_H_REPL, C_REPLACE }
+};
+
+static struct mitem m_prog[] = {
+    { T_I_BUILD, T_H_BUILD, C_BUILD },
+    { T_I_RUN, T_H_RUN, C_RUN },
+    { 0, 0, 0 },
+    { T_I_NERR, T_H_NERR, C_NEXTERR },
+    { T_I_PERR, T_H_PERR, C_PREVERR },
+    { 0, 0, 0 },
+    { T_I_PANEL, T_H_PANEL, C_PANEL }
 };
 
 static struct mitem m_help[] = {
-    { "&Clavier",              "F1",         C_KEYS,
-      "Affiche la liste des raccourcis clavier" },
-    { 0, 0, 0, 0 },
-    { "&A propos de...",       "Ctrl+P",     C_ABOUT,
-      "Version de VSCODE et m\202moire utilis\202e" }
+    { T_I_KEYS, T_H_KEYS, C_KEYS },
+    { 0, 0, 0 },
+    { T_I_ABOUT, T_H_ABOUT, C_ABOUT }
 };
 
-#define NITEMS(a) (sizeof(a) / sizeof(a[0]))
+#define NITEMS(a) ((int)(sizeof(a) / sizeof(a[0])))
 
 static struct menu menus[] = {
-    { "&Fichier",   1,  m_file,   NITEMS(m_file)   },
-    { "&Edition",   10, m_edit,   NITEMS(m_edit)   },
-    { "&Recherche", 19, m_search, NITEMS(m_search) },
-    { "&Aide",      73, m_help,   NITEMS(m_help)   }
+    { T_M_FILE,   m_file,   NITEMS(m_file)   },
+    { T_M_EDIT,   m_edit,   NITEMS(m_edit)   },
+    { T_M_SEARCH, m_search, NITEMS(m_search) },
+    { T_M_PROG,   m_prog,   NITEMS(m_prog)   },
+    { T_M_HELP,   m_help,   NITEMS(m_help)   }      /* a droite de la barre */
 };
 #define NMENU NITEMS(menus)
 
@@ -112,41 +107,62 @@ static int hotkey(char *s)
     return 0;
 }
 
-/* Longueur affichee (sans le '&') */
+/* Longueur affichee du libelle (sans le '&' ni la touche) */
 static int dlen(char *s)
 {
     int n = 0;
 
-    for (; *s; s++)
+    for (; *s && *s != '\t'; s++)
         if (*s != '&') n++;
     return n;
+}
+
+/* La touche, qui suit la tabulation */
+static char *keyname(char *s)
+{
+    char *p = strchr(s, '\t');
+
+    return p ? p + 1 : "";
 }
 
 /* Barre de menus ; sel : menu en surbrillance (-1 : aucun) ;
    hot : lettres d'acces allumees (barre active) */
 void mnu_bar(int sel, int hot)
 {
-    int i, a;
+    int i, a, w, col = 1;
+    char *t;
 
     scr_fill(MROW, 0, SCOLS, ' ', A_MENU);
-    for (i = 0; i < (int)NMENU; i++) {
+    for (i = 0; i < NMENU; i++) {
+        t = T(menus[i].title);
+        w = dlen(t) + 2;
+        if (i == NMENU - 1) col = SCOLS - 1 - w;
+        menus[i].col = col;
+        col += w;
         a = (i == sel) ? A_MSEL : A_MENU;
-        scr_fill(MROW, menus[i].col, dlen(menus[i].title) + 2, ' ', a);
-        scr_hot(MROW, menus[i].col + 1, menus[i].title, a,
+        scr_fill(MROW, menus[i].col, w, ' ', a);
+        scr_hot(MROW, menus[i].col + 1, t, a,
                 hot ? (i == sel ? A_MSELH : A_MHOT) : 0);
     }
 }
 
 /* Alt+lettre (touche etendue) : indice du menu, ou -1. Les codes sont
-   ceux des touches physiques : en AZERTY, Alt+A arrive comme Alt+Q. */
+   ceux des touches physiques d'un clavier QWERTY ; en AZERTY, Alt+A
+   arrive comme Alt+Q. */
 int mnu_alt(int code)
 {
-    switch (code) {
-    case KX(0x21): return 0;                /* F */
-    case KX(0x12): return 1;                /* E */
-    case KX(0x13): return 2;                /* R */
-    case KX(0x1E):                          /* A (QWERTY) */
-    case KX(0x10): return 3;                /* A (AZERTY) */
+    static char row1[] = "QWERTYUIOP", row2[] = "ASDFGHJKL", row3[] = "ZXCVBNM";
+    int s = code - KX(0), c = 0, i, pass;
+
+    if (s >= 0x10 && s < 0x10 + 10) c = row1[s - 0x10];
+    if (s >= 0x1E && s < 0x1E + 9) c = row2[s - 0x1E];
+    if (s >= 0x2C && s < 0x2C + 7) c = row3[s - 0x2C];
+    if (!c) return -1;
+    for (pass = 0; pass < 2; pass++) {
+        for (i = 0; i < NMENU; i++)
+            if (hotkey(T(menus[i].title)) == c) return i;
+        if (c != 'Q') break;
+        c = 'A';
     }
     return -1;
 }
@@ -159,9 +175,9 @@ static void geom(int m, int *x, int *w, int *lw)
 
     for (i = 0; i < M->n; i++)
         if (M->it[i].label) {
-            k = dlen(M->it[i].label);
+            k = dlen(T(M->it[i].label));
             if (k > ml) ml = k;
-            k = strlen(M->it[i].key);
+            k = strlen(keyname(T(M->it[i].label)));
             if (k > mk) mk = k;
         }
     *lw = ml;
@@ -175,6 +191,7 @@ static void draw_drop(int m, int sel)
     struct menu *M = menus + m;
     struct mitem *it;
     int x, w, lw, i, r, a, ok;
+    char *key;
 
     geom(m, &x, &w, &lw);
     scr_box(MROW + 1, x, M->n + 2, w, A_MENU);
@@ -191,8 +208,9 @@ static void draw_drop(int m, int sel)
         if (i == sel) a = ok ? A_MSEL : A_MSDIS;
         else a = ok ? A_MENU : A_MDIS;
         scr_fill(r, x + 1, w - 2, ' ', a);
-        scr_hot(r, x + 2, it->label, a, ok ? (i == sel ? A_MSELH : A_MHOT) : 0);
-        scr_puts(r, x + w - 2 - strlen(it->key), it->key, a);
+        scr_hot(r, x + 2, T(it->label), a, ok ? (i == sel ? A_MSELH : A_MHOT) : 0);
+        key = keyname(T(it->label));
+        scr_puts(r, x + w - 2 - strlen(key), key, a);
     }
     scr_shadow(MROW + 1, x, M->n + 2, w);
 }
@@ -221,9 +239,9 @@ int mnu_run(int first)
         if (drop) {
             draw_drop(m, sel);
             it = menus[m].it + sel;
-            st_hint(it->help);
+            st_hint(T(it->help));
         } else
-            st_hint("ENTREE=Menu  ECHAP=Annuler  FLECHE=El\202ment suivant");
+            st_hint(T(T_SB_MENU));
         scr_cursor(SROWS, 0);                   /* curseur cache */
         scr_flush();
 
@@ -247,8 +265,8 @@ int mnu_run(int first)
                 drop = 1;
                 sel = 0;
             } else if (k > 32 && k < 256) {
-                for (i = 0; i < (int)NMENU; i++)
-                    if (hotkey(menus[i].title) == toupper(k)) {
+                for (i = 0; i < NMENU; i++)
+                    if (hotkey(T(menus[i].title)) == toupper(k)) {
                         m = i;
                         drop = 1;
                         sel = 0;
@@ -266,7 +284,7 @@ int mnu_run(int first)
         } else if (k > 32 && k < 256) {
             for (i = 0; i < menus[m].n; i++) {
                 it = menus[m].it + i;
-                if (it->label && hotkey(it->label) == toupper(k)) {
+                if (it->label && hotkey(T(it->label)) == toupper(k)) {
                     if (mnu_enabled(it->cmd)) return it->cmd;
                     sel = i;
                 }

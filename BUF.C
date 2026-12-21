@@ -36,8 +36,8 @@
 #include "vscode.h"
 
 #define BLKSZ   16384u              /* taille d'un bloc = une page EMS */
-#define MAXBLK  512                 /* blocs de texte : 4 a 8 Mo */
-#define MAXST   512                 /* pages par reserve : 8 Mo */
+#define MAXBLK  256                 /* blocs de texte : 2 a 4 Mo */
+#define MAXST   256                 /* pages par reserve : 4 Mo */
 #define MAXPG   (MAXBLK + NST * MAXST + 16)
 #define GROW    16                  /* croissance EMS : 16 pages = 256 Ko */
 #define NOPAGE  0xFFFFu
@@ -179,6 +179,15 @@ static unsigned char far *pg_map(unsigned pg, int slot)
     }
     slotuse[slot] = ++tick;
     return (unsigned char far *)MK_FP(frame + slot * 0x400, 0);
+}
+
+/* Un autre programme a pu changer le cadre de pages : on oublie ce
+   qu'on croyait y avoir place */
+void buf_remap(void)
+{
+    int t;
+
+    for (t = 0; t < 4; t++) slotpg[t] = NOPAGE;
 }
 
 /* Lecture : emplacement 0 a 2 deja occupe par la page, sinon le plus ancien */

@@ -8,12 +8,13 @@
  */
 
 /* Numero de version : defini ici, et nulle part ailleurs */
-#define VSC_VERSION "0.1.0"
+#define VSC_VERSION "0.2.0"
 
 #ifndef VSCODE_H
 #define VSCODE_H
 
 #include <dos.h>
+#include "loc.h"
 
 typedef unsigned short cell_t;      /* caractere + attribut video */
 typedef long pos_t;                 /* position dans le texte */
@@ -43,6 +44,11 @@ typedef long pos_t;                 /* position dans le texte */
 #define A_CNUM  0x1A                /* nombres : vert clair */
 #define A_CCOM  0x13                /* commentaires : cyan */
 
+/* Panneau Sortie (OUT.C) */
+#define A_OERR  0x1C                /* ligne d'erreur : rouge clair */
+#define A_OWARN 0x1E                /* avertissement : jaune */
+#define A_OCUR  0x1F                /* celle ou se trouve le curseur : blanc */
+
 /* Menus (MNU.C) */
 #define A_MENU  0x70                /* barre et menus : noir sur gris */
 #define A_MHOT  0x7F                /* lettre d'acces : blanc sur gris */
@@ -69,8 +75,11 @@ typedef long pos_t;                 /* position dans le texte */
  *   rangee 0       barre de menus
  *   rangee 1       haut du cadre, nom du fichier en negatif
  *   rangees 2-22   numeros de ligne et texte (21 rangees au plus)
- *   rangee 23      bas du cadre
+ *   rangee 23      bas du cadre, barre de defilement horizontale
  *   rangee 24      barre d'etat
+ * Avec le panneau Sortie, le texte n'a plus que TROWS - PROWS - 2 rangees ;
+ * viennent ensuite le bas de son cadre, puis le panneau, haut et bas
+ * de son propre cadre compris.
  */
 #define MROW    0                   /* barre de menus */
 #define TROW0   2                   /* premiere rangee de texte */
@@ -79,6 +88,8 @@ typedef long pos_t;                 /* position dans le texte */
 #define TCOL0   1                   /* premiere colonne de texte */
 #define TCOLS   78                  /* colonnes 1 a 78 */
 #define SROW    (SROWS - 1)         /* barre d'etat */
+#define PROWS   6                   /* rangees de texte du panneau Sortie */
+#define OUTW    (TCOLS + 2)         /* tampon pour une ligne du panneau */
 #define TABW    4                   /* largeur des tabulations */
 
 /* ------------------------------------------------------------ BUF.C */
@@ -98,6 +109,7 @@ extern pos_t buf_chg;               /* plus petite position modifiee */
 int   buf_init(void);
 void  buf_done(void);
 void  buf_reset(void);
+void  buf_remap(void);
 int   buf_at(pos_t p);
 unsigned char far *buf_span(pos_t p, unsigned *n);
 int   buf_insch(pos_t p, int c);
@@ -139,10 +151,11 @@ int   buf_check(void);
 
 /* ------------------------------------------------------------ LAY.C */
 extern int   lay_tab;
-extern long  lay_x;
+extern long  lay_x, lay_len;
 extern pos_t lay_sa, lay_sb;
 
 pos_t lay_row(pos_t r, cell_t *out, int ncols);
+long  lay_width(void);
 pos_t row_next(pos_t r);
 pos_t row_start(pos_t p);
 long  col_of(pos_t r, pos_t p);
@@ -158,6 +171,9 @@ extern cell_t scr_sh[SCOLS * SROWS];
 
 int  scr_init(void);
 void scr_done(void);
+void scr_back(void);
+int  scr_used(void);
+void scr_prompt(char *s);
 void scr_flush(void);
 void scr_cursor(int row, int col);
 void scr_shape(int insert);
@@ -244,6 +260,8 @@ void fdl_full(char *name, char *out);   /* chemin complet en majuscules */
 #define FIO_ERR     3
 #define FIO_VERIFY  4
 
+extern int fio_lf;
+
 int fio_load(char *name);
 int fio_save(char *name);
 int  fio_autosave(char *name);
@@ -255,6 +273,33 @@ int  fio_exists(char *name);
 /* ------------------------------------------------------------ KBD.C */
 unsigned long kbd_ticks(void);
 void kbd_idle(void);
+
+/* ------------------------------------------------------------ OUT.C */
+extern int out_sel;
+
+int  out_open(void);
+void out_clear(void);
+void out_putc(int c);
+void out_puts(char *s);
+void out_newline(void);
+int  out_count(void);
+void out_line(int n, char *buf);
+void out_select(int n);
+void out_draw(int row, int h, int focus);
+
+/* ----------------------------------------------------------- EXEC.C */
+int  exe_enter(char *dir);
+void exe_leave(void);
+int  exe_capture(char *prog, char *arg, int shell);
+int  exe_screen(char *prog);
+
+/* ------------------------------------------------------------ PRG.C */
+int  prg_build(char *fname, int lazy);
+void prg_run(char *fname);
+int  prg_parse(char *s, char *name, pos_t *line);
+
+/* --------------------------------------------------------- VSCODE.C */
+char *utos(unsigned long v, char *d);
 
 /* ------------------------------------------------- Codes de touches */
 /* Caractere ASCII tel quel (1..255), touche etendue = 0x100 | scancode */
@@ -283,6 +328,11 @@ void kbd_idle(void);
 
 #define K_F1      KX(0x3B)
 #define K_F3      KX(0x3D)
+#define K_F6      KX(0x40)
+#define K_F8      KX(0x42)
+#define K_F9      KX(0x43)
+#define K_SF8     KX(0x5B)          /* Maj+F8 */
+#define K_CF9     KX(0x66)          /* Ctrl+F9 */
 #define K_F10     KX(0x44)
 #define K_STAB    KX(0x0F)          /* Maj+Tab */
 #define K_CTRLH   0x208             /* Ctrl+H (distinct de Retour arriere) */
@@ -302,7 +352,8 @@ enum {
     C_BKSP, C_DEL, C_WBKSP, C_WDEL, C_ENTER, C_TAB, C_INS, C_ESC,
     C_SELALL, C_COPY, C_CUT, C_PASTE, C_FIND, C_FINDNEXT,
     C_SAVE, C_OPEN, C_NEW, C_QUIT, C_UNDO, C_REDO, C_ABOUT,
-    C_SAVEAS, C_REPLACE, C_KEYS, C_CLEAR, C_MENU
+    C_SAVEAS, C_REPLACE, C_KEYS, C_CLEAR, C_MENU,
+    C_BUILD, C_RUN, C_NEXTERR, C_PREVERR, C_PANEL
 };
 
 #endif

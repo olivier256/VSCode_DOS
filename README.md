@@ -13,19 +13,24 @@ dont il garde le moteur et l'allure d'EDIT (MS-DOS 6.22).
 - **Coloration du C** pour les `.C` et `.H` : mots-clés, directives,
   chaînes, nombres, commentaires (même sur plusieurs lignes).
 - **Numéros de ligne**, et `Li, Col` dans la barre d'état.
-- **Indentation** : Tab insère des espaces jusqu'au prochain multiple de 4,
-  Entrée reprend l'indentation, Retour arrière recule d'un taquet. Dans un
-  `MAKEFILE`, Tab insère une vraie tabulation.
+- **Compiler et exécuter** sans quitter l'éditeur : F9 lance `MAKE.BAT`,
+  `MAKE` ou `TCC`, Ctrl+F9 exécute. Les messages et les sorties du programme
+  s'affichent dans un panneau en bas ; F8 va d'erreur en erreur.
+- **Indentation** : Entrée reprend celle de la ligne précédente ; tabulations
+  affichées sur 4 colonnes.
+- **Français et anglais** (`/L:EN` ou `SET VSCLANG=EN`), et de quoi ajouter
+  d'autres langues.
 - **Hérité d'ED** : menus et boîtes façon EDIT, Chercher / Remplacer,
   annulation sur plusieurs niveaux, enregistrement vérifié, sauvegarde
   automatique, gros fichiers en EMS.
 
-À venir : une fenêtre en bas de l'écran pour compiler sans quitter l'éditeur.
+À venir : un vrai terminal dans le panneau du bas, notamment pour passer des
+paramètres au programme.
 
 ## Utilisation
 
 ```
-VSCODE [fichier]
+VSCODE [/L:FR | /L:EN] [fichier]
 VSCODE /?
 ```
 
@@ -34,14 +39,14 @@ F1 affiche la liste des raccourcis. Le détail est dans
 
 ## Compilation
 
-Turbo C 2.0, modèle small :
+Turbo C 2.0, modèle small, et Turbo Assembler pour `CAP.ASM` :
 
 ```
 MAKE.BAT
 ```
 
 Turbo C est supposé dans `C:\TC` ; sinon, changer `TCLIB` dans le `MAKEFILE`.
-Si Turbo Assembler est aussi dans le `PATH`, `C:\TC` doit venir avant
+Dans le `PATH`, `C:\TC` doit venir avant
 `C:\TASM\BIN` : chacun a son `MAKE.EXE` et son `TLINK.EXE`.
 
 ## Organisation des sources
@@ -59,6 +64,12 @@ Si Turbo Assembler est aussi dans le `PATH`, `C:\TC` doit venir avant
 | `DLG.C` | Boîtes de dialogue |
 | `FDL.C` | Boîtes Ouvrir et Enregistrer sous |
 | `FIO.C` | Chargement, enregistrement vérifié, sauvegarde automatique |
+| `PRG.C` | Compiler, exécuter, reconnaître les messages d'erreur |
+| `EXEC.C` | Lancement des programmes et récupération de leurs sorties |
+| `CAP.ASM` | Copie de ce que le programme affiche (INT 21h) |
+| `OUT.C` | Panneau Sortie |
+| `LOC.H`, `LOC.C` | Textes de l'interface, choix de la langue |
+| `LOC_FR.C`, `LOC_EN.C` | Textes en français, en anglais |
 | `TEST.C` | Banc d'essai du moteur (`MAKETEST.BAT`) |
 
 Les sources sont en CRLF et en page de codes 850, comme sous DOS.

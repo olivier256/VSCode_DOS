@@ -230,6 +230,11 @@ static struct kmap kmap[] = {
     { K_CTRLH,   C_REPLACE },
     { K_F3,      C_FINDNEXT},       /* comme EDIT */
     { K_F1,      C_KEYS    },
+    { K_F9,      C_BUILD   },
+    { K_CF9,     C_RUN     },
+    { K_F8,      C_NEXTERR },
+    { K_SF8,     C_PREVERR },
+    { K_F6,      C_PANEL   },
     { K_F10,     C_MENU    },
     { K_ALTTAP,  C_MENU    },
     /*

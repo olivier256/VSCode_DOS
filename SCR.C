@@ -9,6 +9,7 @@
  */
 
 #include <dos.h>
+#include <string.h>
 #include "vscode.h"
 
 cell_t scr_sh[SCOLS * SROWS];           /* image en preparation */
@@ -68,6 +69,40 @@ void scr_flush(void)
             o[i] = s[i];
             v[i] = s[i];
         }
+}
+
+/* Reprend l'ecran apres l'execution d'un programme, quoi qu'il ait fait
+   du mode video, et prepare un affichage complet */
+void scr_back(void)
+{
+    unsigned shape = orig_shape;
+
+    scr_init();
+    orig_shape = shape;
+    cur_r = cur_c = cur_ins = -1;
+}
+
+/* Y a-t-il quelque chose d'ecrit sur l'ecran (en mode texte) ? */
+int scr_used(void)
+{
+    union REGS r;
+    int i, m;
+
+    r.h.ah = 0x0F;
+    int86(0x10, &r, &r);
+    m = r.h.al & 0x7F;
+    if (m != 2 && m != 3 && m != 7) return 0;
+    for (i = 0; i < SCOLS * SROWS; i++)
+        if ((vram[i] & 0xFF) != ' ' && (vram[i] & 0xFF) != 0) return 1;
+    return 0;
+}
+
+/* Message en bas a droite, sans toucher au reste de l'ecran */
+void scr_prompt(char *s)
+{
+    cell_t far *v = vram + SCOLS * SROWS - strlen(s);
+
+    while (*s) *v++ = (cell_t)((A_TITLE << 8) | (unsigned char)*s++);
 }
 
 /* row = SROWS : curseur cache (hors de l'ecran) */
@@ -163,13 +198,14 @@ void scr_box(int r0, int c0, int h, int w, int attr)
 /*
  * Libelle avec lettre d'acces : le caractere qui suit '&' est la
  * lettre d'acces, dessinee avec l'attribut hot (0 : comme le reste).
+ * S'arrete a la tabulation qui precede la touche, dans les menus.
  */
 void scr_hot(int row, int col, char *s, int attr, int hot)
 {
     cell_t *d = scr_sh + row * SCOLS + col;
     int a;
 
-    while (*s && col < SCOLS) {
+    while (*s && *s != '\t' && col < SCOLS) {
         a = attr;
         if (*s == '&' && s[1]) {
             s++;

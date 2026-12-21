@@ -241,12 +241,13 @@ static void refresh(struct dlg *d)
 /* Boite d'erreur par-dessus la boite en cours */
 static void oops(char *what, char *path)
 {
-    static char *ok[1] = { "OK" };
+    char *ok[1];
     static char msg[PLEN + 40];
 
+    ok[0] = T(T_OK);
     strcpy(msg, what);
     strcat(msg, path);
-    dlg_box("Erreur", msg, ok, 1, 0, 0);
+    dlg_box(T(T_ERROR), msg, ok, 1, 0, 0);
     if (ui_paint) ui_paint();
 }
 
@@ -261,7 +262,7 @@ static int go(struct dlg *d, char *path)
     if (!scan()) {
         strcpy(fd_dir, old);
         scan();
-        oops("Lecteur ou r\202pertoire inaccessible :\n", path);
+        oops(T(T_EDIR), path);
         refresh(d);
         return 0;
     }
@@ -316,7 +317,7 @@ static int accept(struct dlg *d)
         return 0;
     }
     if (is_open && !fio_exists(full)) { /* on reste dans la boite */
-        oops("Fichier introuvable :\n", full);
+        oops(T(T_EFILE), full);
         return 0;
     }
     strcpy(fd_out, full);
@@ -377,36 +378,36 @@ static int run(int open, char *init, char *out)
     field[PLEN - 1] = 0;
 
     memset(&d, 0, sizeof(d));
-    d.title = open ? "Ouvrir" : "Enregistrer sous";
+    d.title = T(open ? T_OPEN : T_SAVEAS);
     d.w = open ? 68 : 52;
     d.h = 21;
     d.sep = 18;
     d.c = ctl;
     d.hook = hook;
 
-    set(0, DC_TEXT, 2, 2, 0, 0, "Nom du fichier :");
+    set(0, DC_TEXT, 2, 2, 0, 0, T(T_FILENAME));
     set(I_NAME, DC_EDIT, 2, 19, d.w - 22, 0, 0);
     ctl[I_NAME].buf = field;
     ctl[I_NAME].max = PLEN - 1;
     set(I_PATH, DC_TEXT, 5, 2, d.w - 4, 0, fd_dir);
     if (open) {                         /* Tab : nom, fichiers, rep. */
-        set(3, DC_TEXT, 7, 21, 0, 0, "Fichiers");
+        set(3, DC_TEXT, 7, 21, 0, 0, T(T_FILES));
         set(I_FILES, DC_LIST, 8, 2, 45, 10, 0);
         ctl[I_FILES].cols = 3;
         ctl[I_FILES].item = files;
-        set(5, DC_TEXT, 7, 51, 0, 0, "R\202p./Lecteur");
+        set(5, DC_TEXT, 7, 51, 0, 0, T(T_DIRS));
         set(I_DIRS, DC_LIST, 8, 49, 17, 10, 0);
     } else {
         set(3, DC_TEXT, 7, 2, 0, 0, "");
         set(4, DC_TEXT, 7, 2, 0, 0, "");
-        set(5, DC_TEXT, 7, 19, 0, 0, "R\202p./Lecteur");
+        set(5, DC_TEXT, 7, 19, 0, 0, T(T_DIRS));
         set(I_DIRS, DC_LIST, 8, 17, 17, 10, 0);
     }
     n = 7;
     ctl[I_DIRS].item = dirs;
     ctl[I_DIRS].cols = 1;
-    set(n, DC_BTN, 0, 0, 0, 0, "OK");
-    set(n + 1, DC_BTN, 0, 0, 0, 0, "Annuler");
+    set(n, DC_BTN, 0, 0, 0, 0, T(T_OK));
+    set(n + 1, DC_BTN, 0, 0, 0, 0, T(T_CANCEL));
     d.nc = n + 2;
     d.def = n;
     d.cancel = n + 1;

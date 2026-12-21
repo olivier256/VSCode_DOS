@@ -1,0 +1,223 @@
+/*
+ * PRG.C - Compiler et executer le programme en cours d'edition
+ *
+ * prg_build() choisit quoi lancer dans le repertoire du document :
+ *   MAKE.BAT, sinon MAKE s'il y a un MAKEFILE, sinon TCC sur le .C.
+ * prg_run() lance le .EXE du meme nom que le document ; s'il n'existe
+ * pas et qu'il y a un MAKE.BAT ou un MAKEFILE, le .EXE le plus recent.
+ * prg_parse() reconnait les messages d'erreur de TCC, TLINK, TASM et MAKE.
+ */
+
+#include <dir.h>
+#include <stdio.h>
+#include <string.h>
+#include "vscode.h"
+
+#define PLEN 80
+
+static char dir[PLEN] = "";             /* repertoire de la compilation */
+static char base[14];                   /* nom du document, sans chemin */
+
+/* Separe le nom complet du document en repertoire et nom */
+static void split(char *fname)
+{
+    char *p, *b = fname;
+    int n;
+
+    for (p = fname; *p; p++)
+        if (*p == '\\' || *p == ':') b = p + 1;
+    n = (int)(b - fname);
+    strncpy(dir, fname, n);
+    dir[n] = 0;
+    if (n > 3) dir[n - 1] = 0;          /* sans \ final, sauf la racine */
+    strncpy(base, b, 13);
+    base[13] = 0;
+}
+
+/* base, avec une autre extension */
+static void with_ext(char *ext, char *out)
+{
+    char *p;
+
+    strcpy(out, base);
+    p = strchr(out, '.');
+    if (p) *p = 0;
+    strcat(out, ext);
+}
+
+/* Date et heure d'un fichier du repertoire courant, 0 s'il n'existe pas */
+static unsigned long stamp(char *name)
+{
+    struct ffblk f;
+
+    if (findfirst(name, &f, 0) != 0) return 0;
+    return ((unsigned long)(unsigned)f.ff_fdate << 16) | (unsigned)f.ff_ftime;
+}
+
+/* 2 : MAKE.BAT, 1 : MAKEFILE, 0 : ni l'un ni l'autre */
+static int has_make(void)
+{
+    return stamp("MAKE.BAT") ? 2 : stamp("MAKEFILE") ? 1 : 0;
+}
+
+/*
+ * Compile ; les messages vont dans le panneau Sortie. Rend 1 si tout va
+ * bien. lazy (avant une execution) : ne pas relancer TCC si le .EXE est
+ * deja plus recent que le .C ; MAKE, lui, sait le voir tout seul.
+ */
+int prg_build(char *fname, int lazy)
+{
+    char t[16], line[OUTW];
+    int r, mk, i, k, ne = 0, nw = 0, first = -1;
+    unsigned long te;
+
+    split(fname);
+    out_clear();
+    if (!exe_enter(dir)) {
+        out_puts(T(T_EDIR));
+        out_puts(dir);
+        return 0;
+    }
+    mk = has_make();
+    if (mk == 2)
+        r = exe_capture("MAKE.BAT", (char *)0, 1);
+    else if (mk == 1)
+        r = exe_capture("MAKE", (char *)0, 0);
+    else {
+        with_ext(".C", t);
+        if (strcmp(t, base) != 0) {
+            out_puts(T(T_NOBUILD));
+            exe_leave();
+            return 0;
+        }
+        with_ext(".EXE", t);
+        te = stamp(t);
+        if (lazy && te && te >= stamp(base)) {
+            exe_leave();
+            return 1;
+        }
+        r = exe_capture("TCC", base, 0);
+    }
+
+    for (i = 0; i < out_count(); i++) {
+        out_line(i, line);
+        k = prg_parse(line, (char *)0, (pos_t *)0);
+        if (k == 2) ne++;
+        if (k == 1) nw++;
+        if (k && first < 0) first = i;
+        if (k == 2 && ne == 1) first = i;
+    }
+    if (!mk && r != -1 && (ne || r != 0) && stamp(t) >= stamp(base))
+        remove(t);                  /* TLINK cree le .EXE meme s'il manque des
+                                       fonctions : l'executer planterait */
+    exe_leave();
+    out_puts(T(ne || r != 0 ? T_BUILDKO : T_BUILDOK));
+    if (ne || nw) {
+        out_puts(" : ");
+        utos((unsigned long)ne, t);
+        out_puts(t);
+        out_puts(T(T_NERRS));
+        utos((unsigned long)nw, t);
+        out_puts(t);
+        out_puts(T(T_NWARNS));
+    }
+    out_select(first >= 0 ? first : out_count() - 1);
+    return ne == 0 && r == 0;
+}
+
+/* Execute le programme ; suppose que prg_build() vient de passer */
+void prg_run(char *fname)
+{
+    struct ffblk f;
+    char t[16];
+    unsigned long d, best = 0;
+    int r;
+
+    split(fname);
+    out_clear();
+    if (!exe_enter(dir)) return;
+    with_ext(".EXE", t);
+    if (!stamp(t)) {
+        t[0] = 0;
+        if (has_make())
+            for (r = findfirst("*.EXE", &f, 0); r == 0; r = findnext(&f)) {
+                d = ((unsigned long)(unsigned)f.ff_fdate << 16) | (unsigned)f.ff_ftime;
+                if (d >= best) {
+                    best = d;
+                    strcpy(t, f.ff_name);
+                }
+            }
+    }
+    if (!t[0])
+        out_puts(T(T_NOEXE));
+    else {
+        out_puts("> ");
+        out_puts(t);
+        out_putc('\n');
+        r = exe_screen(t);
+        if (r != -1) {
+            out_puts(T(T_RETCODE));
+            utos((unsigned long)(unsigned)r, t);
+            out_puts(t);
+        }
+    }
+    exe_leave();
+    out_select(out_count() - 1);
+}
+
+/* Mot w au debut de s, quelle que soit la casse : ce qui suit, ou 0 */
+static char *word(char *s, char *w)
+{
+    for (; *w; s++, w++)
+        if ((*s | 0x20) != *w) return 0;
+    return s;
+}
+
+/*
+ * Reconnait une ligne d'erreur :
+ *   TCC    Error HELLO.C 12: ...        Warning HELLO.C 12: ...
+ *   TASM   **Error** CAP.ASM(12) ...    *Warning* CAP.ASM(12) ...
+ *   TLINK  Undefined symbol '_x' in module HELLO
+ * Rend 0 (rien), 1 (avertissement) ou 2 (erreur). Si name n'est pas nul,
+ * y met le nom complet du fichier et dans *line le numero de ligne
+ * (0 : erreur sans endroit precis).
+ */
+int prg_parse(char *s, char *name, pos_t *line)
+{
+    char t[PLEN], *p;
+    int k = 2, n = 0;
+    pos_t v = 0;
+
+    while (*s == '*') s++;
+    if ((p = word(s, "error")) == 0 && (p = word(s, "fatal")) == 0) {
+        if ((p = word(s, "warning")) != 0)
+            k = 1;
+        else {
+            if (!word(s, "undefined symbol") && !word(s, "unable to open") &&
+                !word(s, "bad command") && !word(s, "commande ou nom"))
+                return 0;               /* les deux derniers : COMMAND.COM */
+            p = "";
+        }
+    }
+    if (*p && *p != ' ' && *p != '*' && *p != ':') return 0;
+    if (line) *line = 0;
+    if (!name) return k;
+
+    while (*p == '*' || *p == ' ') p++;
+    while (*p && *p != ' ' && *p != '(' && n < 60) t[n++] = *p++;
+    t[n] = 0;
+    if (*p) p++;
+    while (*p >= '0' && *p <= '9') v = v * 10 + (*p++ - '0');
+    if (n == 0 || v == 0 || (*p != ':' && *p != ')')) return k;
+    if (t[1] == ':' || t[0] == '\\')
+        fdl_full(t, name);
+    else {
+        if (strlen(dir) + n + 2 > PLEN) return k;
+        strcpy(name, dir);
+        if (name[strlen(name) - 1] != '\\') strcat(name, "\\");
+        strcat(name, t);
+        fdl_full(name, name);
+    }
+    *line = v;
+    return k;
+}

@@ -19,19 +19,24 @@
 
 static char iob[IOBUF];
 
+int fio_lf = 0;                 /* le fichier sur disque a des LF sans CR */
+
 int fio_load(char *name)
 {
     int fd, n, i, k, eof = 0, ret = FIO_OK;
-    unsigned char c;
+    unsigned char c, last = 0;
 
     fd = open(name, O_RDONLY | O_BINARY);
     if (fd < 0)
         return FIO_NOFILE;
     buf_reset();
+    fio_lf = 0;
     while (!eof && (n = read(fd, iob, IOBUF)) > 0) {
         k = 0;
         for (i = 0; i < n; i++) {       /* compactage sur place */
             c = (unsigned char)iob[i];
+            if (c == '\n' && last != '\r') fio_lf = 1;
+            last = c;
             if (c == '\r') continue;
             if (c == 0x1A) { eof = 1; break; }
             iob[k++] = (char)c;

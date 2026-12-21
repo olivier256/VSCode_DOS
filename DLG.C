@@ -7,7 +7,7 @@
  * touches. L'appelant redessine l'ecran apres coup.
  *
  * dlg_box() : un message et une rangee de boutons.
- *   title : titre, sur la bordure haute ("Erreur" : en rouge)
+ *   title : titre, sur la bordure haute (T(T_ERROR) : en rouge)
  *   text  : lignes de texte separees par '\n' (8 lignes au plus)
  *   btn   : libelles des boutons ; la premiere lettre sert de raccourci
  *   def   : bouton choisi au depart
@@ -78,7 +78,7 @@ static void frame(int r0, int c0, int h, int w, char *title, int sep)
         scr_fill(r0 + sep, c0 + w - 1, 1, 0xB4, A_DLG);
     }
     if (tl) {
-        ta = strcmp(title, "Erreur") == 0 ? A_DERR : A_DLG;
+        ta = title == T(T_ERROR) ? A_DERR : A_DLG;
         c = c0 + (w - tl - 2) / 2;
         scr_fill(r0, c, tl + 2, ' ', ta);
         scr_puts(r0, c + 1, title, ta);
@@ -152,8 +152,7 @@ int dlg_box(char *title, char *text, char *btn[], int nbtn, int def, int esc)
             c += strlen(btn[i]) + 6;
         }
         scr_shadow(r0, c0, h, w);
-        st_hint(nbtn > 1 ? "ENTREE=Ex\202cuter  ECHAP=Annuler  TAB=Bouton suiv."
-                         : "ENTREE=OK");
+        st_hint(nbtn > 1 ? T(T_SB_BTNS) : T(T_SB_OK));
         scr_cursor(rb, bx[sel] + 2);
         scr_flush();
 
@@ -483,7 +482,7 @@ int dlg_run(struct dlg *d)
         for (i = 0; i < d->nc; i++)
             draw_ctl(d->c + i, i == d->focus, &cr, &cc);
         scr_shadow(r0, c0, d->h, d->w);
-        st_hint("ENTREE=Ex\202cuter  ECHAP=Annuler  TAB=Champ suiv.  FLECHE=El\202m. suiv.");
+        st_hint(T(T_SB_DLG));
         scr_cursor(cr, cc);
         scr_flush();
 

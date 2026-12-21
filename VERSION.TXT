@@ -2,6 +2,18 @@ Version
 =======
 (de la plus r‚cente … la plus ancienne)
 
+0.2.0	- F9 compile (MAKE.BAT, MAKEFILE ou TCC), Ctrl+F9 execute ; panneau
+	  Sortie en bas de l'ecran, F8 / Maj+F8 d'erreur en erreur, F6 pour
+	  y entrer (PRG.C, EXEC.C, OUT.C, CAP.ASM)
+	- barre de defilement horizontale
+	- Tab insere une vraie tabulation, affichee sur 4 colonnes
+	- barre d'etat allegee ; '*' devant le nom d'un fichier modifie
+	- textes de l'interface separes du programme, francais et anglais
+	  (LOC.H, LOC_FR.C, LOC_EN.C ; /L:EN ou SET VSCLANG=EN)
+	- un fichier aux fins de ligne Unix est reenregistre en CR LF avant
+	  d'etre compile : TCC ne les comprend pas
+	- texte limite a 4 Mo au lieu de 8 : 7 Ko de memoire gagnes
+
 0.1.0	Premiere version, tiree d'ED 5.0.2 :
 	- plus de retour automatique a la ligne : une ligne par rangee,
 	  defilement horizontal (LAY.C reecrit)

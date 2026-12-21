@@ -17,6 +17,7 @@
 
 int  lay_tab = TABW;        /* taquets de tabulation */
 long lay_x = 0;             /* premiere colonne visible */
+long lay_len = 0;           /* largeur de la derniere ligne dessinee */
 pos_t lay_sa = 0, lay_sb = 0; /* selection [lay_sa, lay_sb) */
 
 #define CELL(a, c)  ((cell_t)(((a) << 8) | (c)))
@@ -55,21 +56,44 @@ pos_t lay_row(pos_t r, cell_t *out, int ncols)
 
     for (i = 0; i < ncols; i++)
         out[i] = CELL(A_TEXT, ' ');
-    for (pos = r; pos < L && x < ncols; pos++) {
+    for (pos = r; pos < L; pos++) {
         if (n == 0) p = buf_span(pos, &n);
         c = *p++;
         n--;
         a = (pos >= lay_sa && pos < lay_sb) ? A_SEL : A_TEXT;
         if (c == '\n') {            /* saut de ligne selectionne : une case */
-            if (a == A_SEL && x >= 0) out[(int)x] = CELL(a, ' ');
-            return pos + 1;
+            if (a == A_SEL && x >= 0 && x < ncols) out[(int)x] = CELL(a, ' ');
+            break;
         }
         w = cwidth(c, x + lay_x);
         if (c == '\t') c = ' ';
         for (; w > 0; w--, x++)
             if (x >= 0 && x < ncols) out[(int)x] = CELL(a, c);
     }
-    return row_next(pos);
+    lay_len = x + lay_x;
+    return pos + 1;
+}
+
+/* Largeur de la plus longue ligne du texte (65000 au plus) */
+long lay_width(void)
+{
+    unsigned char far *p;
+    unsigned n, col = 0, max = 0;
+    pos_t pos = 0, L = BLEN();
+
+    while (pos < L) {
+        p = buf_span(pos, &n);
+        pos += n;
+        for (; n > 0; n--, p++) {
+            if (*p == '\n')
+                col = 0;
+            else if (col < 65000u) {
+                col += (*p == '\t') ? lay_tab - col % lay_tab : 1;
+                if (col > max) max = col;
+            }
+        }
+    }
+    return max;
 }
 
 /* Colonne de la position p dans la ligne r */

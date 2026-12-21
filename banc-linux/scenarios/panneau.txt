@@ -1,0 +1,10 @@
+snap 01_depart
+touche F9
+snap 02_erreurs
+touche F8
+snap 03_suivante
+touche F6 DOWN
+snap 04_panneau
+touche ESC
+snap 05_ferme
+touche CTRL+Q

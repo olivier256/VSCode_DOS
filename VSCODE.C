@@ -6,7 +6,7 @@
  * defile de cote.
  *
  * Limites : environ 500ko en m‚moire conventionnelle,
- *           8Mo en m‚moire pagin‚e (HIMEM.SYS /NUMHANDLES=128)
+ *           4Mo en m‚moire pagin‚e (HIMEM.SYS /NUMHANDLES=128)
  *           Prevoir environ trois fois la taille du texte en m‚moire
  *
  * Compilation (Turbo C 2.0, modele small) : voir MAKE.BAT
@@ -23,7 +23,8 @@
 #include <string.h>
 #include "vscode.h"
 
-unsigned _heaplen = 1024;       /* tas proche : presque inutilise */
+unsigned _heaplen = 4096;       /* tas proche : l'environnement transmis aux
+                                   programmes lances (spawn) */
 unsigned _stklen = 4096;      /* boites de dialogue imbriquees */
 
 static pos_t cur = 0;           /* position du curseur */
@@ -38,8 +39,13 @@ static unsigned long lastsave = 0, lastkey = 0;   /* tops d'horloge */
 #define T_AUTO   1092L          /* 60 s : sauvegarde automatique... */
 #define T_PAUSE  36L            /* ...apres 2 s sans frappe... */
 #define T_FORCE  2184L          /* ...ou au bout de 120 s quoi qu'il arrive */
+#define T_WIDTH  9L             /* 0,5 s sans frappe : mesure de la largeur */
 #define T_MSG    55L            /* 3 s : duree d'un message d'information */
 static int trows = TROWS;       /* rangees de texte affichees (TROWS au plus) */
+static int panel = 0;           /* panneau Sortie ouvert */
+static int pfocus = 0;          /* ...et le clavier agit sur lui */
+static long maxw = 0;           /* largeur de la plus longue ligne */
+static int wstale = 0;          /* ...a recalculer */
 static int crow = 0, ccol = 0;  /* curseur, dans la zone de texte */
 static char fname[81];
 static char *msg = 0;           /* message de la ligne du bas, ou 0 */
@@ -53,7 +59,7 @@ static int bar_hot = 0;         /* Alt enfonce : lettres d'acces des menus allum
 static pos_t rs[4 * SROWS + 1];
 
 /* Entier non signe en decimal ; rend la fin de la chaine */
-static char *utos(unsigned long v, char *d)
+char *utos(unsigned long v, char *d)
 {
     char t[11];
     int n = 0;
@@ -126,6 +132,14 @@ static void move_to(pos_t p, int shift)
 static void u_reset(void);
 static int hist_yield(void);
 
+/* Largeur du texte, pour la barre de defilement horizontale. Un tres
+   gros fichier n'est pas parcouru : on s'en tient aux lignes affichees */
+static void measure(void)
+{
+    wstale = 0;
+    if (BLEN() < 262144L) maxw = lay_width();
+}
+
 static void new_doc(void)
 {
     cur = top = 0;
@@ -137,6 +151,8 @@ static void new_doc(void)
     lastsave = kbd_ticks();
     goal = -1;
     neednorm = 0;
+    maxw = 0;
+    measure();
     u_reset();
 }
 
@@ -153,7 +169,7 @@ static void del_range(pos_t a, pos_t b)
     buf_del(a, b - a);
     npara -= k;
     if (a < top) top = (top >= b) ? top - (b - a) : a;
-    dirty = asdirty = 1;
+    dirty = asdirty = wstale = 1;
     neednorm = 1;
 }
 
@@ -174,16 +190,16 @@ static pos_t ins_store(int s, pos_t nlknown)
     while (done == 0 && hist_yield())
         done = st_insert(s, cur);
     if (done == 0) {
-        say("Memoire pleine", 1);
+        say(T(T_NOMEM), 1);
         return 0;
     }
     nl = (done == n && nlknown >= 0) ? nlknown : buf_count(cur, cur + done, '\n');
-    if (done < n) say("Memoire pleine : insertion incomplete", 1);
+    if (done < n) say(T(T_NOMEMINS), 1);
     if (cur < top) top += done;
     cur += done;
     curpara += nl;
     npara += nl;
-    dirty = asdirty = 1;
+    dirty = asdirty = wstale = 1;
     neednorm = 1;
     return done;
 }
@@ -398,9 +414,9 @@ static void do_undo(int redo)
     if (!u_have || u_undone != redo) {
         if (!u_fetch(redo)) {
             if (u_lost)
-                say("Annulation impossible : memoire insuffisante", 1);
+                say(T(T_NOUNDOMEM), 1);
             else
-                say(redo ? "Rien a refaire" : "Rien a annuler", 0);
+                say(T(redo ? T_NOREDO : T_NOUNDO), 0);
             return;
         }
     }
@@ -408,7 +424,7 @@ static void do_undo(int redo)
     want = st_len(redo ? ST_UINS : ST_UDEL);
     if (u_p + rem > BLEN()) {           /* ne devrait jamais arriver */
         u_reset();
-        say("Annulation impossible", 1);
+        say(T(T_UNDOFAIL), 1);
         return;
     }
     anchor = NOPOS;
@@ -422,7 +438,7 @@ static void do_undo(int redo)
     if (!redo && want) anchor = u_p;    /* texte retabli selectionne */
     u_undone = !redo;
     u_run = R_NONE;
-    say(redo ? "Modification refaite" : "Modification annulee", 0);
+    say(T(redo ? T_REDONE : T_UNDONE), 0);
 }
 
 static void type_char(int c)
@@ -440,14 +456,14 @@ static void type_char(int c)
     }
     while (!buf_insch(cur, c))
         if (!hist_yield()) {
-            say("Memoire pleine", 1);
+            say(T(T_NOMEM), 1);
             return;
         }
     if (u_have && !u_putc(ST_UINS, c)) u_fail();
     if (cur < top) top++;
     cur++;
     if (c == '\n') { npara++; curpara++; }
-    dirty = asdirty = 1;
+    dirty = asdirty = wstale = 1;
     neednorm = 1;
 }
 
@@ -461,32 +477,13 @@ static char *base_name(void)
     return base;
 }
 
-/* MAKEFILE, MAKEFILE.*, *.MAK : MAKE exige de vraies tabulations */
-static int real_tabs(void)
-{
-    static char mk[] = "MAKEFILE";
-    char *b = base_name();
-    int i, n = strlen(b);
-
-    for (i = 0; mk[i] && (b[i] & 0xDF) == mk[i]; i++)
-        ;
-    if (!mk[i] && (b[i] == 0 || b[i] == '.')) return 1;
-    return n > 4 && b[n - 4] == '.' && (b[n - 3] & 0xDF) == 'M' &&
-           (b[n - 2] & 0xDF) == 'A' && (b[n - 1] & 0xDF) == 'K';
-}
-
-/* Tab : des espaces jusqu'au prochain taquet ; toujours en insertion */
+/* Tab : une tabulation, toujours en insertion */
 static void type_tab(void)
 {
-    pos_t p = has_sel() ? sel_a() : cur;
-    int n, im = insmode;
+    int im = insmode;
 
     insmode = 1;
-    if (real_tabs())
-        type_char('\t');
-    else
-        for (n = TABW - (int)(col_of(row_start(p), p) % TABW); n > 0; n--)
-            type_char(' ');
+    type_char('\t');
     insmode = im;
 }
 
@@ -504,7 +501,7 @@ static void type_enter(void)
 }
 
 /* Retour arriere : dans une indentation faite d'espaces, recule d'un
-   taquet (l'inverse de Tab) ; sinon, d'un caractere */
+   taquet ; sinon, d'un caractere */
 static void type_bksp(void)
 {
     pos_t r = row_start(cur), p;
@@ -620,15 +617,24 @@ static pos_t para_down(pos_t p)
 
 /* ------------------------------------------------------------ ecran */
 
+/* Largeur des numeros de ligne, avec l'espace qui les suit */
+static int gutter(void)
+{
+    pos_t v = npara;
+    int n = 1;
+
+    while (v >= 10) { v /= 10; n++; }
+    return (n < 3 ? 3 : n) + 1;
+}
+
 /*
- * Barre d'etat (derniere rangee) : a gauche, le message en cours ou
- * l'aide permanente ; a droite, la ligne et la colonne du curseur, puis
- * le mode de frappe (INS ou RFP).
+ * Barre d'etat (derniere rangee) : a gauche, le message en cours ou la
+ * version ; a droite, la ligne et la colonne du curseur. Le mode de
+ * frappe se voit a la forme du curseur (pave : remplacement).
  * Information : blanc sur cyan, 3 s ou jusqu'a la touche suivante.
  * Avertissement : blanc sur rouge, jusqu'a la touche suivante.
  */
-#define SDIV    (SCOLS - 6)             /* separateur avant INS / RFP */
-#define SPOS    (SDIV - 21)             /* separateur avant Li, Col */
+#define SPOS    (SCOLS - 21)            /* separateur avant Li, Col */
 
 static void draw_status(void)
 {
@@ -636,17 +642,14 @@ static void draw_status(void)
     char t[40], *p;
 
     scr_fill(SROW, 0, SPOS, ' ', a);
-    scr_puts(SROW, 1, msg ? msg : "VSCODE " VSC_VERSION "   F1=Aide   ALT=Activer le menu", a);
+    scr_puts(SROW, 1, msg ? msg : pfocus ? T(T_SB_PANEL) : "VSCODE " VSC_VERSION, a);
     scr_fill(SROW, SPOS, SCOLS - SPOS, ' ', A_STAT2);
     scr_fill(SROW, SPOS, 1, 0xB3, A_STAT2);
-    strcpy(t, "Li ");
-    p = utos(curpara, t + 3);
-    strcpy(p, ", Col ");
-    utos(lay_x + ccol + 1, p + 6);
+    strcpy(t, T(T_LINE));
+    p = utos(curpara, t + strlen(t));
+    strcpy(p, T(T_COL));
+    utos(lay_x + ccol + 1, p + strlen(p));
     scr_puts(SROW, SPOS + 2, t, A_STAT2);
-    scr_fill(SROW, SDIV, SCOLS - SDIV, ' ', A_STAT2);
-    scr_fill(SROW, SDIV, 1, 0xB3, A_STAT2);
-    scr_puts(SROW, SDIV + 2, insmode ? "INS" : "RFP", A_STAT2);
 }
 
 /* Cadre du texte : rangees TROW0 - 1 et TROW0 + trows */
@@ -684,32 +687,43 @@ static void draw_scroll(void)
     scr_fill(TROW0 + 1 + k, SCOLS - 1, 1, ' ', A_THUMB);        /* curseur */
 }
 
-/* Nom du fichier centre dans le haut du cadre, en negatif */
+/*
+ * Barre de defilement horizontale, dans le bas du cadre : le curseur
+ * noir donne la place de la fenetre dans la plus longue ligne.
+ */
+static void draw_hscroll(void)
+{
+    int r = TROW0 + trows, nrail = TCOLS - 2, k = 0;
+    long range = maxw + 1 - (TCOLS - gutter());
+
+    scr_fill(r, TCOL0, 1, 0x1B, A_SBAR);                    /* fleche gauche */
+    scr_fill(r, TCOL0 + 1, nrail, 0xB0, A_SBAR);            /* rail */
+    scr_fill(r, TCOL0 + TCOLS - 1, 1, 0x1A, A_SBAR);        /* fleche droite */
+    if (range > 0) {
+        k = (int)(lay_x * (nrail - 1) / range);
+        if (k == 0 && lay_x > 0) k = 1;
+        if (k > nrail - 1) k = nrail - 1;
+    }
+    scr_fill(r, TCOL0 + 1 + k, 1, ' ', A_THUMB);
+}
+
+/* Nom du fichier centre dans le haut du cadre, en negatif quand le
+   clavier agit sur le texte ; '*' devant : modifie */
 static void draw_title(void)
 {
     char t[40], *p, *base;
     int n = 0;
 
     base = base_name();
-    if (!*base) base = "SANS-NOM";
+    if (!*base) base = T(T_NONAME);
     t[n++] = ' ';
+    if (dirty) { t[n++] = '*'; t[n++] = ' '; }
     for (p = base; *p && n < 30; p++)
         t[n++] = (*p >= 'a' && *p <= 'z') ? (char)(*p - 32) : *p;
-    if (dirty) { t[n++] = ' '; t[n++] = '*'; }
     t[n++] = ' ';
     t[n] = 0;
     scr_fill(TROW0 - 1, 1, SCOLS - 2, 0xC4, A_FRAME);
-    scr_puts(TROW0 - 1, (SCOLS - n) / 2, t, A_TITLE);
-}
-
-/* Largeur des numeros de ligne, avec l'espace qui les suit */
-static int gutter(void)
-{
-    pos_t v = npara;
-    int n = 1;
-
-    while (v >= 10) { v /= 10; n++; }
-    return (n < 3 ? 3 : n) + 1;
+    scr_puts(TROW0 - 1, (SCOLS - n) / 2, t, pfocus ? A_FRAME : A_TITLE);
 }
 
 /* Place la fenetre (top, lay_x) pour montrer le curseur ; calcule sa
@@ -825,6 +839,7 @@ static void compose(void)
         draw_num(TROW0 + i, curpara - crow + i, gw);
         d = scr_sh + (TROW0 + i) * SCOLS + TCOL0 + gw;
         q = lay_row(r, d, w);
+        if (lay_len > maxw) maxw = lay_len;
         if (color) syn_line(r, &st, d, lay_x, w);
         r = q;
     }
@@ -832,6 +847,8 @@ static void compose(void)
     draw_frame();
     draw_title();
     draw_scroll();
+    draw_hscroll();
+    if (panel) out_draw(TROW0 + trows + 1, PROWS, pfocus);
     draw_status();
 }
 
@@ -839,7 +856,8 @@ static void render(void)
 {
     compose();
     scr_flush();
-    scr_cursor(TROW0 + crow, TCOL0 + gutter() + ccol);
+    if (pfocus) scr_cursor(SROWS, 0);   /* cache */
+    else scr_cursor(TROW0 + crow, TCOL0 + gutter() + ccol);
     scr_shape(insmode);
 }
 
@@ -848,9 +866,10 @@ static void render(void)
 /* Boite d'erreur : un seul bouton, a valider (Entree, Espace ou Echap) */
 static void err_box(char *text)
 {
-    static char *ok[1] = { "OK" };
+    char *ok[1];
 
-    dlg_box("Erreur", text, ok, 1, 0, 0);
+    ok[0] = T(T_OK);
+    dlg_box(T(T_ERROR), text, ok, 1, 0, 0);
     render();                   /* efface la boite meme si des touches attendent */
 }
 
@@ -876,18 +895,17 @@ static int sav_choice(char *name, int atlaunch)
     for (p = sav; *p; p++)
         if (*p == '\\' || *p == '/' || *p == ':') base = p + 1;
     strcpy(t, base);
-    strcat(t, " existe : la session precedente s'est\n"
-              "arretee anormalement.\n\nQue souhaitez-vous faire ?");
-    b[0] = "Recuperer";
+    strcat(t, T(T_SAVEXIST));
+    b[0] = T(T_RECOVER);
     if (fio_exists(name)) {
-        b[1] = "Supprimer la sauvegarde";
-        b[2] = atlaunch ? "Quitter VSCODE" : "Annuler";
+        b[1] = T(T_DELBAK);
+        b[2] = T(atlaunch ? T_QUITVSC : T_CANCEL);
         nb = 3;
     } else {                    /* NOM absent : la sauvegarde est la seule copie */
-        b[1] = atlaunch ? "Quitter VSCODE" : "Annuler";
+        b[1] = T(atlaunch ? T_QUITVSC : T_CANCEL);
         nb = 2;
     }
-    r = dlg_box("Erreur", t, b, nb, 0, nb - 1);
+    r = dlg_box(T(T_ERROR), t, b, nb, 0, nb - 1);
     render();
     if (r == 0) return S_TAKE;
     return (nb == 3 && r == 1) ? S_DROP : S_CANCEL;
@@ -896,39 +914,40 @@ static int sav_choice(char *name, int atlaunch)
 /* Ctrl+P : a propos (version, mode et occupation memoire) */
 static void about_box(void)
 {
-    static char *ok[1] = { "OK" };
-    static char t[240];
+    char *ok[1];
+    static char t[300];
     unsigned kc, kh;
     char *q;
 
     buf_mem(&kc, &kh);
-    strcpy(t, "VSCODE version " VSC_VERSION "\n\n"
-              "Editeur de sources C pour MS-DOS, tire d'ED 5.0.2\n"
-              "Turbo C 2.0, modele small\n\n"
-              "Texte en memoire ");
-    strcat(t, buf_where[0] == 'E' ? "paginee (EMS)" : "conventionnelle");
-    strcat(t, "\nMemoire utilisee : ");
+    strcpy(t, "VSCODE version " VSC_VERSION "\n\n");
+    strcat(t, T(T_ABOUT1));
+    strcat(t, T(buf_where[0] == 'E' ? T_MEMEMS : T_MEMCONV));
+    strcat(t, T(T_MEMUSED));
     q = utos(kc, t + strlen(t));
     if (kh) {
         strcpy(q, " + ");
         q = utos(kh, q + 3);
     }
-    strcpy(q, kh ? " Ko (conventionnelle + EMS)" : " Ko (conventionnelle)");
-    dlg_box("A propos de VSCODE", t, ok, 1, 0, 0);
+    strcpy(q, T(kh ? T_KOEMS : T_KOCONV));
+    ok[0] = T(T_OK);
+    dlg_box(T(T_ABOUT), t, ok, 1, 0, 0);
     render();
 }
 
 /* Le fichier nm existe deja (et ce n'est pas le document) : le remplacer ? */
 static int confirm_overwrite(char *nm)
 {
-    static char *b[2] = { "Oui", "Non" };
+    char *b[2];
     static char t[140];
     int r;
 
     if (strcmp(nm, fname) == 0 || !fio_exists(nm)) return 1;
     strcpy(t, nm);
-    strcat(t, "\nexiste d\202j\205. Voulez-vous le remplacer ?");
-    r = dlg_box("Enregistrer sous", t, b, 2, 1, 1);
+    strcat(t, T(T_EXISTS));
+    b[0] = T(T_YES);
+    b[1] = T(T_NO);
+    r = dlg_box(T(T_SAVEAS), t, b, 2, 1, 1);
     render();
     return r == 0;
 }
@@ -953,19 +972,15 @@ static int do_save(int asname)
         break;
     case FIO_VERIFY:
         strcpy(fname, old);
-        err_box("Le texte n'a PAS ete enregistre :\n"
-                "la relecture du fichier a echoue.\n"
-                "L'original est intact.\n\n"
-                "Enregistrez-le ailleurs avec Ctrl+Maj+S.");
+        err_box(T(T_EVERIFY));
         return 0;
     default:
         strcpy(fname, old);
-        err_box("Le texte n'a PAS ete enregistre :\n"
-                "erreur d'ecriture (disque plein ou protege ?).\n\n"
-                "Enregistrez-le ailleurs avec Ctrl+Maj+S.");
+        err_box(T(T_EWRITE));
         return 0;
     }
     dirty = asdirty = 0;
+    fio_lf = 0;
     lastsave = kbd_ticks();
     fio_unsav(fname);                   /* la sauvegarde auto n'a plus lieu d'etre */
     if (strcmp(old, fname) != 0) fio_unsav(old);
@@ -974,12 +989,14 @@ static int do_save(int asname)
 
 static int confirm_discard(void)
 {
-    static char *b[3] = { "Enregistrer", "Ne pas enregistrer", "Annuler" };
+    char *b[3];
     int r;
 
     if (!dirty) return 1;
-    r = dlg_box("Modifications",
-                "Le texte a ete modifie depuis le dernier\nenregistrement.\n\nQue souhaitez-vous faire ?",
+    b[0] = T(T_SAVE);
+    b[1] = T(T_DONTSAVE);
+    b[2] = T(T_CANCEL);
+    r = dlg_box(T(T_CHANGES), T(T_MODIFIED),
                 b, 3, 0, 2);
     render();
     if (r == 2) return 0;
@@ -1010,13 +1027,13 @@ static int load_file(char *name, int isnew_ok, int how)
 
     if (r == FIO_NOFILE) {
         if (!isnew_ok) {
-            say("Fichier introuvable", 1);
+            say(T(T_NOFILE), 1);
             return 0;
         }
         buf_reset();
         strcpy(fname, name);
         new_doc();
-        say("Nouveau fichier", 0);
+        say(T(T_NEWFILE), 0);
         return 1;
     }
     strcpy(fname, name);
@@ -1024,17 +1041,11 @@ static int load_file(char *name, int isnew_ok, int how)
     if (how == S_TAKE) dirty = 1;       /* different du fichier sur disque */
     if (r == FIO_NOMEM || r == FIO_ERR) {
         fname[0] = 0;           /* ne pas ecraser l'original par un texte tronque */
-        dirty = asdirty = 1;
+        dirty = asdirty = wstale = 1;
         if (r == FIO_NOMEM)
-            err_box("Le fichier est trop grand pour la memoire :\n"
-                    "seul son debut a ete charge.\n\n"
-                    "Enregistrez-le sous un autre nom (Ctrl+Maj+S)\n"
-                    "pour ne pas ecraser l'original.");
+            err_box(T(T_TOOBIG));
         else
-            err_box("Erreur de lecture : le fichier n'a pas ete\n"
-                    "lu en entier.\n\n"
-                    "Enregistrez le texte sous un autre nom (Ctrl+Maj+S)\n"
-                    "pour ne pas ecraser l'original.");
+            err_box(T(T_EREAD));
     }
     return 1;
 }
@@ -1118,32 +1129,32 @@ static int find_box(int rep)
 
     guess_find();
     memset(&d, 0, sizeof(d));
-    d.title = rep ? "Remplacer" : "Chercher";
+    d.title = T(rep ? T_REPL : T_FIND);
     d.c = fctl;
     d.w = rep ? 72 : 66;
-    fset(i++, DC_TEXT, 2, 2, 0, "Texte \205 chercher :");
+    fset(i++, DC_TEXT, 2, 2, 0, T(T_FINDWHAT));
     fset(i, DC_EDIT, 2, 23, d.w - 27, 0);
     fctl[i].buf = findstr;
     fctl[i++].max = sizeof(findstr) - 1;
     if (rep) {
-        fset(i++, DC_TEXT, 5, 2, 0, "Remplacer par     :");
+        fset(i++, DC_TEXT, 5, 2, 0, T(T_REPLWITH));
         fset(i, DC_EDIT, 5, 23, d.w - 27, 0);
         fctl[i].buf = repstr;
         fctl[i++].max = sizeof(repstr) - 1;
     }
     cb = rep ? 8 : 5;
-    fset(i, DC_CHECK, cb, 4, 0, "Diff\202rencier Majuscules/minuscules");
+    fset(i, DC_CHECK, cb, 4, 0, T(T_CASE));
     fctl[i++].val = f_case;
-    fset(i, DC_CHECK, cb, d.w - 20, 0, "Mot entier");
+    fset(i, DC_CHECK, cb, d.w - 20, 0, T(T_WORD));
     fctl[i++].val = f_word;
     d.sep = cb + 2;
     d.h = d.sep + 3;
     if (rep) {
-        fset(i++, DC_BTN, 0, 0, 0, "Chercher et v\202rifier");
-        fset(i++, DC_BTN, 0, 0, 0, "Tout remplacer");
+        fset(i++, DC_BTN, 0, 0, 0, T(T_VERIFY));
+        fset(i++, DC_BTN, 0, 0, 0, T(T_REPLALL));
     } else
-        fset(i++, DC_BTN, 0, 0, 0, "OK");
-    fset(i++, DC_BTN, 0, 0, 0, "Annuler");
+        fset(i++, DC_BTN, 0, 0, 0, T(T_OK));
+    fset(i++, DC_BTN, 0, 0, 0, T(T_CANCEL));
     d.nc = i;
     d.def = rep ? i - 3 : i - 2;
     d.cancel = i - 1;
@@ -1167,10 +1178,10 @@ static void do_find(int again)
     r = search(start);
     if (r == NOPOS) {
         r = search(0);
-        if (r != NOPOS) say("Recherche reprise au d\202but", 0);
+        if (r != NOPOS) say(T(T_WRAPPED), 0);
     }
     if (r == NOPOS) {
-        say("Texte introuvable", 0);
+        say(T(T_NOTFOUND), 0);
         return;
     }
     select_at(r, strlen(findstr));
@@ -1183,14 +1194,14 @@ static int ins_raw(char *t, int n)
 
     while (n > 0 && !buf_ins(cur, t, n))
         if (!hist_yield()) {
-            say("Memoire pleine", 1);
+            say(T(T_NOMEM), 1);
             return 0;
         }
     if (cur < top) top += n;
     cur += n;
     for (i = 0; i < n; i++)
         if (t[i] == '\n') { npara++; curpara++; }
-    dirty = asdirty = 1;
+    dirty = asdirty = wstale = 1;
     neednorm = 1;
     return 1;
 }
@@ -1204,11 +1215,14 @@ static int ins_raw(char *t, int n)
  */
 static long replace_range(pos_t a, pos_t b, int ask, int *stop)
 {
-    static char *btn[3] = { "Remplacer", "Ignorer", "Annuler" };
+    char *btn[3];
     int n = strlen(findstr), rl = strlen(repstr), ch;
     long count = 0;
     pos_t r = a;
 
+    btn[0] = T(T_REPL);
+    btn[1] = T(T_SKIP);
+    btn[2] = T(T_CANCEL);
     *stop = 0;
     u_begin(a, b, R_NONE);
     while ((r = search(r)) != NOPOS && r + n <= b) {
@@ -1216,7 +1230,7 @@ static long replace_range(pos_t a, pos_t b, int ask, int *stop)
             select_at(r, n);
             render();
             dlg_avoid = TROW0 + crow;
-            ch = dlg_box("Remplacer", "Remplacer cette occurrence ?", btn, 3, 0, 2);
+            ch = dlg_box(T(T_REPL), T(T_REPLTHIS), btn, 3, 0, 2);
             dlg_avoid = -1;
             if (ch == 2) { *stop = 1; break; }
             if (ch == 1) { r += n; continue; }
@@ -1254,7 +1268,7 @@ static void do_replace(void)
     if (how == 1) {                     /* tout remplacer */
         first = search(0);
         if (first == NOPOS) {
-            say("Texte introuvable", 0);
+            say(T(T_NOTFOUND), 0);
             return;
         }
         for (r = first; r != NOPOS; r = search(r + n))
@@ -1275,61 +1289,16 @@ static void do_replace(void)
             count += replace_range(search(0), last + n, 1, &stop);
         }
         if (count == 0 && !stop && search(0) == NOPOS) {
-            say("Texte introuvable", 0);
+            say(T(T_NOTFOUND), 0);
             return;
         }
     }
     utos((unsigned)(count > 65535L ? 65535L : count), t);
-    strcat(t, count > 1 ? " remplacements" : " remplacement");
+    strcat(t, T(count > 1 ? T_NREPLS : T_NREPL));
     say(t, 0);
 }
 
 /* ---------------------------------------------------- aide : clavier */
-
-static char *keys_txt[] = {
-    "FICHIER",
-    "  Ctrl+N               Nouveau",
-    "  Ctrl+O               Ouvrir",
-    "  Ctrl+S               Enregistrer",
-    "  Maj+Ctrl+S           Enregistrer sous",
-    "  Ctrl+Q               Quitter",
-    "",
-    "EDITION",
-    "  Ctrl+Z               Annuler",
-    "  Ctrl+Y, Maj+Ctrl+Z   Refaire",
-    "  Ctrl+X               Couper",
-    "  Ctrl+C               Copier",
-    "  Ctrl+V               Coller",
-    "  Suppr                Effacer (la s\202lection)",
-    "  Ctrl+A               Tout s\202lectionner",
-    "  Tab                  Espaces jusqu'au taquet (4 colonnes)",
-    "  Inser                Insertion / remplacement",
-    "",
-    "RECHERCHE",
-    "  Ctrl+F               Chercher",
-    "  Ctrl+G, F3           Poursuivre la recherche",
-    "  Ctrl+H               Remplacer",
-    "",
-    "DEPLACEMENTS (Maj en plus : s\202lection)",
-    "  Fl\212ches             Caract\212re, ligne",
-    "  Ctrl+Gauche/Droite   Mot pr\202c\202dent / suivant",
-    "  Ctrl+Haut/Bas        D\202but de la ligne pr\202c. / suivante",
-    "  D\202but, Fin           D\202but / fin de la ligne",
-    "  PgPrec, PgSuiv       Page pr\202c\202dente / suivante",
-    "  Ctrl+D\202but, Ctrl+Fin D\202but / fin du texte",
-    "  Echap                Annule la s\202lection",
-    "",
-    "EFFACEMENT",
-    "  Retour arri\212re, Suppr Caract\212re (ou s\202lection)",
-    "  Ctrl+Retour arri\212re   Mot pr\202c\202dent",
-    "  Ctrl+Suppr           Mot suivant",
-    "",
-    "MENUS ET AIDE",
-    "  Alt, F10             Active la barre de menus",
-    "  Alt+F, E, R, A       Ouvre un menu",
-    "  F1                   Cette liste",
-    "  Ctrl+P               A propos de VSCODE"
-};
 
 static void keys_box(void)
 {
@@ -1343,13 +1312,13 @@ static void keys_box(void)
     c[0].col = 2;
     c[0].w = 58;
     c[0].h = 17;
-    c[0].item = keys_txt;
-    c[0].n = sizeof(keys_txt) / sizeof(keys_txt[0]);
+    c[0].item = loc + T_KEYS;
+    c[0].n = T_KEYSEND - T_KEYS;
     c[0].cols = 1;
     c[0].ro = 1;
     c[1].type = DC_BTN;
-    c[1].text = "OK";
-    d.title = "Clavier";
+    c[1].text = T(T_OK);
+    d.title = T(T_KEYBOARD);
     d.w = 62;
     d.h = 21;
     d.sep = 18;
@@ -1369,14 +1338,14 @@ static int do_copy(void)
     pos_t a, b;
 
     if (!has_sel()) {
-        say("Aucune selection", 0);
+        say(T(T_NOSEL), 0);
         return 0;
     }
     a = sel_a();
     b = sel_b();
     while (!buf_setclip(a, b))
         if (!hist_yield()) {
-            say("Memoire insuffisante pour copier", 1);
+            say(T(T_NOCOPY), 1);
             return 0;
         }
     clipnl = buf_count(a, b, '\n');
@@ -1441,10 +1410,129 @@ static void autosave(void)
         as_failed = 0;
     } else if (!as_failed) {
         as_failed = 1;
-        err_box("La sauvegarde automatique a echoue.\n"
-                "Votre texte n'est plus protege en cas de panne.\n\n"
-                "Enregistrez-le ailleurs avec Ctrl+Maj+S.");
+        err_box(T(T_EAUTO));
     }
+}
+
+/* ------------------------------------ compilation, panneau Sortie */
+
+static void set_panel(int on)
+{
+    panel = on;
+    trows = on ? TROWS - PROWS - 2 : TROWS;
+    if (!on) pfocus = 0;
+}
+
+/* Curseur au debut de la ligne n (1 : la premiere), au milieu de l'ecran */
+static void goto_line(pos_t n)
+{
+    pos_t p = 0, e;
+    int i;
+
+    while (--n > 0 && (e = row_next(p)) <= BLEN()) p = e;
+    move_to(p, 0);
+    top = p;
+    for (i = 0; i < trows / 2 && top > 0; i++)
+        top = row_start(top - 1);
+}
+
+/* Va a l'endroit de l'erreur decrite par la ligne n du panneau ; rend 0
+   si cette ligne n'en designe pas */
+static int goto_error(int n)
+{
+    char t[OUTW], nm[81];
+    pos_t line;
+    int how;
+
+    out_line(n, t);
+    if (!prg_parse(t, nm, &line) || !line) return 0;
+    out_select(n);
+    if (strcmp(nm, fname) != 0) {
+        if (!fio_exists(nm)) {
+            say(T(T_NOFILE), 1);
+            return 1;
+        }
+        how = sav_choice(nm, 0);
+        if (how == S_CANCEL || !confirm_discard() || !load_file(nm, 0, how))
+            return 1;
+    }
+    goto_line(line);
+    pfocus = 0;
+    return 1;
+}
+
+/* Erreur suivante (dir = 1) ou precedente (-1), sans boucler */
+static void next_error(int dir)
+{
+    int i;
+
+    for (i = out_sel + dir; i >= 0 && i < out_count(); i += dir)
+        if (goto_error(i)) {
+            if (!panel) set_panel(1);
+            return;
+        }
+    say(T(T_NOERR), 0);
+}
+
+/* Enregistre puis compile ; lazy : seulement si necessaire. Rend 1 si
+   le programme est pret. */
+static int do_build(int lazy)
+{
+    static char t[OUTW];
+    int ok;
+
+    /* fio_lf : TCC ne comprend pas les fins de ligne d'Unix ou de macOS ;
+       enregistrer les met en CR LF */
+    if ((dirty || fio_lf || !fname[0]) && !do_save(0)) return 0;
+    if (!out_open()) {
+        say(T(T_NOMEM), 1);
+        return 0;
+    }
+    set_panel(1);
+    out_clear();
+    say(T(T_BUILDING), 0);
+    render();
+    ok = prg_build(fname, lazy);
+    out_line(out_count() - 1, t);       /* le bilan, dans la barre d'etat */
+    say(t, !ok);
+    if (!ok) goto_error(out_sel);
+    return ok;
+}
+
+static void do_run(void)
+{
+    if (!do_build(1)) return;
+    msg = 0;
+    prg_run(fname);
+}
+
+/* Le clavier agit sur le panneau. Rend 1 si la commande est traitee ;
+   sinon, elle concerne l'editeur, qui reprend la main. */
+static int panel_cmd(int cmd)
+{
+    int n = out_sel;
+
+    switch (cmd) {
+    case C_UP:       n--; break;
+    case C_DOWN:     n++; break;
+    case C_PGUP:     n -= PROWS - 1; break;
+    case C_PGDN:     n += PROWS - 1; break;
+    case C_HOME:
+    case C_TOP:      n = 0; break;
+    case C_END:
+    case C_BOTTOM:   n = out_count(); break;
+    case C_ENTER:    goto_error(n); return 1;
+    case C_ESC:      set_panel(0); return 1;
+    default:
+        /* frappe et edition : sans effet ici, pour ne pas modifier le
+           texte par megarde */
+        if (cmd <= C_PASTE || cmd == C_CLEAR || cmd == C_UNDO || cmd == C_REDO)
+            return 1;
+        if (cmd != C_PANEL) pfocus = 0;
+        return 0;
+    }
+    out_select(n);
+    return 1;
 }
 
 /* -------------------------------------------------------- commandes */
@@ -1460,6 +1548,8 @@ static int cmd_ok(int cmd)
     case C_FINDNEXT: return findstr[0] != 0;
     case C_UNDO:     return (u_have && !u_undone) || jn_len(ST_JRN) > 0;
     case C_REDO:     return (u_have && u_undone) || jn_len(ST_RED) > 0;
+    case C_NEXTERR:
+    case C_PREVERR:  return out_count() > 0;
     }
     return cmd != C_NONE;
 }
@@ -1495,7 +1585,9 @@ static void handle(int k, int shift)
             u_keep = u_run != R_NONE;       /* le groupe de frappe continue */
             return;
         }
-    }
+        if (cmd != C_PANEL) pfocus = 0;
+    } else if (pfocus && panel_cmd(cmd))
+        return;
     switch (cmd) {
     case C_NONE:
         if (k >= 32 && k < 256 && k != 127) type_char(k);
@@ -1540,7 +1632,10 @@ static void handle(int k, int shift)
     case C_ENTER:    type_enter(); break;
     case C_TAB:      type_tab(); break;
     case C_INS:      insmode = !insmode; break;
-    case C_ESC:      anchor = NOPOS; break;
+    case C_ESC:                             /* la selection, puis le panneau */
+        if (has_sel()) anchor = NOPOS;
+        else set_panel(0);
+        break;
     case C_SELALL:   anchor = 0; set_cur(BLEN()); break;
     case C_COPY:     do_copy(); break;
     case C_CUT:      if (do_copy()) del_sel_rec(); break;
@@ -1554,6 +1649,7 @@ static void handle(int k, int shift)
     case C_NEW:
         if (confirm_discard()) {
             buf_reset();
+            fio_lf = 0;
             fname[0] = 0;
             new_doc();
         }
@@ -1563,6 +1659,18 @@ static void handle(int k, int shift)
         break;
     case C_UNDO:     do_undo(shift); break;     /* Maj : refaire */
     case C_REDO:     do_undo(1); break;
+    case C_BUILD:    do_build(0); break;
+    case C_RUN:      do_run(); break;
+    case C_NEXTERR:  next_error(1); break;
+    case C_PREVERR:  next_error(-1); break;
+    case C_PANEL:
+        if (panel && pfocus) pfocus = 0;
+        else if (out_open()) {
+            set_panel(1);
+            pfocus = 1;
+        } else
+            say(T(T_NOMEM), 1);
+        break;
     case C_KEYS:     keys_box(); break;
     case C_ABOUT:    about_box(); break;
     }
@@ -1572,14 +1680,7 @@ static void handle(int k, int shift)
 
 static void usage(void)
 {
-    puts("VSCODE version " VSC_VERSION " - editeur de sources C pour MS-DOS");
-    puts("Usage : VSCODE [fichier]");
-    puts("Limites :");
-    puts("    - environ 500ko en m‚moire conventionnelle");
-    puts("    - 8Mo en memoire paginee (HIMEM.SYS /NUMHANDLES=128)");
-    puts("    - Prevoir environ trois fois la taille du texte en memoire");
-    puts("");
-    puts("Dans VSCODE : Alt ou F10 pour les menus, F1 pour la liste des touches.");
+    printf("VSCODE " VSC_VERSION "%s\n", T(T_USAGE));
 }
 
 int main(int argc, char *argv[])
@@ -1588,8 +1689,12 @@ int main(int argc, char *argv[])
     char *file = 0, *a;
     static char full[81];
 
+    loc_init();
     for (i = 1; i < argc; i++) {
         a = argv[i];
+        if ((a[0] == '/' || a[0] == '-') && (a[1] & 0xDF) == 'L' && a[2] == ':' &&
+            loc_set(a + 3))
+            continue;
         if (a[0] == '/' || a[0] == '-') {
             usage();
             return 0;
@@ -1597,16 +1702,16 @@ int main(int argc, char *argv[])
             file = a;
     }
     if (file && strlen(file) > 79) {
-        puts("VSCODE : nom de fichier trop long.");
+        puts(T(T_LONGNAME));
         return 1;
     }
     if (!buf_init()) {
-        puts("VSCODE : memoire insuffisante.");
+        puts(T(T_LOWMEM));
         return 1;
     }
     kbd_init();
     if (!scr_init()) {
-        puts("VSCODE : mode video non gere.");
+        puts(T(T_BADMODE));
         buf_done();
         return 1;
     }
@@ -1655,6 +1760,10 @@ int main(int argc, char *argv[])
                 }
                 if (msg && !msg_warn && kbd_ticks() - msg_t >= T_MSG) {
                     msg = 0;            /* l'information a assez dure */
+                    render();
+                }
+                if (wstale && kbd_ticks() - lastkey >= T_WIDTH) {
+                    measure();          /* la frappe a pu changer la largeur */
                     render();
                 }
                 kbd_idle();
