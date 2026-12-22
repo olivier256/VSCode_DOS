@@ -1,96 +1,151 @@
-# CODE — un « VS Code » pour MS-DOS
+# CODE: a "VS Code" for MS-DOS
 
-CODE est un éditeur de sources C pour MS-DOS réel (16 bits), écrit en C pour
-**Turbo C 2.0**. Il est tiré d'[ED](https://github.com/olivier256/ED) 5.0.2,
-dont il garde le moteur et l'allure d'EDIT (MS-DOS 6.22).
+CODE is a C source editor for real-mode, 16-bit MS-DOS, written in C for
+**Turbo C 2.0**. It builds and runs your programs without leaving the editor,
+and uses VS Code's keyboard shortcuts. It is based on
+[ED](https://github.com/olivier256/ED) 5.0.2, from which it keeps the text
+engine and the look of EDIT (MS-DOS 6.22).
 
-![CODE](docs/CODE_principal.png)
+![CODE showing build errors in the Output panel](docs/CODE_english.png)
 
-## Fonctions
+## Features
 
-- **Lignes jamais coupées** : une ligne de texte occupe une seule rangée,
-  l'affichage défile de côté.
-- **Coloration du C** pour les `.C` et `.H` : mots-clés, directives,
-  chaînes, nombres, commentaires (même sur plusieurs lignes).
-- **Numéros de ligne**, et `Li, Col` dans la barre d'état.
-- **Lignes entières, comme dans VS Code** : Alt+Haut/Bas les déplace,
-  Maj+Alt+Haut/Bas les duplique, Maj+Ctrl+K les supprime,
-  Tab et Maj+Tab les indentent et les désindentent.
-- **Compiler et exécuter** sans quitter l'éditeur : F9 lance `MAKE.BAT`,
-  `MAKE` ou `TCC`, Ctrl+F9 exécute. Les messages et les sorties du programme
-  s'affichent dans un panneau en bas ; F8 va d'erreur en erreur.
-- **Indentation** : Entrée reprend celle de la ligne précédente et, après
-  `{`, ajoute l'accolade fermante ; tabulations affichées sur 4 colonnes.
-- **Français et anglais** (`locale=FR` ou `locale=EN` dans `CODE.CFG`). Pour
-  ajouter une langue, il suffit de traduire un fichier `LOCALE.xx`.
-- **Hérité d'ED** : menus et boîtes façon EDIT, Chercher / Remplacer,
-  annulation sur plusieurs niveaux, enregistrement vérifié, sauvegarde
-  automatique, gros fichiers en EMS.
+- **Lines never wrap**: each line of text takes one screen row, and the view
+  scrolls sideways.
+- **C syntax highlighting** in `.C` and `.H` files: keywords, preprocessor
+  directives, strings, numbers and comments, including multi-line ones.
+- **Line numbers**, with the line and column in the status bar.
+- **Whole-line editing**: move, copy, delete, indent and outdent lines or
+  blocks.
+- **Auto-indent**: Enter keeps the indentation of the previous line and, right
+  after a `{`, adds the closing brace. Tabs are real tabs, shown 4 columns wide.
+- **Build and run**: compiler messages and program output appear in a panel at
+  the bottom of the screen, and F8 jumps from error to error.
+- **English and French interface**, and more languages by translating one text
+  file.
+- **From ED**: EDIT-style menus and dialogs, find and replace, multi-level undo
+  and redo, verified saves, automatic backup, and large files in EMS memory.
 
-À venir : un terminal.
+A terminal is planned.
 
-## Utilisation
+## Getting started
+
+Copy `CODE.EXE`, `CODE.CFG`, `LOCALE.EN` and `LOCALE.FR` to the same directory.
+The interface is in French by default. For English, change this line in
+`CODE.CFG`:
 
 ```
-CODE [fichier]
+locale=EN
+```
+
+Then run:
+
+```
+CODE [file]
 CODE /?
 ```
 
-F1 affiche la liste des raccourcis. Le détail est dans
-[LISEZMOI.TXT](LISEZMOI.TXT).
+To add a language, copy `LOCALE.EN` to `LOCALE.xx`, translate it and set
+`locale=xx`. Nothing needs to be recompiled.
 
-## Compilation
+## Keyboard shortcuts
 
-Turbo C 2.0, modèle small, et Turbo Assembler pour `CAP.ASM` :
+| Key | Action |
+|---|---|
+| F9 | Build |
+| Ctrl+F9 | Build if needed, then run |
+| F8 / Shift+F8 | Next / previous error |
+| F6 | Switch between the editor and the Output panel |
+| Alt+Up / Alt+Down | Move the line or block |
+| Shift+Alt+Up / Shift+Alt+Down | Copy the line or block |
+| Shift+Ctrl+K | Delete the line or block |
+| Tab / Shift+Tab | Indent / outdent the block |
+| Ctrl+F / Ctrl+G or F3 / Ctrl+H | Find / find next / replace |
+| Ctrl+Z / Ctrl+Y | Undo / redo |
+| Ctrl+N / Ctrl+O / Ctrl+S | New / open / save |
+| Ctrl+Q | Quit |
+| Alt or F10 | Menu bar |
+| F1 | Full list of shortcuts |
+
+An emulator or virtual machine may keep some key combinations for itself. Every
+command is also in the menus, and `KEYS.EXE` shows which keys DOS receives.
+In DOSBox, Ctrl+F9 closes DOSBox: use the Run menu instead.
+
+## How building works
+
+F9 saves the file if it has changed, then runs the first of these that applies
+in the file's directory:
+
+1. `MAKE.BAT`, if there is one;
+2. `MAKE`, if there is a `MAKEFILE`;
+3. `TCC` on the current `.C` file.
+
+`MAKE`, `TCC` and `TLINK` must be in the `PATH`. Any compiler can be used through
+`MAKE.BAT` or a `MAKEFILE`, but only Borland-style error messages are recognized
+for highlighting and F8.
+
+Ctrl+F9 runs the `.EXE` with the same name as the file. If there is none and the
+directory has a `MAKE.BAT` or a `MAKEFILE`, it runs the most recent `.EXE`. The
+program gets the whole screen, and what it printed is then shown in the Output
+panel. Text or graphics written directly to video memory cannot be captured.
+
+## Compiling CODE
+
+You need Turbo C 2.0, and Turbo Assembler for `CAP.ASM`. In the source directory:
 
 ```
 MAKE.BAT
 ```
 
-Turbo C est supposé dans `C:\TC` ; sinon, changer `TCLIB` dans le `MAKEFILE`.
-Dans le `PATH`, `C:\TC` doit venir avant
-`C:\TASM\BIN` : chacun a son `MAKE.EXE` et son `TLINK.EXE`.
+Turbo C is expected in `C:\TC`; otherwise, change `TCLIB` in `MAKEFILE`. In the
+`PATH`, `C:\TC` must come before `C:\TASM\BIN`, because each has its own
+`MAKE.EXE` and `TLINK.EXE`.
 
-## Organisation des sources
+The sources use CRLF line endings and code page 850, as under DOS.
 
-| Fichier | Rôle |
+## Source files
+
+| File | Role |
 |---|---|
-| `CODE.C` | Boucle principale, commandes, annulation, Chercher/Remplacer |
-| `CODE.H` | Déclarations communes, couleurs, codes de touches et de commandes |
-| `BUF.C` | Texte en blocs de 16 Ko (EMS ou mémoire conventionnelle) |
-| `LAY.C` | Affichage d'une ligne, calcul des colonnes |
-| `SYN.C` | Coloration syntaxique du C |
-| `SCR.C` | Écriture directe en mémoire vidéo |
-| `KBD.C` | Clavier (BIOS), attente HLT, table des raccourcis |
-| `MNU.C` | Barre de menus et menus déroulants |
-| `DLG.C` | Boîtes de dialogue |
-| `FDL.C` | Boîtes Ouvrir et Enregistrer sous |
-| `FIO.C` | Chargement, enregistrement vérifié, sauvegarde automatique |
-| `PRG.C` | Compiler, exécuter, reconnaître les messages d'erreur |
-| `EXEC.C` | Lancement des programmes et récupération de leurs sorties |
-| `CAP.ASM` | Copie de ce que le programme affiche (INT 21h) |
-| `OUT.C` | Panneau Sortie |
-| `LOC.H`, `LOC.C` | Textes de l'interface, choix de la langue |
-| `LOC_FR.C` | Textes français intégrés au programme |
-| `LOCALE.FR`, `LOCALE.EN` | Fichiers de langue |
-| `CFG.C`, `CODE.CFG` | Réglages |
-| `KEYS.C` | `KEYS.EXE` : touches reçues par le DOS |
-| `TEST.C` | Banc d'essai du moteur (`MAKETEST.BAT`) |
+| `CODE.C` | Main loop, commands, undo, find and replace |
+| `CODE.H` | Shared declarations, colors, key and command codes |
+| `BUF.C` | Text storage in 16 KB blocks (EMS or conventional memory) |
+| `LAY.C` | Line display and column computation |
+| `SYN.C` | C syntax highlighting |
+| `SCR.C` | Direct writes to video memory |
+| `KBD.C` | Keyboard (BIOS), HLT while idle, shortcut table |
+| `MNU.C` | Menu bar and drop-down menus |
+| `DLG.C` | Dialog boxes |
+| `FDL.C` | Open and Save As dialogs |
+| `FIO.C` | Loading, verified saving, automatic backup |
+| `PRG.C` | Build, run, error message recognition |
+| `EXEC.C` | Launching programs and collecting their output |
+| `CAP.ASM` | Copies what the program prints (INT 21h) |
+| `OUT.C` | Output panel |
+| `LOC.H`, `LOC.C` | Interface texts and language selection |
+| `LOC_FR.C` | French texts built into the program |
+| `LOCALE.EN`, `LOCALE.FR` | Language files |
+| `CFG.C`, `CODE.CFG` | Settings |
+| `KEYS.C` | `KEYS.EXE`: shows the keys DOS receives |
+| `TEST.C` | Engine test bench (`MAKETEST.BAT`) |
 
-Les sources sont en CRLF et en page de codes 850, comme sous DOS.
+## Linux test bench
 
-## Banc d'essai Linux
-
-[`banc-linux/`](banc-linux/) compile les vrais sources avec gcc, un clavier
-scripté et des captures d'écran.
+[`banc-linux/`](banc-linux/) compiles the real sources with gcc, using a scripted
+keyboard and screen captures:
 
 ```
 cd banc-linux
 ./build.sh
-./edhost DISQUE scenarios/coloration.txt CAPTURES DEMO.C
+./edhost DISK scenarios/coloration.txt CAPTURES DEMO.C
 python3 snap.py CAPTURES/*.bin
 ```
 
-`DISQUE` est un répertoire qui contient `C/WORK/` (le `C:\WORK` du DOS).
-`alea.py` produit des scénarios aléatoires : l'éditeur y vérifie à chaque
-affichage son état et celui de la coloration.
+`DISK` is a directory containing `C/WORK/`, which stands for `C:\WORK` under DOS.
+`alea.py` generates random scenarios, during which the editor checks its own state
+and that of the syntax highlighting at every screen update.
+
+## More documentation
+
+[LISEZMOI.TXT](LISEZMOI.TXT) is the full manual, and [VERSION.TXT](VERSION.TXT)
+the change history. Both are in French, as are the comments in the sources.
