@@ -95,7 +95,8 @@ panel. Text or graphics written directly to video memory cannot be captured.
 
 ## Compiling CODE
 
-You need Turbo C 2.0, and Turbo Assembler for `CAP.ASM`. In the source directory:
+You need Turbo C 2.0 with its medium model libraries (`C0M.OBJ` and `CM.LIB`),
+and Turbo Assembler for `CAP.ASM`. In the source directory:
 
 ```
 MAKE.BAT

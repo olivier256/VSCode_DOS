@@ -10,10 +10,11 @@ Usage : CODE [fichier]
 Fichiers : CODE.EXE, CODE.CFG (reglages) et LOCALE.xx (langues), dans le
 meme repertoire. CODE.EXE seul fonctionne aussi, en francais.
 
-Compilation : MAKE.BAT (Turbo C 2.0, modele small ; MAKE.EXE et MAKEFILE :
+Compilation : MAKE.BAT (Turbo C 2.0, modele medium ; MAKE.EXE et MAKEFILE :
 les OBJ vont dans le repertoire OBJ, seul ce qui a change est recompile ;
 pour tout recompiler : del OBJ\*.OBJ)).
   - Turbo C est suppose dans C:\TC ; sinon, changer TCLIB dans MAKEFILE.
+  - Il y faut C0M.OBJ et CM.LIB, les bibliotheques du modele medium.
   - CAP.ASM demande Turbo Assembler (TASM.EXE). Dans le PATH, C:\TC doit
     venir avant C:\TASM\BIN : chacun a son MAKE.EXE et son TLINK.EXE.
 

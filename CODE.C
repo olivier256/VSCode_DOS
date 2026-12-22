@@ -9,7 +9,7 @@
  *           4Mo en m‚moire pagin‚e (HIMEM.SYS /NUMHANDLES=128)
  *           Prevoir environ trois fois la taille du texte en m‚moire
  *
- * Compilation (Turbo C 2.0, modele small) : voir MAKE.BAT
+ * Compilation (Turbo C 2.0, modele medium) : voir MAKE.BAT
  * Usage : CODE [fichier]
  *
  * Boucle principale : on lit une touche, on l'execute, et on ne

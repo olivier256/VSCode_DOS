@@ -145,7 +145,7 @@ struct locent loc_fr[] = {
     L(QUITAPP, "Quitter CODE")
     L(ABOUT1,
       "Editeur de sources C pour MS-DOS, tire d'ED 5.0.2\n"
-      "Turbo C 2.0, modele small\n"
+      "Turbo C 2.0, modele medium\n"
       "\n"
       "Texte en memoire ")
     L(MEMEMS, "paginee (EMS)")

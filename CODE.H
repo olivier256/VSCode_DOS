@@ -1,14 +1,15 @@
 /*
  * CODE.H - Declarations communes de CODE
  *
- * Cible : MS-DOS reel 16 bits, Borland Turbo C 2.0, modele small.
+ * Cible : MS-DOS reel 16 bits, Borland Turbo C 2.0, modele medium
+ *         (plus de 64 Ko de code, 64 Ko de donnees et de pile).
  * Le texte, de taille quelconque, est decoupe en blocs de 16 Ko :
  * pages EMS si possible, sinon blocs DOS en memoire conventionnelle.
  * Une position est un entier 32 bits.
  */
 
 /* Numero de version : defini ici, et nulle part ailleurs */
-#define CODE_VERSION "0.6.0"
+#define CODE_VERSION "0.6.1"
 
 #ifndef CODE_H
 #define CODE_H

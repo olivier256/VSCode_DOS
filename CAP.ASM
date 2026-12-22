@@ -19,7 +19,7 @@
 ;   unsigned long cap_count(void);  octets copies depuis cap_start()
 ;   void cap_int23(void);           gestionnaire de Ctrl+C : abandon
 
-        .MODEL  SMALL
+        .MODEL  MEDIUM
         .CODE
 
 CAPSZ   EQU     16384                   ; puissance de 2, comme dans EXEC.C
@@ -139,10 +139,11 @@ r1:     popf
 new21   ENDP
 
 ; ------------------------------------------------- appels depuis le C
-_cap_start PROC NEAR
+; (modele medium : appels lointains, premier argument en [bp + 6])
+_cap_start PROC FAR
         push    bp
         mov     bp, sp
-        mov     ax, [bp + 4]
+        mov     ax, [bp + 6]
         mov     cs:bufseg, ax
         xor     ax, ax
         mov     cs:pos, ax
@@ -165,7 +166,7 @@ _cap_start PROC NEAR
         ret
 _cap_start ENDP
 
-_cap_stop PROC  NEAR
+_cap_stop PROC  FAR
         push    ds
         lds     dx, cs:old21
         mov     ax, 2521h
@@ -174,7 +175,7 @@ _cap_stop PROC  NEAR
         ret
 _cap_stop ENDP
 
-_cap_count PROC NEAR
+_cap_count PROC FAR
         mov     ax, cs:totlo
         mov     dx, cs:tothi
         ret
