@@ -2,6 +2,9 @@ Version
 =======
 (de la plus r‚cente … la plus ancienne)
 
+0.5.3	- Page suivante s'arrete quand la derniere ligne est en bas de
+	  l'ecran : plus de vide sous la fin du texte
+
 0.5.2	- boites de dialogue : la lettre sans Alt n'actionne plus les boutons
 	- lettre d'acces des boutons au choix du traducteur ('&' dans
 	  LOCALE.xx, comme dans les menus ; sinon, la premiere)

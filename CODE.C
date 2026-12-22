@@ -597,6 +597,18 @@ static void line_down(int shift)
     move_to(pos_at_col(e, goal), shift);
 }
 
+/* Pas de vide sous la fin du texte : la derniere ligne reste au plus haut
+   en bas de la zone de texte (si le texte est plus court, top = 0) */
+static void clamp_top(void)
+{
+    pos_t m = row_start(BLEN());
+    int i;
+
+    for (i = 0; i < trows - 1 && m > 0; i++)
+        m = row_start(m - 1);
+    if (top > m) top = m;
+}
+
 static void page_down(int shift)
 {
     pos_t r = row_start(cur), e, L = BLEN();
@@ -610,6 +622,7 @@ static void page_down(int shift)
         e = row_next(top);
         if (e <= L) top = e;
     }
+    clamp_top();
     move_to(pos_at_col(r, goal), shift);
 }
 
@@ -1668,6 +1681,7 @@ static void goto_line(pos_t n)
     top = p;
     for (i = 0; i < trows / 2 && top > 0; i++)
         top = row_start(top - 1);
+    clamp_top();
 }
 
 /* Va a l'endroit de l'erreur decrite par la ligne n du panneau ; rend 0
