@@ -2,6 +2,9 @@ Version
 =======
 (de la plus r‚cente … la plus ancienne)
 
+0.5.0	- Entree apres une accolade ouvrante : indente d'un cran et ajoute
+	  l'accolade fermante si elle manque
+
 0.4.0	- Tab indente les lignes selectionnees, Maj+Tab les desindente (ou la
 	  ligne du curseur)
 

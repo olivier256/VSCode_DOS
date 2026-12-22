@@ -490,16 +490,68 @@ static void type_tab(void)
     insmode = im;
 }
 
-/* Entree : la nouvelle ligne reprend l'indentation de la precedente */
-static void type_enter(void)
+/* Premier caractere non blanc de la ligne r */
+static pos_t row_text(pos_t r)
 {
-    pos_t p = has_sel() ? sel_a() : cur, r = row_start(p);
-    int c, im = insmode;
+    int c;
 
-    insmode = 1;
-    type_char('\n');                    /* rien ne bouge avant p */
+    while (r < BLEN() && ((c = buf_at(r)) == ' ' || c == '\t')) r++;
+    return r;
+}
+
+/*
+ * Que faire si on appuie sur Entree en p, dans la ligne r ?
+ *   0 : p ne suit pas une accolade ouvrante, ou n'est pas en fin de ligne
+ *   1 : apres une accolade deja fermee : indenter seulement
+ *   2 : apres une accolade a fermer
+ * Celle qui la ferme doit commencer sa ligne, avec la meme indentation :
+ * sinon, c'est celle d'un bloc plus grand.
+ */
+static int after_brace(pos_t r, pos_t p)
+{
+    pos_t b = p, m, mr;
+
+    if (fname[0] && !syn_isc(fname)) return 0;
+    while (b > r && (buf_at(b - 1) == ' ' || buf_at(b - 1) == '\t')) b--;
+    if (b == r || buf_at(b - 1) != '{') return 0;
+    m = row_text(p);
+    if (m < BLEN() && buf_at(m) != '\n') return 0;
+    if (!syn_match(r, b - 1, &m)) return 0;
+    if (m == NOPOS) return 2;
+    mr = row_start(m);
+    return row_text(mr) == m &&
+           col_of(mr, m) == col_of(r, row_text(r)) ? 1 : 2;
+}
+
+/* Copie ici l'indentation de la ligne r, sans depasser p */
+static void type_indent(pos_t r, pos_t p)
+{
+    int c;
+
     for (; r < p && ((c = buf_at(r)) == ' ' || c == '\t'); r++)
         type_char(c);
+}
+
+/* Entree : la nouvelle ligne reprend l'indentation de la precedente.
+   Apres une accolade ouvrante, elle est indentee d'un cran de plus, et
+   l'accolade fermante est ajoutee dessous si elle manque. */
+static void type_enter(void)
+{
+    pos_t p = has_sel() ? sel_a() : cur, r = row_start(p), c;
+    int im = insmode, br = has_sel() ? 0 : after_brace(r, p);
+
+    insmode = 1;
+    if (br) u_run = R_NONE;             /* s'annule sans la ligne tapee avant */
+    type_char('\n');                    /* rien ne bouge avant p */
+    type_indent(r, p);
+    if (br) type_char('\t');
+    if (br == 2) {
+        c = cur;
+        type_char('\n');
+        type_indent(r, p);
+        type_char('}');
+        set_cur(c);
+    }
     insmode = im;
 }
 

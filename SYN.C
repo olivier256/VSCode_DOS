@@ -259,6 +259,68 @@ int syn_state(pos_t r)
     return st;
 }
 
+/*
+ * Accolade ouvrante en p, dans la ligne r : cherche celle qui la ferme,
+ * sans tenir compte de ce qui est dans les chaines et les commentaires.
+ * Rend 0 si p est lui-meme dans une chaine ou un commentaire. Sinon, met
+ * dans *m la place de l'accolade fermante, ou NOPOS.
+ */
+int syn_match(pos_t r, pos_t p, pos_t *m)
+{
+    unsigned char far *s = 0;
+    unsigned n = 0;
+    pos_t pos, L = BLEN();
+    int c, prev = 0, esc = 0, depth = 0, mode = syn_state(r);
+
+    *m = NOPOS;
+    for (pos = r; pos < L; pos++) {
+        if (n == 0) s = buf_span(pos, &n);
+        c = *s++;
+        n--;
+        if (pos == p && mode != M_CODE) return 0;
+
+        switch (mode) {
+        case M_CODE:
+            if (c == '/' && prev == '/')
+                mode = M_LCOM;
+            else if (c == '*' && prev == '/') {
+                mode = M_COM;
+                c = 0;                      /* l'etoile ne ferme pas */
+            } else if (c == '"' || c == '\'') {
+                mode = c == '"' ? M_STR : M_CHR;
+                esc = 0;
+            } else if (pos >= p) {
+                if (c == '{') depth++;
+                if (c == '}' && --depth == 0) {
+                    *m = pos;
+                    return 1;
+                }
+            }
+            break;
+        case M_STR:
+        case M_CHR:
+            if (esc)
+                esc = 0;
+            else if (c == '\\')
+                esc = 1;
+            else if (c == '\n' || c == (mode == M_STR ? '"' : '\''))
+                mode = M_CODE;
+            break;
+        case M_COM:
+            if (c == '/' && prev == '*') {
+                mode = M_CODE;
+                c = ' ';
+            }
+            break;
+        case M_LCOM:
+            if (c == '\n' && prev != '\\') mode = M_CODE;
+            break;
+        }
+        prev = c;
+    }
+    return 1;
+}
+
 /* Le nom est-il celui d'un source C (.C ou .H) ? */
 int syn_isc(char *name)
 {

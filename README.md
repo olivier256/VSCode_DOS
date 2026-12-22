@@ -19,8 +19,8 @@ dont il garde le moteur et l'allure d'EDIT (MS-DOS 6.22).
 - **Compiler et exécuter** sans quitter l'éditeur : F9 lance `MAKE.BAT`,
   `MAKE` ou `TCC`, Ctrl+F9 exécute. Les messages et les sorties du programme
   s'affichent dans un panneau en bas ; F8 va d'erreur en erreur.
-- **Indentation** : Entrée reprend celle de la ligne précédente ; tabulations
-  affichées sur 4 colonnes.
+- **Indentation** : Entrée reprend celle de la ligne précédente et, après
+  `{`, ajoute l'accolade fermante ; tabulations affichées sur 4 colonnes.
 - **Français et anglais** (`locale=FR` ou `locale=EN` dans `CODE.CFG`). Pour
   ajouter une langue, il suffit de traduire un fichier `LOCALE.xx`.
 - **Hérité d'ED** : menus et boîtes façon EDIT, Chercher / Remplacer,

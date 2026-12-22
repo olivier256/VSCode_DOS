@@ -34,7 +34,9 @@ Edition de sources
   l'indente ; Maj+Tab desindente le bloc, ou la ligne du curseur sans
   selection : une tabulation, ou jusqu'a 4 espaces. Une selection a
   l'interieur d'une ligne est remplacee par la tabulation.
-- Entree reprend l'indentation de la ligne precedente.
+- Entree reprend l'indentation de la ligne precedente. Juste apres une
+  accolade ouvrante, elle indente d'un cran de plus et ajoute l'accolade
+  fermante dessous si elle manque (fichiers .C et .H, ou sans nom).
 - Retour arriere, dans une indentation faite d'espaces, recule d'un
   taquet.
 

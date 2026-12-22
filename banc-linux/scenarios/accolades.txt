@@ -1,0 +1,10 @@
+texte "int main(void) {"
+touche ENTER
+texte "for (;;) {"
+touche ENTER
+texte "x();"
+touche DOWN END ENTER
+texte "y();"
+touche UP UP UP UP END ENTER
+texte "int i;"
+touche CTRL+S CTRL+Q

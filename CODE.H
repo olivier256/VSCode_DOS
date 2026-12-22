@@ -8,7 +8,7 @@
  */
 
 /* Numero de version : defini ici, et nulle part ailleurs */
-#define CODE_VERSION "0.4.0"
+#define CODE_VERSION "0.5.0"
 
 #ifndef CODE_H
 #define CODE_H
@@ -164,6 +164,7 @@ pos_t pos_at_col(pos_t r, long goal);
 /* ------------------------------------------------------------ SYN.C */
 int   syn_isc(char *name);
 int   syn_state(pos_t r);
+int   syn_match(pos_t r, pos_t p, pos_t *m);
 pos_t syn_line(pos_t r, int *st, cell_t *out, long x0, int ncols);
 
 /* ------------------------------------------------------------ SCR.C */
