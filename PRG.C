@@ -200,6 +200,8 @@ int prg_parse(char *s, char *name, pos_t *line)
         }
     }
     if (*p && *p != ' ' && *p != '*' && *p != ':') return 0;
+    if (word(p, " messages:")) return 0;    /* bilan de TASM : "Error messages:
+                                               None", ou leur nombre */
     if (line) *line = 0;
     if (!name) return k;
 

@@ -2,6 +2,10 @@ Version
 =======
 (de la plus r‚cente … la plus ancienne)
 
+0.3.1	- le bilan de TASM ("Error messages: None") n'est plus pris pour une
+	  erreur : la compilation passait pour un echec, et Ctrl+F9 refusait
+	  d'executer
+
 0.3.0	- le programme s'appelle CODE (CODE.EXE, CODE.C, CODE.H)
 	- lignes entieres, comme dans VS Code : Alt+Haut/Bas deplace,
 	  Maj+Alt+Haut/Bas duplique, Maj+Ctrl+K supprime
