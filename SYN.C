@@ -70,7 +70,7 @@ static void paint(long a, long b, int attr)
             *d = (cell_t)((attr << 8) | (*d & 0xFF));
 }
 
-static int is_kw(char *w)
+int syn_iskw(char *w)
 {
     char **k;
 
@@ -84,7 +84,7 @@ static int isdig(int c)
     return c >= '0' && c <= '9';
 }
 
-static int isid(int c)
+int syn_isid(int c)
 {
     return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || isdig(c) || c == '_';
 }
@@ -124,7 +124,7 @@ pos_t syn_line(pos_t r, int *st, cell_t *out, long x0, int ncols)
 
         switch (mode) {
         case M_CODE:
-            if (isid(c) || (wn && isdig(w[0]) &&        /* 1.5  1e-5 */
+            if (syn_isid(c) || (wn && isdig(w[0]) &&        /* 1.5  1e-5 */
                     (c == '.' || ((c == '+' || c == '-') &&
                      (prev == 'e' || prev == 'E') && w[1] != 'x' && w[1] != 'X')))) {
                 if (wn == 0) {
@@ -143,7 +143,7 @@ pos_t syn_line(pos_t r, int *st, cell_t *out, long x0, int ncols)
                     dir = 0;
                 } else if (isdig(w[0]))
                     paint(t, col, A_CNUM);
-                else if (wn < WMAX && is_kw(w))
+                else if (wn < WMAX && syn_iskw(w))
                     paint(t, col, A_CKEY);
                 wn = 0;
             }

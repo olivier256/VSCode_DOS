@@ -39,7 +39,7 @@ static unsigned long lastsave = 0, lastkey = 0;   /* tops d'horloge */
 #define T_AUTO   1092L          /* 60 s : sauvegarde automatique... */
 #define T_PAUSE  36L            /* ...apres 2 s sans frappe... */
 #define T_FORCE  2184L          /* ...ou au bout de 120 s quoi qu'il arrive */
-#define T_WIDTH  9L             /* 0,5 s sans frappe : mesure de la largeur */
+#define T_WIDTH  9L             /* 0,5 s sans frappe : largeur, commentaire */
 #define T_MSG    55L            /* 3 s : duree d'un message d'information */
 static int trows = TROWS;       /* rangees de texte affichees (TROWS au plus) */
 static int panel = 0;           /* panneau Sortie ouvert */
@@ -696,8 +696,8 @@ static int gutter(void)
 }
 
 /*
- * Barre d'etat (derniere rangee) : a gauche, le message en cours ou la
- * version ; a droite, la ligne et la colonne du curseur. Le mode de
+ * Barre d'etat (derniere rangee) : a gauche, le message en cours, le
+ * commentaire de la fonction sous le curseur (DOC.C) ou la version ; a droite, la ligne et la colonne du curseur. Le mode de
  * frappe se voit a la forme du curseur (pave : remplacement).
  * Information : blanc sur cyan, 3 s ou jusqu'a la touche suivante.
  * Avertissement : blanc sur rouge, jusqu'a la touche suivante.
@@ -707,10 +707,14 @@ static int gutter(void)
 static void draw_status(void)
 {
     int a = (msg && msg_warn) ? A_WARN : A_STAT;
-    char t[64], *p;
+    char t[64], *p, *s = msg;
+
+    if (!s && pfocus) s = T(T_SB_PANEL);
+    if (!s) s = doc_at(cur, fname, 0);
+    if (!s) s = "CODE " CODE_VERSION;
 
     scr_fill(SROW, 0, SPOS, ' ', a);
-    scr_puts(SROW, 1, msg ? msg : pfocus ? T(T_SB_PANEL) : "CODE " CODE_VERSION, a);
+    scr_puts(SROW, 1, s, a);
     scr_fill(SROW, SPOS, SCOLS - SPOS, ' ', A_STAT2);
     scr_fill(SROW, SPOS, 1, 0xB3, A_STAT2);
     strcpy(t, T(T_LINE));
@@ -2037,6 +2041,9 @@ int main(int argc, char *argv[])
                     measure();          /* la frappe a pu changer la largeur */
                     render();
                 }
+                if (!msg && !pfocus && kbd_ticks() - lastkey >= T_WIDTH &&
+                        !doc_at(cur, fname, 0) && doc_at(cur, fname, 1))
+                    render();           /* curseur pose sur une fonction */
                 kbd_idle();
             }
         }

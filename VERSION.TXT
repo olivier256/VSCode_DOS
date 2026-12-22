@@ -2,6 +2,10 @@ Version
 =======
 (de la plus r‚cente … la plus ancienne)
 
+0.6.0	- curseur pose sur un appel de fonction : son commentaire (@brief de
+	  Doxygen, ou premiere phrase) s'affiche dans la barre d'etat ; il est
+	  cherche dans le fichier et dans ses #include "..." (DOC.C)
+
 0.5.4	- panneau Sortie en gris sur noir, comme le DOS
 
 0.5.3	- Page suivante s'arrete quand la derniere ligne est en bas de

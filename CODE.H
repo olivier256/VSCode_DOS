@@ -8,7 +8,7 @@
  */
 
 /* Numero de version : defini ici, et nulle part ailleurs */
-#define CODE_VERSION "0.5.4"
+#define CODE_VERSION "0.6.0"
 
 #ifndef CODE_H
 #define CODE_H
@@ -104,6 +104,7 @@ extern pos_t b_total;               /* longueur du texte */
 extern char *buf_where;             /* "EMS" ou "DOS" */
 
 extern pos_t buf_chg;               /* plus petite position modifiee */
+extern unsigned long buf_gen;       /* change a chaque modification */
 #define NOCHG     0x7FFFFFFFL       /* buf_chg : rien n'a change */
 
 #define BLEN()    (b_total)
@@ -165,6 +166,8 @@ pos_t pos_at_col(pos_t r, long goal);
 
 /* ------------------------------------------------------------ SYN.C */
 int   syn_isc(char *name);
+int   syn_isid(int c);
+int   syn_iskw(char *w);
 int   syn_state(pos_t r);
 int   syn_match(pos_t r, pos_t p, pos_t *m);
 pos_t syn_line(pos_t r, int *st, cell_t *out, long x0, int ncols);
@@ -309,6 +312,9 @@ int  exe_screen(char *prog);
 int  prg_build(char *fname, int lazy);
 void prg_run(char *fname);
 int  prg_parse(char *s, char *name, pos_t *line);
+
+/* ------------------------------------------------------------ DOC.C */
+char *doc_at(pos_t p, char *fname, int find);
 
 /* --------------------------------------------------------- CODE.C */
 char *utos(unsigned long v, char *d);

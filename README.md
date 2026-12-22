@@ -21,6 +21,10 @@ engine and the look of EDIT (MS-DOS 6.22).
   after a `{`, adds the closing brace. Tabs are real tabs, shown 4 columns wide.
 - **Build and run**: compiler messages and program output appear in a panel at
   the bottom of the screen, and F8 jumps from error to error.
+- **Function comments**: rest the cursor on a function call, and the status bar
+  shows the start of the function's comment: its Doxygen `@brief`, or its first
+  sentence. The comment can be in the open file or in a header included with
+  quotes.
 - **English and French interface**, and more languages by translating one text
   file.
 - **From ED**: EDIT-style menus and dialogs, find and replace, multi-level undo
@@ -112,6 +116,7 @@ The sources use CRLF line endings and code page 850, as under DOS.
 | `BUF.C` | Text storage in 16 KB blocks (EMS or conventional memory) |
 | `LAY.C` | Line display and column computation |
 | `SYN.C` | C syntax highlighting |
+| `DOC.C` | Comment of the function under the cursor |
 | `SCR.C` | Direct writes to video memory |
 | `KBD.C` | Keyboard (BIOS), HLT while idle, shortcut table |
 | `MNU.C` | Menu bar and drop-down menus |

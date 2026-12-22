@@ -44,6 +44,7 @@
 
 pos_t b_total = 0;
 pos_t buf_chg = 0;              /* modifie depuis cette position (SYN.C) */
+unsigned long buf_gen = 0;      /* compte les modifications (DOC.C) */
 char *buf_where = "DOS";
 
 static unsigned bpage[MAXBLK];      /* page (EMS) ou segment (DOS) */
@@ -338,6 +339,7 @@ void buf_reset(void)
     }
     b_total = 0;
     buf_chg = 0;
+    buf_gen++;
     cb = 0;
     cstart = 0;
 }
@@ -398,6 +400,7 @@ static int ins_chunk(pos_t p, unsigned char far *src, unsigned n)
     int b, extra, i, at;
 
     if (n == 0) return 1;
+    buf_gen++;
     if (p < buf_chg) buf_chg = p;
     if (nblk == 0) {
         if (!pg_alloc(&pg[0])) return 0;
@@ -482,6 +485,7 @@ void buf_del(pos_t p, pos_t n)
     int b;
 
     if (p < 0 || p >= b_total || n <= 0) return;
+    buf_gen++;
     if (p < buf_chg) buf_chg = p;
     if (n > b_total - p) n = b_total - p;
     while (n > 0) {

@@ -39,6 +39,15 @@ Edition de sources
   fermante dessous si elle manque (fichiers .C et .H, ou sans nom).
 - Retour arriere, dans une indentation faite d'espaces, recule d'un
   taquet.
+- Quand le curseur reste une demi-seconde sur le nom d'une fonction suivi
+  d'une parenthese, la barre d'etat montre le debut de son commentaire :
+  le @brief (ou \brief) de Doxygen, sinon la premiere phrase.
+    - Le commentaire est cherche juste au-dessus de la fonction (ou au bout
+      de la ligne, pour un prototype), dans le fichier ouvert, puis dans
+      les fichiers inclus avec des guillemets, tels qu'ils sont sur le
+      disque. Les #include <...> ne sont pas lus.
+    - Un commentaire suivi d'une ligne vide est pris pour un titre, sauf
+      s'il commence par /** ou /*! ; "/* ---- titre ---- */" aussi.
 
 
 Compiler, executer
