@@ -8,7 +8,7 @@
  */
 
 /* Numero de version : defini ici, et nulle part ailleurs */
-#define CODE_VERSION "0.5.0"
+#define CODE_VERSION "0.5.1"
 
 #ifndef CODE_H
 #define CODE_H
@@ -189,6 +189,7 @@ void scr_hot(int row, int col, char *s, int attr, int hot);
 void kbd_init(void);
 int  kbd_pending(void);
 int  kbd_get(int *shift);
+int  kbd_alt(int code, int pass);   /* lettre d'un Alt+lettre, ou 0 */
 int  key_cmd(int code);
 int  kbd_alttap(void);
 int  kbd_altdown(void);

@@ -152,24 +152,15 @@ void mnu_bar(int sel, int hot)
     }
 }
 
-/* Alt+lettre (touche etendue) : indice du menu, ou -1. Les codes sont
-   ceux des touches physiques d'un clavier QWERTY ; en AZERTY, Alt+A
-   arrive comme Alt+Q. */
+/* Alt+lettre (touche etendue) : indice du menu, ou -1 */
 int mnu_alt(int code)
 {
-    static char row1[] = "QWERTYUIOP", row2[] = "ASDFGHJKL", row3[] = "ZXCVBNM";
-    int s = code - KX(0), c = 0, i, pass;
+    int pass, c, i;
 
-    if (s >= 0x10 && s < 0x10 + 10) c = row1[s - 0x10];
-    if (s >= 0x1E && s < 0x1E + 9) c = row2[s - 0x1E];
-    if (s >= 0x2C && s < 0x2C + 7) c = row3[s - 0x2C];
-    if (!c) return -1;
-    for (pass = 0; pass < 2; pass++) {
-        for (i = 0; i < NMENU; i++)
-            if (hotkey(T(menus[i].title)) == c) return i;
-        if (c != 'Q') break;
-        c = 'A';
-    }
+    for (pass = 0; pass < 2; pass++)
+        if ((c = kbd_alt(code, pass)) != 0)
+            for (i = 0; i < NMENU; i++)
+                if (hotkey(T(menus[i].title)) == c) return i;
     return -1;
 }
 

@@ -183,6 +183,28 @@ int kbd_get(int *shift)
     return asc;
 }
 
+/*
+ * Lettre d'un Alt+lettre, ou 0. Le BIOS donne le code de la touche
+ * physique, celle d'un clavier QWERTY (pass = 0). Selon le pilote de
+ * clavier, il arrive tel quel en AZERTY : pass = 1 rend la lettre gravee
+ * sur un clavier AZERTY si elle est differente, sinon 0. L'appelant
+ * essaie l'une, puis l'autre.
+ */
+int kbd_alt(int code, int pass)
+{
+    static char row1[] = "QWERTYUIOP", row2[] = "ASDFGHJKL;", row3[] = "ZXCVBNM";
+    static char q[] = "QWAZ;", az[] = "AZQWM";
+    int s = code - KX(0), c = 0, i;
+
+    if (s >= 0x10 && s < 0x10 + 10) c = row1[s - 0x10];
+    if (s >= 0x1E && s < 0x1E + 10) c = row2[s - 0x1E];
+    if (s >= 0x2C && s < 0x2C + 7) c = row3[s - 0x2C];
+    if (pass == 0 || c == 0) return c;
+    for (i = 0; q[i]; i++)
+        if (c == q[i]) return az[i];
+    return 0;
+}
+
 struct kmap {
     int code;
     int cmd;

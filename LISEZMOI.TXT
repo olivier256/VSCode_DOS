@@ -149,7 +149,9 @@ Boites de dialogue
 ------------------
 Comme dans EDIT : Tab / Maj+Tab passent d'un element a l'autre, Entree
 execute le bouton actif (sinon le bouton par defaut), Echap annule.
-Espace coche une case ou actionne un bouton. Dans un champ, le texte
+Espace coche une case ou actionne un bouton. Alt+premiere lettre
+actionne directement un bouton ; la lettre seule suffit dans les boites qui
+posent une question. Dans un champ, le texte
 propose est selectionne : la frappe le remplace.
 
 Ouvrir : nom du fichier, repertoire affiche, liste des fichiers (en

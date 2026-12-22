@@ -14,7 +14,8 @@
  *   esc   : indice rendu par Echap
  *   Entree ou Espace valident le bouton choisi ; Tab, Droite et Bas
  *   passent au suivant, Maj+Tab, Gauche et Haut au precedent ; la
- *   premiere lettre d'un bouton le valide d'un coup (sauf s'il n'y a
+ *   premiere lettre d'un bouton, avec ou sans Alt, le valide d'un coup
+ *   (sauf s'il n'y a
  *   qu'un bouton : seuls Entree, Espace et Echap comptent alors).
  *   Le tampon clavier est vide a l'ouverture : des touches frappees
  *   pendant que la boite apparait ne doivent pas repondre a sa place.
@@ -24,7 +25,8 @@
  *   Tab / Maj+Tab : element suivant / precedent. Entree : bouton
  *   actif, sinon bouton par defaut. Echap : bouton Annuler.
  *   Sur un bouton ou une case, les fleches passent a l'element voisin,
- *   Espace actionne. Les boutons sont places automatiquement sur la
+ *   Espace actionne. Alt+premiere lettre actionne un bouton, d'ou qu'on
+ *   soit. Les boutons sont places automatiquement sur la
  *   rangee qui suit le trait (d->sep), a intervalles reguliers.
  *   Un hook optionnel est appele quand on valide (DE_ENTER) et quand
  *   l'element choisi d'une liste change (DE_MOVE).
@@ -99,6 +101,14 @@ static void button(int r, int c, char *s, int focus, int hot)
         scr_attr(r, c + 2, 1, A_MHOT);
 }
 
+/* La touche k est-elle Alt+premiere lettre de s ? (pass : voir kbd_alt) */
+static int is_alt(int k, int pass, char *s)
+{
+    int c = kbd_alt(k, pass);
+
+    return c && c == toupper((unsigned char)s[0]);
+}
+
 /* ============================================================ dlg_box */
 
 int dlg_box(char *title, char *text, char *btn[], int nbtn, int def, int esc)
@@ -170,6 +180,10 @@ int dlg_box(char *title, char *text, char *btn[], int nbtn, int def, int esc)
             for (i = 0; i < nbtn; i++)
                 if (toupper(k) == toupper((unsigned char)btn[i][0]))
                     return i;
+        if (nbtn > 1)
+            for (i = 0; i < 2 * nbtn; i++)
+                if (is_alt(k, i / nbtn, btn[i % nbtn]))
+                    return i % nbtn;
     }
 }
 
@@ -185,6 +199,7 @@ int dlg_box(char *title, char *text, char *btn[], int nbtn, int def, int esc)
  */
 
 static int r0, c0;                      /* coin de la boite en cours */
+static int nbtns;                       /* nombre de boutons */
 
 /* Liste : rangees d'elements visibles, colonnes visibles, largeur d'une colonne */
 #define LCW 14
@@ -303,7 +318,7 @@ static void draw_ctl(struct dctl *c, int focus, int *cr, int *cc)
         break;
 
     case DC_BTN:
-        button(r, col, c->text, focus, 0);
+        button(r, col, c->text, focus, nbtns > 1);
         if (focus) {
             *cr = r;
             *cc = col + 2;
@@ -445,6 +460,7 @@ static void place_buttons(struct dlg *d)
             nb++;
             tot += strlen(d->c[i].text) + 4;
         }
+    nbtns = nb;
     if (!nb) return;
     gap = (d->w - 2 - tot) / (nb + 1);
     if (gap < 1) gap = 1;
@@ -500,6 +516,15 @@ int dlg_run(struct dlg *d)
                 if (press(d, d->focus)) return d->focus;
             } else if (!d->hook || d->hook(d, DE_ENTER, d->focus))
                 return d->def;
+            continue;
+        }
+        for (i = 0; i < 2 * d->nc; i++)     /* Alt+lettre : un bouton */
+            if (d->c[i % d->nc].type == DC_BTN &&
+                is_alt(k, i / d->nc, d->c[i % d->nc].text)) break;
+        if (i < 2 * d->nc) {
+            i %= d->nc;
+            set_focus(d, i);
+            if (press(d, i)) return i;
             continue;
         }
         switch (c->type) {

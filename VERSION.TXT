@@ -2,6 +2,9 @@ Version
 =======
 (de la plus r‚cente … la plus ancienne)
 
+0.5.1	- Alt+lettre actionne les boutons des boites de dialogue (avant,
+	  seule la lettre sans Alt marchait, et pas dans toutes les boites)
+
 0.5.0	- Entree apres une accolade ouvrante : indente d'un cran et ajoute
 	  l'accolade fermante si elle manque
 
