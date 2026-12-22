@@ -1,5 +1,5 @@
 /*
- * VSCODE.C - VSCODE : editeur de sources C pour MS-DOS
+ * CODE.C - CODE : editeur de sources C pour MS-DOS
  *
  * Tire d'ED 5.0.2 (https://github.com/olivier256/ED), dont il garde le
  * moteur et l'ergonomie. Les lignes ne sont jamais coupees : l'affichage
@@ -10,7 +10,7 @@
  *           Prevoir environ trois fois la taille du texte en m‚moire
  *
  * Compilation (Turbo C 2.0, modele small) : voir MAKE.BAT
- * Usage : VSCODE [fichier]
+ * Usage : CODE [fichier]
  *
  * Boucle principale : on lit une touche, on l'execute, et on ne
  * redessine que s'il ne reste plus de touche en attente. Les
@@ -21,7 +21,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "vscode.h"
+#include "code.h"
 
 unsigned _heaplen = 4096;       /* tas proche : l'environnement transmis aux
                                    programmes lances (spawn) */
@@ -94,7 +94,7 @@ static int on_break(void)
 /*
  * Erreur critique (disquette absente, disque protege...) : on repond
  * "Echec" a DOS, qui rend une erreur a open()/write(). Sans cela, DOS
- * proposerait "Abandonner", qui tuerait VSCODE sans liberer l'EMS.
+ * proposerait "Abandonner", qui tuerait CODE sans liberer l'EMS.
  */
 static int on_crit(void)    /* les 4 parametres passes par harderr() sont ignores */
 {
@@ -435,7 +435,10 @@ static void do_undo(int redo)
         u_reset();
         return;
     }
-    if (!redo && want) anchor = u_p;    /* texte retabli selectionne */
+    if (rem == want)                    /* lignes deplacees : rien a montrer */
+        set_cur(u_p);
+    else if (!redo && want)
+        anchor = u_p;                   /* texte retabli selectionne */
     u_undone = !redo;
     u_run = R_NONE;
     say(T(redo ? T_REDONE : T_UNDONE), 0);
@@ -639,10 +642,10 @@ static int gutter(void)
 static void draw_status(void)
 {
     int a = (msg && msg_warn) ? A_WARN : A_STAT;
-    char t[40], *p;
+    char t[64], *p;
 
     scr_fill(SROW, 0, SPOS, ' ', a);
-    scr_puts(SROW, 1, msg ? msg : pfocus ? T(T_SB_PANEL) : "VSCODE " VSC_VERSION, a);
+    scr_puts(SROW, 1, msg ? msg : pfocus ? T(T_SB_PANEL) : "CODE " CODE_VERSION, a);
     scr_fill(SROW, SPOS, SCOLS - SPOS, ' ', A_STAT2);
     scr_fill(SROW, SPOS, 1, 0xB3, A_STAT2);
     strcpy(t, T(T_LINE));
@@ -785,7 +788,7 @@ static void draw_num(int row, pos_t n, int gw)
     scr_puts(row, TCOL0 + gw - 1 - k, t, n == curpara ? A_NUMC : A_NUM);
 }
 
-#ifdef VSC_CHECK
+#ifdef CODE_CHECK
 /* Banc d'essai : verifie la coherence de l'etat, et l'etat de la
    coloration contre un calcul fait depuis le debut du texte */
 static void check(void)
@@ -826,7 +829,7 @@ static void compose(void)
     } else
         lay_sa = lay_sb = 0;
 
-#ifdef VSC_CHECK
+#ifdef CODE_CHECK
     check();
 #endif
     if (color) st = syn_state(top);
@@ -875,7 +878,7 @@ static void err_box(char *text)
 
 /*
  * NOM.SAV n'existe que si une session s'est terminee anormalement :
- * VSCODE le supprime a chaque enregistrement et quand on abandonne les
+ * CODE le supprime a chaque enregistrement et quand on abandonne les
  * modifications. A l'ouverture de NOM, on demande donc quoi en faire.
  */
 #define S_NONE   0              /* pas de NOM.SAV */
@@ -885,7 +888,7 @@ static void err_box(char *text)
 
 static int sav_choice(char *name, int atlaunch)
 {
-    static char t[100];
+    static char t[160];
     char sav[90], *b[3], *p, *base;
     int r, nb;
 
@@ -899,10 +902,10 @@ static int sav_choice(char *name, int atlaunch)
     b[0] = T(T_RECOVER);
     if (fio_exists(name)) {
         b[1] = T(T_DELBAK);
-        b[2] = T(atlaunch ? T_QUITVSC : T_CANCEL);
+        b[2] = T(atlaunch ? T_QUITAPP : T_CANCEL);
         nb = 3;
     } else {                    /* NOM absent : la sauvegarde est la seule copie */
-        b[1] = T(atlaunch ? T_QUITVSC : T_CANCEL);
+        b[1] = T(atlaunch ? T_QUITAPP : T_CANCEL);
         nb = 2;
     }
     r = dlg_box(T(T_ERROR), t, b, nb, 0, nb - 1);
@@ -915,12 +918,12 @@ static int sav_choice(char *name, int atlaunch)
 static void about_box(void)
 {
     char *ok[1];
-    static char t[300];
+    static char t[400];
     unsigned kc, kh;
     char *q;
 
     buf_mem(&kc, &kh);
-    strcpy(t, "VSCODE version " VSC_VERSION "\n\n");
+    strcpy(t, "CODE version " CODE_VERSION "\n\n");
     strcat(t, T(T_ABOUT1));
     strcat(t, T(buf_where[0] == 'E' ? T_MEMEMS : T_MEMCONV));
     strcat(t, T(T_MEMUSED));
@@ -939,7 +942,7 @@ static void about_box(void)
 static int confirm_overwrite(char *nm)
 {
     char *b[2];
-    static char t[140];
+    static char t[180];
     int r;
 
     if (strcmp(nm, fname) == 0 || !fio_exists(nm)) return 1;
@@ -1298,6 +1301,108 @@ static void do_replace(void)
     say(t, 0);
 }
 
+/* ------------------------------------------------- lignes entieres */
+
+/*
+ * Lignes touchees par la selection, ou ligne du curseur : [*a, *e), sans
+ * le '\n' final. Comme dans VS Code, une ligne ou la selection s'arrete
+ * en colonne 1 n'en fait pas partie.
+ */
+static void sel_lines(pos_t *a, pos_t *e)
+{
+    pos_t b = has_sel() ? sel_b() : cur;
+
+    *a = row_start(has_sel() ? sel_a() : cur);
+    if (b > *a && has_sel() && row_start(b) == b) b--;
+    *e = row_end(b);
+}
+
+/* Ajoute [a, b) au texte insere de la modification courante */
+static int u_add(pos_t a, pos_t b)
+{
+    for (; a < b; a++)
+        if (!u_putc(ST_UINS, buf_at(a))) return 0;
+    return 1;
+}
+
+/* Remplace [a, b) par le texte insere de la modification courante ;
+   place ensuite le curseur en c et l'autre bout de la selection en an */
+static void u_apply(pos_t a, pos_t b, pos_t c, pos_t an)
+{
+    pos_t n = st_len(ST_UINS), done;
+
+    del_range(a, b);
+    set_cur(a);
+    done = ins_store(ST_UINS, -1);
+    if (done < n) {                     /* memoire pleine */
+        if (!st_set(ST_UINS, a, a + done)) u_fail();
+        return;
+    }
+    set_cur(c);
+    anchor = an > BLEN() ? BLEN() : an; /* NOPOS est negatif */
+}
+
+/* Echange le bloc de lignes avec la ligne du dessus (dir = -1) ou du
+   dessous (1) ; la selection le suit */
+static void move_lines(int dir)
+{
+    pos_t a, e, o, d, an = anchor;
+    int ok;
+
+    sel_lines(&a, &e);
+    if (dir < 0) {
+        if (a == 0) return;
+        o = row_start(a - 1);
+        d = o - a;
+        u_begin(o, e, R_NONE);
+        ok = u_have && u_add(a, e) && u_putc(ST_UINS, '\n') && u_add(o, a - 1);
+        a = o;
+    } else {
+        if (e >= BLEN()) return;
+        o = row_end(e + 1);
+        d = o - e;
+        u_begin(a, o, R_NONE);
+        ok = u_have && u_add(e + 1, o) && u_putc(ST_UINS, '\n') && u_add(a, e);
+        e = o;
+    }
+    if (!ok) {                          /* pas de quoi preparer le texte */
+        u_fail();
+        say(T(T_NOMEM), 1);
+        return;
+    }
+    u_apply(a, e, cur + d, an == NOPOS ? NOPOS : an + d);
+}
+
+/* Duplique le bloc de lignes ; le curseur et la selection vont sur la
+   copie du haut (dir = -1) ou du bas (1) */
+static void copy_lines(int dir)
+{
+    pos_t a, e, d, an = anchor;
+
+    sel_lines(&a, &e);
+    d = dir > 0 ? e - a + 1 : 0;
+    u_begin(a, a, R_NONE);
+    if (!u_have || !u_add(a, e) || !u_putc(ST_UINS, '\n')) {
+        u_fail();
+        say(T(T_NOMEM), 1);
+        return;
+    }
+    u_apply(a, a, cur + d, an == NOPOS ? NOPOS : an + d);
+}
+
+/* Supprime les lignes ; le curseur garde sa colonne sur la suivante */
+static void del_lines(void)
+{
+    pos_t a, e;
+    long c = col_of(row_start(cur), cur);
+
+    sel_lines(&a, &e);
+    if (e < BLEN()) e++;                /* avec son '\n'... */
+    else if (a > 0) a--;                /* ...ou, a la fin, le precedent */
+    del_rec(a, e);
+    set_cur(pos_at_col(row_start(cur), c));
+}
+
 /* ---------------------------------------------------- aide : clavier */
 
 static void keys_box(void)
@@ -1526,7 +1631,8 @@ static int panel_cmd(int cmd)
     default:
         /* frappe et edition : sans effet ici, pour ne pas modifier le
            texte par megarde */
-        if (cmd <= C_PASTE || cmd == C_CLEAR || cmd == C_UNDO || cmd == C_REDO)
+        if (cmd <= C_PASTE || cmd == C_CLEAR || cmd == C_UNDO || cmd == C_REDO ||
+            (cmd >= C_LINEUP && cmd <= C_DELLINE))
             return 1;
         if (cmd != C_PANEL) pfocus = 0;
         return 0;
@@ -1576,6 +1682,8 @@ static void handle(int k, int shift)
     int cmd = key_cmd(k), keepgoal = 0, m;
     pos_t p;
 
+    /* Ctrl+K seul est un prefixe dans VS Code : sans effet ici */
+    if (cmd == C_DELLINE && !shift) cmd = C_NONE;
     u_keep = 0;
     if ((m = mnu_alt(k)) >= 0 || cmd == C_MENU) {
         cmd = mnu_run(m);                   /* menus : la commande choisie */
@@ -1659,6 +1767,17 @@ static void handle(int k, int shift)
         break;
     case C_UNDO:     do_undo(shift); break;     /* Maj : refaire */
     case C_REDO:     do_undo(1); break;
+    case C_LINEUP:                              /* Maj : dupliquer */
+        if (shift) copy_lines(-1);
+        else move_lines(-1);
+        break;
+    case C_LINEDOWN:
+        if (shift) copy_lines(1);
+        else move_lines(1);
+        break;
+    case C_COPYUP:   copy_lines(-1); break;
+    case C_COPYDOWN: copy_lines(1); break;
+    case C_DELLINE:  del_lines(); break;
     case C_BUILD:    do_build(0); break;
     case C_RUN:      do_run(); break;
     case C_NEXTERR:  next_error(1); break;
@@ -1680,21 +1799,25 @@ static void handle(int k, int shift)
 
 static void usage(void)
 {
-    printf("VSCODE " VSC_VERSION "%s\n", T(T_USAGE));
+    printf("CODE " CODE_VERSION "%s\n", T(T_USAGE));
 }
 
 int main(int argc, char *argv[])
 {
     int i, k, shift, oldbrk, how;
     char *file = 0, *a;
-    static char full[81];
+    static char full[81], noloc[60];
+    char lang[4];
 
     loc_init();
+    cfg_init(argv[0]);
+    if (cfg_get("locale", lang, sizeof(lang)) && !loc_load(lang)) {
+        strcpy(noloc, T(T_NOLOC));      /* on reste en francais */
+        strcat(noloc, "LOCALE.");
+        strcat(noloc, lang);
+    }
     for (i = 1; i < argc; i++) {
         a = argv[i];
-        if ((a[0] == '/' || a[0] == '-') && (a[1] & 0xDF) == 'L' && a[2] == ':' &&
-            loc_set(a + 3))
-            continue;
         if (a[0] == '/' || a[0] == '-') {
             usage();
             return 0;
@@ -1740,6 +1863,7 @@ int main(int argc, char *argv[])
         if (how == S_DROP) fio_unsav("");
         new_doc();
     }
+    if (noloc[0] && !msg) say(noloc, 1);
 
     while (!quit) {
         k = 0;

@@ -33,7 +33,7 @@
 #ifdef __TURBOC__
 #include <mem.h>
 #endif
-#include "vscode.h"
+#include "code.h"
 
 #define BLKSZ   16384u              /* taille d'un bloc = une page EMS */
 #define MAXBLK  256                 /* blocs de texte : 2 a 4 Mo */
@@ -985,7 +985,7 @@ pos_t buf_search(pos_t from, char *pat, int n, int exact)
 /* ------------------------------------------- occupation memoire */
 
 /*
- * Memoire consommee par VSCODE, en Ko arrondis :
+ * Memoire consommee par CODE, en Ko arrondis :
  *   *conv : blocs DOS sous A000h appartenant a notre PSP (programme,
  *           environnement, blocs de texte sans EMS), en-tetes compris ;
  *   *high : pages EMS reservees (16 Ko chacune).

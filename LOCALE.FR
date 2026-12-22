@@ -1,0 +1,231 @@
+# LOCALE.FR - Textes de CODE en francais
+#
+# Une ligne par texte : NOM=texte. Page de codes 850 : modifier ce fichier
+# sous DOS (avec CODE, par exemple).
+#   \n   a la ligne              \t   avant la touche, dans un menu
+#   \\   le caractere \          "..." garde les espaces du debut et de la fin
+#   &    dans un menu, avant la lettre d'acces (une par menu)
+# Un texte absent apparait en francais. Un texte trop long est coupe.
+# Boites de dialogue : les boutons d'une meme boite doivent commencer par
+# des lettres differentes.
+
+# Mots communs
+OK=OK
+CANCEL=Annuler
+YES=Oui
+NO=Non
+ERROR=Erreur
+NONAME=SANS-NOM
+
+# Menus : titres. '&' precede la lettre d'acces, differente pour chacun
+M_FILE=&Fichier
+M_EDIT=&Edition
+M_SEARCH=&Recherche
+M_PROG=&Programme
+M_HELP=&Aide
+
+# Menus : libelle, tabulation, touche ; puis l'aide de la barre d'etat
+I_NEW=&Nouveau\tCtrl+N
+H_NEW=Commence un nouveau document
+I_OPEN=&Ouvrir...\tCtrl+O
+H_OPEN=Charge un fichier existant
+I_SAVE=&Enregistrer\tCtrl+S
+H_SAVE=Enregistre le document sous son nom
+I_SAVEAS=En&registrer sous...\tMaj+Ctrl+S
+H_SAVEAS=Enregistre le document sous un autre nom
+I_QUIT=&Quitter\tCtrl+Q
+H_QUIT=Quitte CODE
+I_UNDO=&Annuler\tCtrl+Z
+H_UNDO=Annule la derniŠre modification
+I_REDO=&Refaire\tCtrl+Y
+H_REDO=Refait ce qui a ‚t‚ annul‚
+I_CUT=Co&uper\tCtrl+X
+H_CUT=Supprime le texte s‚lectionn‚ et le copie dans le presse-papiers
+I_COPY=&Copier\tCtrl+C
+H_COPY=Copie le texte s‚lectionn‚ dans le presse-papiers
+I_PASTE=C&oller\tCtrl+V
+H_PASTE=InsŠre le contenu du presse-papiers
+I_CLEAR=&Effacer\tSuppr
+H_CLEAR=Supprime le texte s‚lectionn‚ sans le copier
+I_LUP=&D‚placer vers le haut\tAlt+Haut
+H_LUP=D‚place vers le haut la ligne ou les lignes s‚lectionn‚es
+I_LDOWN=D‚p&lacer vers le bas\tAlt+Bas
+H_LDOWN=D‚place vers le bas la ligne ou les lignes s‚lectionn‚es
+I_CUP=Du&pliquer vers le haut\tMaj+Alt+Haut
+H_CUP=Duplique la ligne ou les lignes s‚lectionn‚es, curseur sur la copie du haut
+I_CDOWN=Dupli&quer vers le bas\tMaj+Alt+Bas
+H_CDOWN=Duplique la ligne ou les lignes s‚lectionn‚es, curseur sur la copie du bas
+I_LDEL=&Supprimer la ligne\tMaj+Ctrl+K
+H_LDEL=Supprime la ligne ou les lignes s‚lectionn‚es
+I_SELALL=&Tout s‚lectionner\tCtrl+A
+H_SELALL=S‚lectionne tout le texte
+I_FIND=&Chercher...\tCtrl+F
+H_FIND=Cherche le texte sp‚cifi‚
+I_NEXT=&Poursuivre la recherche\tCtrl+G
+H_NEXT=Cherche l'occurrence suivante du mˆme texte
+I_REPL=&Remplacer...\tCtrl+H
+H_REPL=Remplace un texte par un autre
+I_BUILD=&Compiler\tF9
+H_BUILD=Enregistre, puis compile : MAKE.BAT, MAKEFILE ou TCC
+I_RUN=&Ex‚cuter\tCtrl+F9
+H_RUN=Compile si n‚cessaire, puis ex‚cute le programme
+I_NERR=Erreur &suivante\tF8
+H_NERR=Va … l'erreur suivante
+I_PERR=Erreur &pr‚c‚dente\tMaj+F8
+H_PERR=Va … l'erreur pr‚c‚dente
+I_PANEL=Panneau S&ortie\tF6
+H_PANEL=Passe de l'‚diteur au panneau Sortie, et inversement
+I_KEYS=&Clavier\tF1
+H_KEYS=Affiche la liste des raccourcis clavier
+I_ABOUT=&A propos de...\tCtrl+P
+H_ABOUT=Version de CODE et m‚moire utilis‚e
+
+# Barre d'etat
+LINE="Li "
+COL=", Col "
+SB_MENU=ENTREE=Menu  ECHAP=Annuler  FLECHE=El‚ment suivant
+SB_BTNS=ENTREE=Ex‚cuter  ECHAP=Annuler  TAB=Bouton suiv.
+SB_OK=ENTREE=OK
+SB_DLG=ENTREE=Ex‚cuter  ECHAP=Annuler  TAB=Champ suiv.  FLECHE=El‚m. suiv.
+SB_PANEL=ENTREE=Aller … l'erreur  ECHAP=Fermer  F6=Editeur
+
+# Messages de la barre d'etat (55 caracteres au plus)
+NOMEM=Memoire pleine
+NOMEMINS=Memoire pleine : insertion incomplete
+NOUNDOMEM=Annulation impossible : memoire insuffisante
+NOREDO=Rien a refaire
+NOUNDO=Rien a annuler
+UNDOFAIL=Annulation impossible
+REDONE=Modification refaite
+UNDONE=Modification annulee
+NOLOC="Fichier de langue introuvable : "
+NOFILE=Fichier introuvable
+NEWFILE=Nouveau fichier
+WRAPPED=Recherche reprise au d‚but
+NOTFOUND=Texte introuvable
+NREPL=" remplacement"
+NREPLS=" remplacements"
+NOSEL=Aucune selection
+NOCOPY=Memoire insuffisante pour copier
+BUILDING=Compilation en cours...
+NOERR=Aucune erreur dans le panneau Sortie
+
+# Compilation, execution (panneau Sortie)
+OUTPUT=Sortie
+BUILDOK=Compilation r‚ussie
+BUILDKO=Echec de la compilation
+NERRS=" erreur(s), "
+NWARNS=" avertissement(s)"
+NOBUILD=Rien … compiler : ni MAKE.BAT, ni MAKEFILE, ni fichier .C
+NOEXE=Aucun programme .EXE … ex‚cuter dans ce r‚pertoire
+NOPROG="Programme introuvable dans le PATH : "
+NORAM="M‚moire insuffisante pour lancer : "
+NOLAUNCH="Impossible de lancer : "
+RETCODE="Programme termin‚, code "
+PRESSKEY=" Appuyez sur une touche pour revenir … CODE "
+
+# Boites de dialogue. Les boutons d'une meme boite doivent commencer
+# par des lettres differentes : elles servent de raccourcis
+SAVEXIST=" existe : la session precedente s'est\narretee anormalement.\n\nQue souhaitez-vous faire ?"
+RECOVER=Recuperer
+DELBAK=Supprimer la sauvegarde
+QUITAPP=Quitter CODE
+ABOUT1="Editeur de sources C pour MS-DOS, tire d'ED 5.0.2\nTurbo C 2.0, modele small\n\nTexte en memoire "
+MEMEMS=paginee (EMS)
+MEMCONV=conventionnelle
+MEMUSED="\nMemoire utilisee : "
+KOEMS=" Ko (conventionnelle + EMS)"
+KOCONV=" Ko (conventionnelle)"
+KEYBOARD=Clavier
+ABOUT=A propos de CODE
+EXISTS=\nexiste d‚j…. Voulez-vous le remplacer ?
+SAVEAS=Enregistrer sous
+EVERIFY=Le texte n'a PAS ete enregistre :\nla relecture du fichier a echoue.\nL'original est intact.\n\nEnregistrez-le ailleurs avec Ctrl+Maj+S.
+EWRITE=Le texte n'a PAS ete enregistre :\nerreur d'ecriture (disque plein ou protege ?).\n\nEnregistrez-le ailleurs avec Ctrl+Maj+S.
+SAVE=Enregistrer
+DONTSAVE=Ne pas enregistrer
+CHANGES=Modifications
+MODIFIED=Le texte a ete modifie depuis le dernier\nenregistrement.\n\nQue souhaitez-vous faire ?
+TOOBIG=Le fichier est trop grand pour la memoire :\nseul son debut a ete charge.\n\nEnregistrez-le sous un autre nom (Ctrl+Maj+S)\npour ne pas ecraser l'original.
+EREAD=Erreur de lecture : le fichier n'a pas ete\nlu en entier.\n\nEnregistrez le texte sous un autre nom (Ctrl+Maj+S)\npour ne pas ecraser l'original.
+EAUTO=La sauvegarde automatique a echoue.\nVotre texte n'est plus protege en cas de panne.\n\nEnregistrez-le ailleurs avec Ctrl+Maj+S.
+
+# Chercher, Remplacer (libelles des champs : 20 caracteres au plus)
+FIND=Chercher
+REPL=Remplacer
+FINDWHAT=Texte … chercher :
+REPLWITH=Remplacer par     :
+CASE=Diff‚rencier Majuscules/minuscules
+WORD=Mot entier
+VERIFY=Chercher et v‚rifier
+REPLALL=Tout remplacer
+SKIP=Ignorer
+REPLTHIS=Remplacer cette occurrence ?
+
+# Ouvrir, Enregistrer sous (Nom du fichier : 16 caracteres au plus)
+OPEN=Ouvrir
+FILENAME=Nom du fichier :
+FILES=Fichiers
+DIRS=R‚p./Lecteur
+EDIR=Lecteur ou r‚pertoire inaccessible :\n
+EFILE=Fichier introuvable :\n
+
+# Ligne de commande (avant l'ouverture de l'ecran)
+USAGE=" - editeur de sources C pour MS-DOS\nUsage : CODE [fichier]\n    Langue : ligne locale=FR ou locale=EN dans CODE.CFG\nLimites :\n    - environ 500 Ko en memoire conventionnelle\n    - 4 Mo en memoire paginee (HIMEM.SYS /NUMHANDLES=128)\n    - Prevoir environ trois fois la taille du texte en memoire\n\nDans CODE : Alt ou F10 pour les menus, F1 pour la liste des touches."
+LONGNAME=CODE : nom de fichier trop long.
+LOWMEM=CODE : memoire insuffisante.
+BADMODE=CODE : mode video non gere.
+
+# Liste des raccourcis (F1) : de T_KEYS a T_KEYSEND - 1, dans l'ordre
+KEYS=FICHIER
+K01="  Ctrl+N               Nouveau"
+K02="  Ctrl+O               Ouvrir"
+K03="  Ctrl+S               Enregistrer"
+K04="  Maj+Ctrl+S           Enregistrer sous"
+K05="  Ctrl+Q               Quitter"
+K06=
+K07=PROGRAMME
+K08="  F9                   Compiler"
+K09="  Ctrl+F9              Ex‚cuter"
+K10="  F8, Maj+F8           Erreur suivante, pr‚c‚dente"
+K11="  F6                   Editeur / panneau Sortie"
+K12="  Echap                Ferme le panneau Sortie"
+K13=
+K14=EDITION
+K15="  Ctrl+Z               Annuler"
+K16="  Ctrl+Y, Maj+Ctrl+Z   Refaire"
+K17="  Ctrl+X               Couper"
+K18="  Ctrl+C               Copier"
+K19="  Ctrl+V               Coller"
+K20="  Suppr                Effacer (la s‚lection)"
+K21="  Ctrl+A               Tout s‚lectionner"
+K22="  Alt+Haut/Bas         D‚placer la ligne ou le bloc"
+K23="  Maj+Alt+Haut/Bas     Dupliquer la ligne ou le bloc"
+K24="  Maj+Ctrl+K           Supprimer la ligne ou le bloc"
+K25="  Tab                  Tabulation (4 colonnes)"
+K26="  Inser                Insertion / remplacement"
+K27=
+K28=RECHERCHE
+K29="  Ctrl+F               Chercher"
+K30="  Ctrl+G, F3           Poursuivre la recherche"
+K31="  Ctrl+H               Remplacer"
+K32=
+K33=DEPLACEMENTS (Maj en plus : s‚lection)
+K34="  FlŠches              CaractŠre, ligne"
+K35="  Ctrl+Gauche/Droite   Mot pr‚c‚dent / suivant"
+K36="  Ctrl+Haut/Bas        D‚but de ligne pr‚c. / suiv."
+K37="  D‚but, Fin           D‚but / fin de la ligne"
+K38="  PgPrec, PgSuiv       Page pr‚c‚dente / suivante"
+K39="  Ctrl+D‚but, Ctrl+Fin D‚but / fin du texte"
+K40="  Echap                Annule la s‚lection"
+K41=
+K42=EFFACEMENT
+K43="  Retour arriŠre, SupprCaractŠre (ou s‚lection)"
+K44="  Ctrl+Retour arriŠre  Mot pr‚c‚dent"
+K45="  Ctrl+Suppr           Mot suivant"
+K46=
+K47=MENUS ET AIDE
+K48="  Alt, F10             Active la barre de menus"
+K49="  Alt+F, E, R, P, A    Ouvre un menu"
+K50="  F1                   Cette liste"
+K51="  Ctrl+P               A propos de CODE"

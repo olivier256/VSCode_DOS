@@ -5,7 +5,7 @@
 #include <fcntl.h>
 #include <unistd.h>
 #include "stub/dos.h"
-#include "src/vscode.h"
+#include "src/code.h"
 #include "stub/hostfs.h"
 
 int exe_enter(char *dir) { (void)dir; return 1; }

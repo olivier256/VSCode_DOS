@@ -1,0 +1,230 @@
+# LOCALE.EN - CODE interface texts in English
+#
+# One text per line: NAME=text. Code page 850: edit this file under DOS
+# (with CODE, for example).
+#   \n   new line                \t   before the key name, in a menu
+#   \\   the \ character         "..." keeps leading and trailing spaces
+#   &    in a menu, before the access letter (one per menu)
+# A missing text appears in French. A text that is too long is cut.
+# Dialog boxes: the buttons of a box must start with different letters.
+
+# Common words
+OK=OK
+CANCEL=Cancel
+YES=Yes
+NO=No
+ERROR=Error
+NONAME=UNTITLED
+
+# Menus: titles. '&' comes before the access letter, different for each
+M_FILE=&File
+M_EDIT=&Edit
+M_SEARCH=&Search
+M_PROG=&Run
+M_HELP=&Help
+
+# Menus: label, tab, key; then the help shown in the status bar
+I_NEW=&New\tCtrl+N
+H_NEW=Starts a new document
+I_OPEN=&Open...\tCtrl+O
+H_OPEN=Loads an existing file
+I_SAVE=&Save\tCtrl+S
+H_SAVE=Saves the document under its name
+I_SAVEAS=Save &As...\tShift+Ctrl+S
+H_SAVEAS=Saves the document under another name
+I_QUIT=&Quit\tCtrl+Q
+H_QUIT=Quits CODE
+I_UNDO=&Undo\tCtrl+Z
+H_UNDO=Undoes the last change
+I_REDO=&Redo\tCtrl+Y
+H_REDO=Redoes what was undone
+I_CUT=Cu&t\tCtrl+X
+H_CUT=Removes the selected text and copies it to the clipboard
+I_COPY=&Copy\tCtrl+C
+H_COPY=Copies the selected text to the clipboard
+I_PASTE=&Paste\tCtrl+V
+H_PASTE=Inserts the clipboard contents
+I_CLEAR=Cl&ear\tDel
+H_CLEAR=Removes the selected text without copying it
+I_LUP=&Move Line Up\tAlt+Up
+H_LUP=Moves the line or the selected lines up
+I_LDOWN=Move Line &Down\tAlt+Down
+H_LDOWN=Moves the line or the selected lines down
+I_CUP=Copy &Line Up\tShift+Alt+Up
+H_CUP=Copies the line or the selected lines, cursor on the upper copy
+I_CDOWN=Cop&y Line Down\tShift+Alt+Down
+H_CDOWN=Copies the line or the selected lines, cursor on the lower copy
+I_LDEL=Delete Li&ne\tShift+Ctrl+K
+H_LDEL=Deletes the line or the selected lines
+I_SELALL=Select &All\tCtrl+A
+H_SELALL=Selects the whole text
+I_FIND=&Find...\tCtrl+F
+H_FIND=Finds the specified text
+I_NEXT=Find &Next\tCtrl+G
+H_NEXT=Finds the next occurrence of the same text
+I_REPL=&Replace...\tCtrl+H
+H_REPL=Replaces one text with another
+I_BUILD=&Build\tF9
+H_BUILD=Saves, then builds: MAKE.BAT, MAKEFILE or TCC
+I_RUN=&Run\tCtrl+F9
+H_RUN=Builds if needed, then runs the program
+I_NERR=&Next Error\tF8
+H_NERR=Goes to the next error
+I_PERR=&Previous Error\tShift+F8
+H_PERR=Goes to the previous error
+I_PANEL=&Output Panel\tF6
+H_PANEL=Switches between the editor and the Output panel
+I_KEYS=&Keyboard\tF1
+H_KEYS=Shows the list of keyboard shortcuts
+I_ABOUT=&About...\tCtrl+P
+H_ABOUT=CODE version and memory used
+
+# Status bar
+LINE="Ln "
+COL=", Col "
+SB_MENU=ENTER=Menu  ESC=Cancel  ARROW=Next item
+SB_BTNS=ENTER=Execute  ESC=Cancel  TAB=Next button
+SB_OK=ENTER=OK
+SB_DLG=ENTER=Execute  ESC=Cancel  TAB=Next field  ARROW=Next item
+SB_PANEL=ENTER=Go to error  ESC=Close  F6=Editor
+
+# Status bar messages (55 characters at most)
+NOMEM=Out of memory
+NOMEMINS=Out of memory: insertion incomplete
+NOUNDOMEM=Cannot undo: not enough memory
+NOREDO=Nothing to redo
+NOUNDO=Nothing to undo
+UNDOFAIL=Cannot undo
+REDONE=Change redone
+UNDONE=Change undone
+NOLOC="Language file not found: "
+NOFILE=File not found
+NEWFILE=New file
+WRAPPED=Search restarted from the top
+NOTFOUND=Text not found
+NREPL=" replacement"
+NREPLS=" replacements"
+NOSEL=No selection
+NOCOPY=Not enough memory to copy
+BUILDING=Building...
+NOERR=No error in the Output panel
+
+# Build, run (Output panel)
+OUTPUT=Output
+BUILDOK=Build succeeded
+BUILDKO=Build failed
+NERRS=" error(s), "
+NWARNS=" warning(s)"
+NOBUILD=Nothing to build: no MAKE.BAT, no MAKEFILE, no .C file
+NOEXE=No .EXE program to run in this directory
+NOPROG="Program not found in the PATH: "
+NORAM="Not enough memory to run: "
+NOLAUNCH="Cannot run: "
+RETCODE="Program ended, exit code "
+PRESSKEY=" Press a key to return to CODE "
+
+# Dialog boxes. The buttons of a box must start with different letters:
+#they are used as shortcuts
+SAVEXIST=" exists: the previous session ended\nabnormally.\n\nWhat do you want to do?"
+RECOVER=Recover
+DELBAK=Delete the backup
+QUITAPP=Quit CODE
+ABOUT1="C source editor for MS-DOS, derived from ED 5.0.2\nTurbo C 2.0, small model\n\nText stored in "
+MEMEMS=expanded memory (EMS)
+MEMCONV=conventional memory
+MEMUSED="\nMemory used: "
+KOEMS=" KB (conventional + EMS)"
+KOCONV=" KB (conventional)"
+KEYBOARD=Keyboard
+ABOUT=About CODE
+EXISTS=\nalready exists. Do you want to replace it?
+SAVEAS=Save As
+EVERIFY=The text was NOT saved:\nreading the file back failed.\nThe original is intact.\n\nSave it elsewhere with Ctrl+Shift+S.
+EWRITE=The text was NOT saved:\nwrite error (disk full or write-protected?).\n\nSave it elsewhere with Ctrl+Shift+S.
+SAVE=Save
+DONTSAVE=Don't save
+CHANGES=Changes
+MODIFIED=The text has changed since it was last\nsaved.\n\nWhat do you want to do?
+TOOBIG=The file is too big for the memory:\nonly its beginning was loaded.\n\nSave it under another name (Ctrl+Shift+S)\nso as not to overwrite the original.
+EREAD=Read error: the file was not read\ncompletely.\n\nSave the text under another name (Ctrl+Shift+S)\nso as not to overwrite the original.
+EAUTO=The automatic backup failed.\nYour text is no longer protected against a crash.\n\nSave it elsewhere with Ctrl+Shift+S.
+
+# Find, Replace (field labels: 20 characters at most)
+FIND=Find
+REPL=Replace
+FINDWHAT=Find what:
+REPLWITH=Replace with:
+CASE=Match case
+WORD=Whole word
+VERIFY=Find and verify
+REPLALL=Replace all
+SKIP=Skip
+REPLTHIS=Replace this occurrence?
+
+# Open, Save As (File name: 16 characters at most)
+OPEN=Open
+FILENAME=File name:
+FILES=Files
+DIRS=Dirs/Drives
+EDIR=Drive or directory not accessible:\n
+EFILE=File not found:\n
+
+# Command line (before the screen is opened)
+USAGE=" - C source editor for MS-DOS\nUsage: CODE [file]\n    Language: line locale=FR or locale=EN in CODE.CFG\nLimits:\n    - about 500 KB in conventional memory\n    - 4 MB in expanded memory (HIMEM.SYS /NUMHANDLES=128)\n    - Allow about three times the size of the text in memory\n\nIn CODE: Alt or F10 for the menus, F1 for the list of keys."
+LONGNAME=CODE: file name too long.
+LOWMEM=CODE: not enough memory.
+BADMODE=CODE: unsupported video mode.
+
+# List of shortcuts (F1), in order
+KEYS=FILE
+K01="  Ctrl+N               New"
+K02="  Ctrl+O               Open"
+K03="  Ctrl+S               Save"
+K04="  Shift+Ctrl+S         Save as"
+K05="  Ctrl+Q               Quit"
+K06=
+K07=RUN
+K08="  F9                   Build"
+K09="  Ctrl+F9              Run"
+K10="  F8, Shift+F8         Next, previous error"
+K11="  F6                   Editor / Output panel"
+K12="  Esc                  Closes the Output panel"
+K13=
+K14=EDIT
+K15="  Ctrl+Z               Undo"
+K16="  Ctrl+Y, Shift+Ctrl+Z Redo"
+K17="  Ctrl+X               Cut"
+K18="  Ctrl+C               Copy"
+K19="  Ctrl+V               Paste"
+K20="  Del                  Clear (the selection)"
+K21="  Ctrl+A               Select all"
+K22="  Alt+Up/Down          Move the line or block"
+K23="  Shift+Alt+Up/Down    Copy the line or block"
+K24="  Shift+Ctrl+K         Delete the line or block"
+K25="  Tab                  Tab (4 columns)"
+K26="  Ins                  Insert / overtype"
+K27=
+K28=SEARCH
+K29="  Ctrl+F               Find"
+K30="  Ctrl+G, F3           Find next"
+K31="  Ctrl+H               Replace"
+K32=
+K33=MOVEMENTS (with Shift: selection)
+K34="  Arrows               Character, line"
+K35="  Ctrl+Left/Right      Previous / next word"
+K36="  Ctrl+Up/Down         Start of previous / next line"
+K37="  Home, End            Start / end of line"
+K38="  PgUp, PgDn           Previous / next page"
+K39="  Ctrl+Home, Ctrl+End  Start / end of text"
+K40="  Esc                  Cancels the selection"
+K41=
+K42=DELETION
+K43="  Backspace, Del       Character (or selection)"
+K44="  Ctrl+Backspace       Previous word"
+K45="  Ctrl+Del             Next word"
+K46=
+K47=MENUS AND HELP
+K48="  Alt, F10             Activates the menu bar"
+K49="  Alt+F, E, S, R, H    Opens a menu"
+K50="  F1                   This list"
+K51="  Ctrl+P               About CODE"

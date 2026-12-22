@@ -2,6 +2,14 @@ Version
 =======
 (de la plus r‚cente … la plus ancienne)
 
+0.3.0	- le programme s'appelle CODE (CODE.EXE, CODE.C, CODE.H)
+	- lignes entieres, comme dans VS Code : Alt+Haut/Bas deplace,
+	  Maj+Alt+Haut/Bas duplique, Maj+Ctrl+K supprime
+	- reglages dans CODE.CFG ; langues dans LOCALE.FR et LOCALE.EN, sans
+	  recompiler (remplace /L:xx et VSCLANG)
+	- KEYS.EXE montre les touches que le DOS recoit
+	- suppression du .PRJ de Turbo C : MAKEFILE seulement
+
 0.2.0	- F9 compile (MAKE.BAT, MAKEFILE ou TCC), Ctrl+F9 execute ; panneau
 	  Sortie en bas de l'ecran, F8 / Maj+F8 d'erreur en erreur, F6 pour
 	  y entrer (PRG.C, EXEC.C, OUT.C, CAP.ASM)

@@ -1,5 +1,5 @@
 /*
- * TEST.C - Banc d'essai de VSCODE (TEST.EXE), a lancer sous DOS,
+ * TEST.C - Banc d'essai de CODE (TEST.EXE), a lancer sous DOS,
  *          de preference sur un disque virtuel en memoire.
  *
  * Il utilise les vrais modules BUF.C, LAY.C et FIO.C (vraie EMS, vrai
@@ -41,7 +41,7 @@
 #ifdef __TURBOC__
 #include <mem.h>
 #endif
-#include "vscode.h"
+#include "code.h"
 
 unsigned _stklen = 4096;
 
@@ -481,11 +481,11 @@ int main(int argc, char *argv[])
     if (argc > 4) biglen = atol(argv[4]) * 1024L;
     seed0 = seed;
 
-    mkname(fname, dir, "VSCTEST.TXT");
-    mkname(bname, dir, "VSCTEST.BAK");
-    mkname(sname, dir, "VSCTEST.SAV");
-    mkname(gname, dir, "VSCBIG.TXT");
-    mkname(gbname, dir, "VSCBIG.BAK");
+    mkname(fname, dir, "CODTEST.TXT");
+    mkname(bname, dir, "CODTEST.BAK");
+    mkname(sname, dir, "CODTEST.SAV");
+    mkname(gname, dir, "CODBIG.TXT");
+    mkname(gbname, dir, "CODBIG.BAK");
 
     buf_init();
     ctrlbrk(on_break);
@@ -502,7 +502,7 @@ int main(int argc, char *argv[])
     cseg = seg;
     refmax = (pos_t)paras * 16 - 16;
 
-    printf("Banc d'essai VSCODE : %lu cycles, texte en %s, reference %ld Ko\n",
+    printf("Banc d'essai CODE : %lu cycles, texte en %s, reference %ld Ko\n",
            cycles, buf_where, refmax >> 10);
     if (ems)
         printf("Gros fichier : %ld Ko au 1er cycle puis tous les 100 cycles\n",

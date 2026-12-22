@@ -1,7 +1,7 @@
 /*
  * EXEC.C - Lancement d'un programme, puis retour a l'editeur
  *
- * VSCODE reste en memoire pendant que le programme tourne. Deux facons :
+ * CODE reste en memoire pendant que le programme tourne. Deux facons :
  *
  *   exe_capture() : sorties standard et d'erreur dans un fichier
  *     temporaire, ajoute ensuite au panneau Sortie. L'ecran de l'editeur
@@ -22,7 +22,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
-#include "vscode.h"
+#include "code.h"
 
 #define CAPSZ 16384u                    /* comme dans CAP.ASM */
 
@@ -62,7 +62,7 @@ void exe_leave(void)
  * Lance prog avec un argument (ou 0) ; shell : par COMMAND.COM, pour un
  * fichier .BAT. Rend le code de retour, ou -1 (voir err).
  *
- * Ctrl+C doit arreter le programme et non VSCODE : il herite de nos
+ * Ctrl+C doit arreter le programme et non CODE : il herite de nos
  * interruptions, on remplace donc INT 23h le temps de l'execution.
  */
 static int child(char *prog, char *arg, int shell)
@@ -107,7 +107,7 @@ int exe_capture(char *prog, char *arg, int shell)
     strcpy(tmp, t);
     n = strlen(tmp);
     if (n && tmp[n - 1] != '\\') strcat(tmp, "\\");
-    strcat(tmp, "VSCODE.OUT");
+    strcat(tmp, "CODE.OUT");
 
     fd = open(tmp, O_CREAT | O_TRUNC | O_WRONLY | O_BINARY, S_IREAD | S_IWRITE);
     if (fd < 0) {

@@ -3,7 +3,7 @@
 ; Pendant l'execution d'un programme (Ctrl+F9), INT 21h passe par ici :
 ; le DOS fait son travail comme d'habitude, et ce qui part vers la
 ; sortie standard ou d'erreur est aussi copie dans un tampon, ainsi que
-; ce que l'utilisateur tape en reponse. VSCODE l'affiche ensuite dans le
+; ce que l'utilisateur tape en reponse. CODE l'affiche ensuite dans le
 ; panneau Sortie. Rien n'est affiche ni alloue ici : on ne fait que
 ; copier des octets.
 ;
@@ -180,7 +180,7 @@ _cap_count PROC NEAR
         ret
 _cap_count ENDP
 
-; Ctrl+C dans un programme lance par VSCODE : retour lointain avec la
+; Ctrl+C dans un programme lance par CODE : retour lointain avec la
 ; retenue a 1, ce qui demande au DOS d'abandonner le programme
 _cap_int23 PROC FAR
         stc

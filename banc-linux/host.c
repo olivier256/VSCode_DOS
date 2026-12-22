@@ -135,7 +135,7 @@ int int86x(int n, union REGS *i, union REGS *o, struct SREGS *s)
  *   touche NOM         ENTER ESC TAB STAB BKSP UP DOWN LEFT RIGHT HOME END
  *                      PGUP PGDN DEL INS F1 F3 F10, CTRL+x, ALT+x, SHIFT+NOM
  *   alt                Alt appuye puis relache seul
- *   snap NOM           capture de l'ecran (quand VSCODE attend une touche)
+ *   snap NOM           capture de l'ecran (quand CODE attend une touche)
  */
 static FILE *script;
 static int alt_phase = 0;
@@ -162,7 +162,7 @@ static void key_name(char *n)
     K("RIGHT", 0xE0, 0x4D) K("HOME", 0xE0, 0x47) K("END", 0xE0, 0x4F) K("PGUP", 0xE0, 0x49)
     K("PGDN", 0xE0, 0x51) K("DEL", 0xE0, 0x53) K("INS", 0xE0, 0x52) K("F1", 0, 0x3B)
     K("F3", 0, 0x3D) K("F10", 0, 0x44) K("F6", 0, 0x40) K("F8", 0, 0x42)
-    K("F9", 0, 0x43) K("SF8", 0, 0x5B) K("CTRL+F9", 0, 0x66) K("SPACE", ' ', 0x39) K("CTRL+HOME", 0xE0, 0x77)
+    K("F9", 0, 0x43) K("ALT+UP", 0, 0x98) K("ALT+DOWN", 0, 0xA0) K("CTRL+K", 11, 0x25) K("SF8", 0, 0x5B) K("CTRL+F9", 0, 0x66) K("SPACE", ' ', 0x39) K("CTRL+HOME", 0xE0, 0x77)
     K("CTRL+END", 0xE0, 0x75) K("CTRL+UP", 0xE0, 0x8D) K("CTRL+DOWN", 0xE0, 0x91)
     K("CTRL+LEFT", 0xE0, 0x73) K("CTRL+RIGHT", 0xE0, 0x74) K("CTRL+DEL", 0xE0, 0x93)
     K("CTRL+BKSP", 127, 0x0E)
@@ -335,7 +335,7 @@ int ed_main(int argc, char *argv[]);
 
 int main(int argc, char *argv[])
 {
-    /* host ROOT SCRIPT SNAPDIR [args VSCODE...] */
+    /* host ROOT SCRIPT SNAPDIR [args CODE...] */
     if (argc < 4) { fprintf(stderr, "usage\n"); return 1; }
     snprintf(root, sizeof root, "%s", argv[1]);
     script = fopen(argv[2], "r");
@@ -343,6 +343,6 @@ int main(int argc, char *argv[])
     bios[0x96] = 0x10;
     bios[0x84] = 24;
     sync_bios();
-    argv[3] = "VSCODE";
+    argv[3] = "CODE";
     return ed_main(argc - 3, argv + 3);
 }

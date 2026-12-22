@@ -1,5 +1,5 @@
 #!/bin/sh
-# Banc d'essai Linux de VSCODE : compile les vrais sources (repertoire parent)
+# Banc d'essai Linux de CODE : compile les vrais sources (repertoire parent)
 # avec des bouchons pour le BIOS, le DOS et Turbo C (stub/, host.c).
 #   ./build.sh                        construit ./edhost
 #   ./edhost DISQUE SCENARIO CAPTURES [fichier]
@@ -22,13 +22,16 @@ s=s[:i]+'void host_idle(void);\nvoid kbd_idle(void)\n{\n    host_idle();\n}\n'+s
 open('src/kbd.c','w').write(s)
 import os
 os.remove('src/exec.c')              # remplace par prog.c
-s=open('src/fio.c').read()
-s=s.replace('#include "vscode.h"','#include "vscode.h"\n#include "hostfs.h"',1)
-open('src/fio.c','w').write(s)
+for f in ('src/fio.c','src/cfg.c'):
+    s=open(f).read()
+    s=s.replace('#include "code.h"','#include "code.h"\n#include "hostfs.h"',1)
+    open(f,'w').write(s)
+import os
+os.path.exists('src/keys.c') and os.remove('src/keys.c')
 PY
-CF="-DVSC_CHECK -g -O0 -std=gnu99 -w -Istub -Isrc -fno-strict-aliasing"
-gcc $CF -Dmain=ed_main -c src/vscode.c -o src/vscode.o
-for m in buf lay syn scr kbd fio dlg mnu fdl out prg loc loc_fr loc_en; do gcc $CF -c src/$m.c -o src/$m.o; done
+CF="-DCODE_CHECK -g -O0 -std=gnu99 -w -Istub -Isrc -fno-strict-aliasing"
+gcc $CF -Dmain=ed_main -c src/code.c -o src/code.o
+for m in buf lay syn scr kbd fio dlg mnu fdl out prg cfg loc loc_fr; do gcc $CF -c src/$m.c -o src/$m.o; done
 gcc $CF -c host.c -o src/host.o
 gcc $CF -c prog.c -o src/prog.o
 gcc $CF -o edhost src/*.o

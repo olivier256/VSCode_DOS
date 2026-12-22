@@ -10,7 +10,7 @@
  */
 
 #include <dos.h>
-#include "vscode.h"
+#include "code.h"
 
 static int kbd_enh = 0;
 
@@ -227,6 +227,9 @@ static struct kmap kmap[] = {
     { CTRL('Z'), C_UNDO    },       /* Maj+Ctrl+Z : refaire */
     { CTRL('Y'), C_REDO    },
     { CTRL('P'), C_ABOUT   },       /* Ctrl+P (Ctrl+F1 n'arrive pas dans la VM) */
+    { K_AUP,     C_LINEUP  },       /* Maj+Alt+Haut : dupliquer */
+    { K_ADOWN,   C_LINEDOWN},       /* Maj+Alt+Bas : dupliquer */
+    { CTRL('K'), C_DELLINE },       /* Maj+Ctrl+K seulement (voir handle) */
     { K_CTRLH,   C_REPLACE },
     { K_F3,      C_FINDNEXT},       /* comme EDIT */
     { K_F1,      C_KEYS    },

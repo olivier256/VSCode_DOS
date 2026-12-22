@@ -8,7 +8,7 @@
  * Gauche/Droite passent au menu voisin, Echap ou Alt referment tout.
  * Alt+lettre ouvre directement un menu.
  *
- * mnu_run() rend la commande choisie (C_*, voir VSCODE.H) ; l'editeur
+ * mnu_run() rend la commande choisie (C_*, voir CODE.H) ; l'editeur
  * l'execute comme si on avait tape son raccourci. Les menus ne savent
  * rien de l'editeur : ils redessinent le fond par ui_paint() et
  * demandent a mnu_enabled() si une commande est disponible (sinon,
@@ -22,7 +22,7 @@
 
 #include <string.h>
 #include <ctype.h>
-#include "vscode.h"
+#include "code.h"
 
 struct mitem {
     int label;                  /* texte T_* : libelle et touche */
@@ -54,6 +54,12 @@ static struct mitem m_edit[] = {
     { T_I_COPY, T_H_COPY, C_COPY },
     { T_I_PASTE, T_H_PASTE, C_PASTE },
     { T_I_CLEAR, T_H_CLEAR, C_CLEAR },
+    { 0, 0, 0 },
+    { T_I_LUP, T_H_LUP, C_LINEUP },
+    { T_I_LDOWN, T_H_LDOWN, C_LINEDOWN },
+    { T_I_CUP, T_H_CUP, C_COPYUP },
+    { T_I_CDOWN, T_H_CDOWN, C_COPYDOWN },
+    { T_I_LDEL, T_H_LDEL, C_DELLINE },
     { 0, 0, 0 },
     { T_I_SELALL, T_H_SELALL, C_SELALL }
 };

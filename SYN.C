@@ -21,7 +21,7 @@
  */
 
 #include <string.h>
-#include "vscode.h"
+#include "code.h"
 
 #define M_CODE  0
 #define M_COM   1

@@ -10,7 +10,7 @@
 
 #include <dos.h>
 #include <string.h>
-#include "vscode.h"
+#include "code.h"
 
 cell_t scr_sh[SCOLS * SROWS];           /* image en preparation */
 
@@ -138,6 +138,7 @@ void scr_puts(int row, int col, char *s, int attr)
 {
     cell_t *d = scr_sh + row * SCOLS + col;
 
+    if (col < 0) return;                /* boite trop large */
     while (*s && col < SCOLS) {
         *d++ = (cell_t)((attr << 8) | (unsigned char)*s++);
         col++;
@@ -149,6 +150,7 @@ void scr_fill(int row, int col, int n, int ch, int attr)
     cell_t *d = scr_sh + row * SCOLS + col;
     cell_t v = (cell_t)((attr << 8) | (unsigned char)ch);
 
+    if (col < 0) return;                /* boite trop large */
     while (n-- > 0 && col++ < SCOLS)
         *d++ = v;
 }
@@ -205,6 +207,7 @@ void scr_hot(int row, int col, char *s, int attr, int hot)
     cell_t *d = scr_sh + row * SCOLS + col;
     int a;
 
+    if (col < 0) return;                /* boite trop large */
     while (*s && *s != '\t' && col < SCOLS) {
         a = attr;
         if (*s == '&' && s[1]) {

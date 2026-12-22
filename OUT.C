@@ -9,7 +9,7 @@
 
 #include <dos.h>
 #include <string.h>
-#include "vscode.h"
+#include "code.h"
 
 #define OUTSZ   16384u
 

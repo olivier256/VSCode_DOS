@@ -2,17 +2,15 @@
  * LOC.H - Textes de l'interface (locales)
  *
  * Aucun texte affiche n'est ecrit dans le reste du programme : on y met
- * T(T_XXX), et chaque langue donne le texte de T_XXX dans son fichier
- * LOC_xx.C. L'ordre des textes y est libre ; un texte absent apparait en
- * francais.
+ * T(T_XXX). Le francais est dans le programme (LOC_FR.C) ; les autres
+ * langues sont des fichiers LOCALE.xx, a cote de CODE.EXE, choisis par
+ * la ligne locale=xx de CODE.CFG. Un texte absent apparait en francais.
  *
- * Ajouter une langue :
- *   1. copier LOC_EN.C sous le nom LOC_xx.C, renommer loc_en, traduire ;
- *   2. l'ajouter a la table langs[] de LOC.C, et a la fin de ce fichier ;
- *   3. l'ajouter a MAKEFILE (deux lignes), VSCODE.LNK et VSCODE.PRJ.
+ * Ajouter une langue : copier LOCALE.EN sous le nom LOCALE.xx et
+ * traduire. Rien a recompiler.
  *
- * Ajouter un texte : un nom dans l'enum, et un texte dans LOC_FR.C.
- * Les lettres accentuees sont en octal, page de codes 850 (\202 = e aigu).
+ * Ajouter un texte : un nom dans l'enum, une ligne dans LOC_FR.C (avec
+ * le meme nom, sans T_), et une dans chaque fichier LOCALE.xx.
  */
 
 #ifndef LOC_H
@@ -33,18 +31,20 @@ enum {
     T_I_NEW, T_H_NEW, T_I_OPEN, T_H_OPEN, T_I_SAVE, T_H_SAVE, T_I_SAVEAS,
     T_H_SAVEAS, T_I_QUIT, T_H_QUIT, T_I_UNDO, T_H_UNDO, T_I_REDO,
     T_H_REDO, T_I_CUT, T_H_CUT, T_I_COPY, T_H_COPY, T_I_PASTE, T_H_PASTE,
-    T_I_CLEAR, T_H_CLEAR, T_I_SELALL, T_H_SELALL, T_I_FIND, T_H_FIND,
-    T_I_NEXT, T_H_NEXT, T_I_REPL, T_H_REPL, T_I_BUILD, T_H_BUILD, T_I_RUN,
-    T_H_RUN, T_I_NERR, T_H_NERR, T_I_PERR, T_H_PERR, T_I_PANEL, T_H_PANEL,
-    T_I_KEYS, T_H_KEYS, T_I_ABOUT, T_H_ABOUT,
+    T_I_CLEAR, T_H_CLEAR, T_I_LUP, T_H_LUP, T_I_LDOWN, T_H_LDOWN, T_I_CUP,
+    T_H_CUP, T_I_CDOWN, T_H_CDOWN, T_I_LDEL, T_H_LDEL, T_I_SELALL,
+    T_H_SELALL, T_I_FIND, T_H_FIND, T_I_NEXT, T_H_NEXT, T_I_REPL,
+    T_H_REPL, T_I_BUILD, T_H_BUILD, T_I_RUN, T_H_RUN, T_I_NERR, T_H_NERR,
+    T_I_PERR, T_H_PERR, T_I_PANEL, T_H_PANEL, T_I_KEYS, T_H_KEYS,
+    T_I_ABOUT, T_H_ABOUT,
 
     /* Barre d'etat */
     T_LINE, T_COL, T_SB_MENU, T_SB_BTNS, T_SB_OK, T_SB_DLG, T_SB_PANEL,
 
     /* Messages de la barre d'etat (55 caracteres au plus) */
     T_NOMEM, T_NOMEMINS, T_NOUNDOMEM, T_NOREDO, T_NOUNDO, T_UNDOFAIL,
-    T_REDONE, T_UNDONE, T_NOFILE, T_NEWFILE, T_WRAPPED, T_NOTFOUND,
-    T_NREPL, T_NREPLS, T_NOSEL, T_NOCOPY, T_BUILDING, T_NOERR,
+    T_REDONE, T_UNDONE, T_NOLOC, T_NOFILE, T_NEWFILE, T_WRAPPED,
+    T_NOTFOUND, T_NREPL, T_NREPLS, T_NOSEL, T_NOCOPY, T_BUILDING, T_NOERR,
 
     /* Compilation, execution (panneau Sortie) */
     T_OUTPUT, T_BUILDOK, T_BUILDKO, T_NERRS, T_NWARNS, T_NOBUILD, T_NOEXE,
@@ -52,7 +52,7 @@ enum {
 
     /* Boites de dialogue. Les boutons d'une meme boite doivent commencer
    par des lettres differentes : elles servent de raccourcis */
-    T_SAVEXIST, T_RECOVER, T_DELBAK, T_QUITVSC, T_ABOUT1, T_MEMEMS,
+    T_SAVEXIST, T_RECOVER, T_DELBAK, T_QUITAPP, T_ABOUT1, T_MEMEMS,
     T_MEMCONV, T_MEMUSED, T_KOEMS, T_KOCONV, T_KEYBOARD, T_ABOUT,
     T_EXISTS, T_SAVEAS, T_EVERIFY, T_EWRITE, T_SAVE, T_DONTSAVE,
     T_CHANGES, T_MODIFIED, T_TOOBIG, T_EREAD, T_EAUTO,
@@ -72,21 +72,22 @@ enum {
     T_K10, T_K11, T_K12, T_K13, T_K14, T_K15, T_K16, T_K17, T_K18, T_K19,
     T_K20, T_K21, T_K22, T_K23, T_K24, T_K25, T_K26, T_K27, T_K28, T_K29,
     T_K30, T_K31, T_K32, T_K33, T_K34, T_K35, T_K36, T_K37, T_K38, T_K39,
-    T_K40, T_K41, T_K42, T_K43, T_K44, T_K45, T_K46, T_K47, T_K48,
+    T_K40, T_K41, T_K42, T_K43, T_K44, T_K45, T_K46, T_K47, T_K48, T_K49,
+    T_K50, T_K51,
 
     T_KEYSEND, T_COUNT = T_KEYSEND
 };
 
-struct locent {                     /* une ligne de LOC_xx.C */
+struct locent {
     int  id;
+    char *key;                      /* nom dans les fichiers LOCALE.xx */
     char *s;
 };
 
+extern struct locent loc_fr[];
 extern char *loc[];
 
-void loc_init(void);                /* francais, puis SET VSCLANG=xx */
-int  loc_set(char *code);           /* "FR", "EN"... ; 0 : langue inconnue */
-
-extern struct locent loc_fr[], loc_en[];
+void loc_init(void);                /* textes francais */
+int  loc_load(char *code);          /* LOCALE.code ; 0 : fichier introuvable */
 
 #endif

@@ -1,20 +1,21 @@
-VSCODE - editeur de sources C pour MS-DOS
-=========================================
+CODE - editeur de sources C pour MS-DOS
+=======================================
 
 Tire d'ED 5.0.2, dont il garde l'apparence et l'ergonomie (celles d'EDIT
 de MS-DOS 6.22) et le moteur (blocs de 16 Ko en EMS, annulation,
 enregistrement sur).
 
-Usage : VSCODE [/L:FR | /L:EN] [fichier]
+Usage : CODE [fichier]
+
+Fichiers : CODE.EXE, CODE.CFG (reglages) et LOCALE.xx (langues), dans le
+meme repertoire. CODE.EXE seul fonctionne aussi, en francais.
 
 Compilation : MAKE.BAT (Turbo C 2.0, modele small ; MAKE.EXE et MAKEFILE :
 les OBJ vont dans le repertoire OBJ, seul ce qui a change est recompile ;
-pour tout recompiler : del OBJ\*.OBJ), ou VSCODE.PRJ dans l'environnement
-integre (Options > Compiler > Model : Small).
+pour tout recompiler : del OBJ\*.OBJ)).
   - Turbo C est suppose dans C:\TC ; sinon, changer TCLIB dans MAKEFILE.
   - CAP.ASM demande Turbo Assembler (TASM.EXE). Dans le PATH, C:\TC doit
     venir avant C:\TASM\BIN : chacun a son MAKE.EXE et son TLINK.EXE.
-  - Avec VSCODE.PRJ, assembler d'abord : tasm /ml CAP.ASM, OBJ\CAP.OBJ
 
 
 Edition de sources
@@ -28,7 +29,7 @@ Edition de sources
   caracteres en jaune, nombres en vert, commentaires en cyan. Un document
   sans nom n'est colore qu'une fois enregistre en .C ou .H.
 - Tab insere une vraie tabulation, affichee sur 4 colonnes (TABW dans
-  VSCODE.H). TYPE et EDIT, eux, les montrent sur 8 colonnes.
+  CODE.H). TYPE et EDIT, eux, les montrent sur 8 colonnes.
 - Entree reprend l'indentation de la ligne precedente.
 - Retour arriere, dans une indentation faite d'espaces, recule d'un
   taquet.
@@ -53,7 +54,7 @@ du repertoire). Le programme dispose de tout l'ecran et du clavier ; a la
 fin, ce qu'il a affiche est repris dans le panneau Sortie, avec son code de
 retour. Ctrl+C l'interrompt.
   - Ce qui est ecrit directement a l'ecran (cprintf, graphismes) ne peut
-    pas etre repris. Si le programme n'a rien affiche d'autre, VSCODE attend
+    pas etre repris. Si le programme n'a rien affiche d'autre, CODE attend
     une touche avant de revenir.
   - Seuls les 16 derniers Ko sont gardes.
   - Dans DOSBox, Ctrl+F9 ferme DOSBox : passer par le menu Programme.
@@ -65,9 +66,17 @@ l'editeur ferme aussi le panneau (apres avoir annule la selection).
 
 Langue
 ------
-Francais par defaut. Anglais : VSCODE /L:EN, ou SET VSCLANG=EN dans
-AUTOEXEC.BAT. Les textes sont dans LOC_FR.C et LOC_EN.C ; LOC.H explique
-comment ajouter une langue.
+Dans CODE.CFG, la ligne locale=FR ou locale=EN choisit la langue. Les
+textes sont dans LOCALE.FR et LOCALE.EN. Pour ajouter une langue, copier
+LOCALE.EN sous le nom LOCALE.xx, le traduire et mettre locale=xx : rien a
+recompiler. Un texte absent, ou un fichier introuvable, donne du francais.
+
+
+Touches qui n'arrivent pas
+--------------------------
+Une machine virtuelle ou un emulateur peut garder des combinaisons pour
+lui. KEYS.EXE (make KEYS.EXE) montre celles que le DOS recoit. Alt+fleches
+demande un clavier etendu (101/102 touches). Tout est aussi dans les menus.
 
 
 Menus
@@ -115,6 +124,9 @@ Ctrl+N                                 nouveau
 Ctrl+Q                                 quitter
 Ctrl+Z                                 annuler la derniere modification
 Ctrl+Y ou Maj+Ctrl+Z                   refaire ce qui a ete annule
+Alt+Haut / Alt+Bas                     deplacer la ligne ou le bloc
+Maj+Alt+Haut / Maj+Alt+Bas             dupliquer la ligne ou le bloc
+Maj+Ctrl+K                             supprimer la ligne ou le bloc
 F9 / Ctrl+F9                           compiler / executer
 F8 / Maj+F8                            erreur suivante / precedente
 F6                                     editeur / panneau Sortie
@@ -141,7 +153,7 @@ colonnes) et liste "Rep./Lecteur" (.., sous-repertoires, lecteurs).
   - un nom de repertoire, ou un chemin qui finit par \ : on y va ;
   - un lecteur absent ou sans disquette donne une boite d'erreur.
 Enregistrer sous : la meme chose sans la liste des fichiers ; si le
-fichier existe deja, VSCODE demande s'il faut le remplacer.
+fichier existe deja, CODE demande s'il faut le remplacer.
 Le repertoire courant du DOS n'est jamais change : le repertoire affiche
 est garde d'une boite a l'autre. Les fichiers sont memorises sous leur
 nom complet (C:\TEXTES\LETTRE.TXT).
@@ -187,7 +199,7 @@ Principes
            est alors limite par la memoire libre, environ 400 Ko).
 - Le presse-papiers est fait de pages du meme type, a la taille de la
   selection (une copie de tout le texte est possible).
-- En cas d'erreur disque (disquette absente...), VSCODE repond "Echec" a
+- En cas d'erreur disque (disquette absente...), CODE repond "Echec" a
   DOS et affiche une erreur au lieu de s'arreter brutalement.
 - Ecran 80x25 texte uniquement (le mode 3 est remis si besoin), comme
   EDIT : barre de menus en haut, texte gris sur bleu dans un cadre, nom
@@ -218,14 +230,14 @@ Principes
   Le texte existe donc toujours sous un nom, et NOM.BAK garde la
   version precedente.
 - Sauvegarde automatique : une minute apres la derniere sauvegarde,
-  si le texte a change, VSCODE l'enregistre dans NOM.SAV (SANS-NOM.SAV
+  si le texte a change, CODE l'enregistre dans NOM.SAV (SANS-NOM.SAV
   pour un texte sans nom) des que vous marquez une pause de 2 secondes,
   ou au bout de 2 minutes si vous tapez sans arret. NOM et NOM.BAK ne
   sont pas touches ; memes precautions (fichier temporaire, relecture).
   NOM.SAV est supprime apres Ctrl+S, ou si vous quittez en refusant
   d'enregistrer. S'il existe a l'ouverture, c'est qu'une session a ete
   interrompue : une boite propose Recuperer (defaut), Supprimer la
-  sauvegarde (absent si NOM n'existe pas : c'est la seule copie), ou Quitter VSCODE (Annuler en cours de session : on reste sur
+  sauvegarde (absent si NOM n'existe pas : c'est la seule copie), ou Quitter CODE (Annuler en cours de session : on reste sur
   le fichier courant). Entree valide, Tab/fleches changent de bouton,
   R/S/Q/A valident directement, Echap = 3e action. Ctrl+O : nom, choix
   SAV, confirmation d'abandon, puis chargement. Quand le texte est
@@ -233,7 +245,7 @@ Principes
   enregistrer / Annuler. Un fichier nomme *.SAV n'est jamais ecrase ni supprime par la sauvegarde automatique.
   La sauvegarde automatique est silencieuse.
   L'horloge utilisee est celle du BIOS. Pendant l'attente du clavier,
-  VSCODE ne scrute pas : il suspend le processeur (HLT) jusqu'a la
+  CODE ne scrute pas : il suspend le processeur (HLT) jusqu'a la
   prochaine interruption, touche ou top d'horloge (18,2 par seconde).
   Dans une VM (UTM, QEMU), l'hote ne consomme alors presque rien.
   Dans une session DOS de Windows 3.x, il rend la main par INT 2Fh 1680h.
@@ -250,7 +262,7 @@ Principes
   L'historique est un journal en pages, comme le presse-papiers (EMS si
   possible) : pour chaque modification, la position, le texte supprime
   et le texte insere (24 octets de gestion en plus). Il partage la
-  memoire avec le texte : quand elle manque, VSCODE oublie d'abord ce qui
+  memoire avec le texte : quand elle manque, CODE oublie d'abord ce qui
   restait a refaire, puis les plus anciennes modifications ; le texte
   a toujours la priorite. Si une modification ne peut pas etre gardee,
   tout l'historique est abandonne (Ctrl+Z repond "Annulation

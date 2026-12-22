@@ -1,5 +1,5 @@
 /*
- * VSCODE.H - Declarations communes de VSCODE
+ * CODE.H - Declarations communes de CODE
  *
  * Cible : MS-DOS reel 16 bits, Borland Turbo C 2.0, modele small.
  * Le texte, de taille quelconque, est decoupe en blocs de 16 Ko :
@@ -8,10 +8,10 @@
  */
 
 /* Numero de version : defini ici, et nulle part ailleurs */
-#define VSC_VERSION "0.2.0"
+#define CODE_VERSION "0.3.0"
 
-#ifndef VSCODE_H
-#define VSCODE_H
+#ifndef CODE_H
+#define CODE_H
 
 #include <dos.h>
 #include "loc.h"
@@ -84,7 +84,7 @@ typedef long pos_t;                 /* position dans le texte */
 #define MROW    0                   /* barre de menus */
 #define TROW0   2                   /* premiere rangee de texte */
 #define TROWS   21                  /* rangees 2 a 22 : hauteur maximale (la
-                                       hauteur courante est trows, VSCODE.C) */
+                                       hauteur courante est trows, CODE.C) */
 #define TCOL0   1                   /* premiere colonne de texte */
 #define TCOLS   78                  /* colonnes 1 a 78 */
 #define SROW    (SROWS - 1)         /* barre d'etat */
@@ -274,6 +274,12 @@ int  fio_exists(char *name);
 unsigned long kbd_ticks(void);
 void kbd_idle(void);
 
+/* ------------------------------------------------------------ CFG.C */
+void cfg_init(char *exe);
+int  cfg_get(char *name, char *val, int max);
+int  cfg_open(char *name);
+int  cfg_next(char **name, char **val);
+
 /* ------------------------------------------------------------ OUT.C */
 extern int out_sel;
 
@@ -298,7 +304,7 @@ int  prg_build(char *fname, int lazy);
 void prg_run(char *fname);
 int  prg_parse(char *s, char *name, pos_t *line);
 
-/* --------------------------------------------------------- VSCODE.C */
+/* --------------------------------------------------------- CODE.C */
 char *utos(unsigned long v, char *d);
 
 /* ------------------------------------------------- Codes de touches */
@@ -326,6 +332,8 @@ char *utos(unsigned long v, char *d);
 #define K_CDOWN   KX(0x91)
 #define K_CDEL    KX(0x93)
 
+#define K_AUP     KX(0x98)          /* Alt+Haut (clavier etendu) */
+#define K_ADOWN   KX(0xA0)          /* Alt+Bas */
 #define K_F1      KX(0x3B)
 #define K_F3      KX(0x3D)
 #define K_F6      KX(0x40)
@@ -353,7 +361,8 @@ enum {
     C_SELALL, C_COPY, C_CUT, C_PASTE, C_FIND, C_FINDNEXT,
     C_SAVE, C_OPEN, C_NEW, C_QUIT, C_UNDO, C_REDO, C_ABOUT,
     C_SAVEAS, C_REPLACE, C_KEYS, C_CLEAR, C_MENU,
-    C_BUILD, C_RUN, C_NEXTERR, C_PREVERR, C_PANEL
+    C_BUILD, C_RUN, C_NEXTERR, C_PREVERR, C_PANEL,
+    C_LINEUP, C_LINEDOWN, C_COPYUP, C_COPYDOWN, C_DELLINE
 };
 
 #endif

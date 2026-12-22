@@ -1,0 +1,16 @@
+touche DOWN DOWN RIGHT
+touche ALT+UP
+snap 01_deplacee_haut
+touche ALT+DOWN ALT+DOWN
+snap 02_deplacee_bas
+touche CTRL+Z CTRL+Z CTRL+Z
+touche SHIFT+DOWN SHIFT+DOWN
+touche SHIFT+ALT+DOWN
+snap 03_bloc_duplique_bas
+touche CTRL+Z
+touche CTRL+END ALT+UP
+snap 04_derniere_ligne_montee
+touche SHIFT+CTRL+K
+snap 05_supprimee
+touche CTRL+END SHIFT+CTRL+K
+touche CTRL+S CTRL+Q

@@ -13,7 +13,7 @@
  * Les colonnes sont comptees a partir de 0, tabulations developpees.
  */
 
-#include "vscode.h"
+#include "code.h"
 
 int  lay_tab = TABW;        /* taquets de tabulation */
 long lay_x = 0;             /* premiere colonne visible */

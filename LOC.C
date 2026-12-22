@@ -1,45 +1,75 @@
 /*
- * LOC.C - Choix de la langue de l'interface (voir LOC.H)
+ * LOC.C - Textes de l'interface : francais integre, ou fichier LOCALE.xx
  */
 
-#include <stdlib.h>
-#include "loc.h"
+#include <ctype.h>
+#include <string.h>
+#include "code.h"
 
-static struct lang {
-    char code[3];
-    struct locent *tab;
-} langs[] = {
-    { "FR", loc_fr },
-    { "EN", loc_en }
-};
-
-#define NLANG ((int)(sizeof(langs) / sizeof(langs[0])))
+#define TXTMAX  8000            /* octets pour les textes d'un fichier */
 
 char *loc[T_COUNT];
 
-static void use(struct locent *e)
-{
-    for (; e->id; e++)
-        loc[e->id] = e->s;
-}
-
-int loc_set(char *code)
-{
-    int i;
-
-    for (i = 0; i < NLANG; i++)
-        if ((code[0] & 0xDF) == langs[i].code[0] &&
-            (code[1] & 0xDF) == langs[i].code[1]) {
-            use(langs[i].tab);
-            return 1;
-        }
-    return 0;
-}
+static char txt[TXTMAX];        /* textes lus dans LOCALE.xx */
 
 void loc_init(void)
 {
-    char *s = getenv("VSCLANG");
+    struct locent *e;
 
-    use(loc_fr);
-    if (s && s[0]) loc_set(s);
+    loc[T_NONE] = "";
+    for (e = loc_fr; e->id; e++)
+        loc[e->id] = e->s;
+}
+
+/*
+ * Lit LOCALE.code. Un texte ne peut pas depasser une fois et demie le
+ * francais, plus 8 caracteres : les tampons des boites et de la barre
+ * d'etat sont prevus pour. Le reste est coupe.
+ */
+int loc_load(char *code)
+{
+    char nm[13], *k, *v, *d;
+    struct locent *e = loc_fr, *start;
+    int i, n, max;
+    unsigned used = 0;
+
+    strcpy(nm, "LOCALE.");
+    n = strlen(nm);
+    for (i = 0; code[i] && i < 3; i++) {
+        if (!isalnum((unsigned char)code[i])) return 0;
+        nm[n++] = (char)toupper(code[i]);
+    }
+    nm[n] = 0;
+    if (i == 0 || code[i] || !cfg_open(nm)) return 0;
+
+    while (cfg_next(&k, &v)) {
+        /* les textes sont en general dans le meme ordre que loc_fr :
+           on cherche a partir du dernier trouve */
+        start = e;
+        while (strcmp(e->key, k) != 0) {
+            e++;
+            if (!e->id) e = loc_fr;
+            if (e == start) break;
+        }
+        if (strcmp(e->key, k) != 0) continue;   /* nom inconnu */
+
+        max = strlen(e->s);
+        max += max / 2 + 8;
+        if (used + max + 1 > TXTMAX) max = TXTMAX - 1 - used;
+        if (max <= 0) continue;                 /* table pleine */
+        d = txt + used;
+        for (n = 0; *v && n < max; v++) {
+            if (*v == '\\' && v[1]) {
+                v++;
+                d[n++] = *v == 'n' ? '\n' : *v == 't' ? '\t' : *v;
+            } else
+                d[n++] = *v;
+        }
+        d[n] = 0;
+        used += n + 1;
+        loc[e->id] = d;
+        e++;
+        if (!e->id) e = loc_fr;
+    }
+    return 1;
 }

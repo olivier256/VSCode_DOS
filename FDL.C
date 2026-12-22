@@ -18,14 +18,14 @@
  * affiche (fd_dir) est garde ici d'une boite a l'autre. Un lecteur
  * absent ou illisible (disquette...) donne une boite d'erreur ; on
  * reste alors ou l'on etait (le gestionnaire d'erreurs critiques
- * de VSCODE repond "Echec" a DOS).
+ * de CODE repond "Echec" a DOS).
  */
 
 #include <dir.h>
 #include <dos.h>
 #include <string.h>
 #include <ctype.h>
-#include "vscode.h"
+#include "code.h"
 
 #define FDMAX   256                     /* noms en tout (fichiers + rep.) */
 #define PLEN    80                      /* chemins : 79 caracteres au plus */
@@ -242,7 +242,7 @@ static void refresh(struct dlg *d)
 static void oops(char *what, char *path)
 {
     char *ok[1];
-    static char msg[PLEN + 40];
+    static char msg[PLEN + 80];
 
     ok[0] = T(T_OK);
     strcpy(msg, what);

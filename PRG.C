@@ -11,7 +11,7 @@
 #include <dir.h>
 #include <stdio.h>
 #include <string.h>
-#include "vscode.h"
+#include "code.h"
 
 #define PLEN 80
 
