@@ -2,6 +2,8 @@ Version
 =======
 (de la plus r‚cente … la plus ancienne)
 
+0.5.4	- panneau Sortie en gris sur noir, comme le DOS
+
 0.5.3	- Page suivante s'arrete quand la derniere ligne est en bas de
 	  l'ecran : plus de vide sous la fin du texte
 

@@ -8,7 +8,7 @@
  */
 
 /* Numero de version : defini ici, et nulle part ailleurs */
-#define CODE_VERSION "0.5.3"
+#define CODE_VERSION "0.5.4"
 
 #ifndef CODE_H
 #define CODE_H
@@ -45,9 +45,11 @@ typedef long pos_t;                 /* position dans le texte */
 #define A_CCOM  0x13                /* commentaires : cyan */
 
 /* Panneau Sortie (OUT.C) */
-#define A_OERR  0x1C                /* ligne d'erreur : rouge clair */
-#define A_OWARN 0x1E                /* avertissement : jaune */
-#define A_OCUR  0x1F                /* celle ou se trouve le curseur : blanc */
+#define A_OTEXT 0x07                /* texte et cadre : gris sur noir, comme le DOS */
+#define A_OSEL  0x70                /* ligne choisie, et titre : en negatif */
+#define A_OERR  0x0C                /* ligne d'erreur : rouge clair */
+#define A_OWARN 0x0E                /* avertissement : jaune */
+#define A_OCUR  0x0F                /* celle ou se trouve le curseur : blanc */
 
 /* Menus (MNU.C) */
 #define A_MENU  0x70                /* barre et menus : noir sur gris */

@@ -163,8 +163,8 @@ void out_draw(int row, int h, int focus)
     if (out_sel < otop) otop = out_sel;
     if (out_sel >= otop + h) otop = out_sel - h + 1;
 
-    scr_box(row, 0, h + 2, SCOLS, A_FRAME);
-    a = focus ? A_TITLE : A_FRAME;
+    scr_box(row, 0, h + 2, SCOLS, A_OTEXT);
+    a = focus ? A_OSEL : A_OTEXT;
     scr_fill(row, (SCOLS - w) / 2, w, ' ', a);
     scr_puts(row, (SCOLS - w) / 2 + 1, s, a);
     if (!oseg) return;
@@ -173,9 +173,9 @@ void out_draw(int row, int h, int focus)
     for (i = 0; i < h && otop + i < n; i++) {
         p = get(p, t);
         k = prg_parse(t, (char *)0, (pos_t *)0);
-        a = k == 2 ? A_OERR : k == 1 ? A_OWARN : A_TEXT;
+        a = k == 2 ? A_OERR : k == 1 ? A_OWARN : A_OTEXT;
         if (otop + i == out_sel && focus) {
-            a = A_SEL;
+            a = A_OSEL;
             scr_fill(row + 1 + i, TCOL0, TCOLS, ' ', a);
         } else if (otop + i == out_sel && k)
             a = A_OCUR;
