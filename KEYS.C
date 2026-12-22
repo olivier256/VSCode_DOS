@@ -35,7 +35,7 @@ static struct key keys[] = {
     { "Ctrl+F9",          0x66, 0,    ANY,   "executer" },
     { "F8",               0x42, 0,    ANY,   "erreur suivante" },
     { "Maj+F8",           0x5B, 0,    ANY,   "erreur precedente" },
-    { "Maj+Tab",          0x0F, 0,    ANY,   "a l'etude" },
+    { "Maj+Tab",          0x0F, 0,    ANY,   "desindenter" },
     { "Ctrl+Tab",         0x94, 0,    ANY,   "a l'etude" },
     { "Alt+Tab",          0xA5, 0,    ANY,   "a l'etude" }
 };

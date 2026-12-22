@@ -70,7 +70,7 @@ enum {
     /* Liste des raccourcis (F1) : de T_KEYS a T_KEYSEND - 1, dans l'ordre */
     T_KEYS, T_K01, T_K02, T_K03, T_K04, T_K05, T_K06, T_K07, T_K08, T_K09,
     T_K10, T_K11, T_K12, T_K13, T_K14, T_K15, T_K16, T_K17, T_K18, T_K19,
-    T_K20, T_K21, T_K22, T_K23, T_K24, T_K25, T_K26, T_K27, T_K28, T_K29,
+    T_K20, T_K21, T_K22, T_K23, T_K24, T_K25, T_K25B, T_K26, T_K27, T_K28, T_K29,
     T_K30, T_K31, T_K32, T_K33, T_K34, T_K35, T_K36, T_K37, T_K38, T_K39,
     T_K40, T_K41, T_K42, T_K43, T_K44, T_K45, T_K46, T_K47, T_K48, T_K49,
     T_K50, T_K51,

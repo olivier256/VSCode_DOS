@@ -30,6 +30,10 @@ Edition de sources
   sans nom n'est colore qu'une fois enregistre en .C ou .H.
 - Tab insere une vraie tabulation, affichee sur 4 colonnes (TABW dans
   CODE.H). TYPE et EDIT, eux, les montrent sur 8 colonnes.
+- Tab sur une selection de plusieurs lignes (ou d'une ligne entiere)
+  l'indente ; Maj+Tab desindente le bloc, ou la ligne du curseur sans
+  selection : une tabulation, ou jusqu'a 4 espaces. Une selection a
+  l'interieur d'une ligne est remplacee par la tabulation.
 - Entree reprend l'indentation de la ligne precedente.
 - Retour arriere, dans une indentation faite d'espaces, recule d'un
   taquet.
@@ -127,6 +131,7 @@ Ctrl+Y ou Maj+Ctrl+Z                   refaire ce qui a ete annule
 Alt+Haut / Alt+Bas                     deplacer la ligne ou le bloc
 Maj+Alt+Haut / Maj+Alt+Bas             dupliquer la ligne ou le bloc
 Maj+Ctrl+K                             supprimer la ligne ou le bloc
+Tab / Maj+Tab                          indenter / desindenter le bloc
 F9 / Ctrl+F9                           compiler / executer
 F8 / Maj+F8                            erreur suivante / precedente
 F6                                     editeur / panneau Sortie

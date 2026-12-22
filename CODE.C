@@ -1390,6 +1390,83 @@ static void copy_lines(int dir)
     u_apply(a, a, cur + d, an == NOPOS ? NOPOS : an + d);
 }
 
+/* La selection couvre-t-elle plusieurs lignes, ou une ligne entiere ?
+   Tab l'indente alors, au lieu de la remplacer */
+static int sel_block(void)
+{
+    pos_t a, b;
+
+    if (!has_sel()) return 0;
+    a = sel_a();
+    b = sel_b();
+    return row_start(a) != row_start(b) || (row_start(a) == a && row_end(a) == b);
+}
+
+/* Ce que Maj+Tab enleve au debut de la ligne r : une tabulation, ou les
+   espaces qui en tiennent lieu */
+static int lead(pos_t r)
+{
+    int n = 0, c;
+
+    while (n < TABW && r + n < BLEN()) {
+        c = buf_at(r + n);
+        if (c == '\t') return n + 1;
+        if (c != ' ') break;
+        n++;
+    }
+    return n;
+}
+
+/* Place de p, situe dans la ligne [r, e], quand cette ligne commence en
+   r2 et que son debut a recu une tabulation (n = -1) ou perdu n
+   caracteres. Un bout de selection en colonne 1 y reste. */
+static pos_t shifted(pos_t p, pos_t r, pos_t r2, int n)
+{
+    p -= r;
+    if (p > 0) p = p > n ? p - n : 0;
+    return r2 + p;
+}
+
+/* Indente (dir = 1) ou desindente (-1) les lignes de la selection, ou
+   celle du curseur. Une ligne vide n'est pas indentee. */
+static void indent(int dir)
+{
+    pos_t a, e, r, re, r2, c = cur, an = anchor;
+    int n, ok, any = 0;
+
+    sel_lines(&a, &e);
+    for (r = a; r <= e && !any; r = re + 1) {
+        re = row_end(r);
+        any = dir > 0 ? re > r : lead(r) > 0;
+    }
+    if (!any) return;                   /* rien a faire, rien a annuler */
+
+    u_begin(a, e, R_NONE);
+    ok = u_have;
+    for (r = r2 = a; r <= e && ok; r = re + 1) {
+        re = row_end(r);
+        if (dir < 0)
+            n = lead(r);
+        else {
+            n = re > r ? -1 : 0;
+            if (n) ok = u_putc(ST_UINS, '\t');
+        }
+        ok = ok && u_add(n > 0 ? r + n : r, re);
+        if (re < e) ok = ok && u_putc(ST_UINS, '\n');
+        if (cur >= r && cur <= re) c = shifted(cur, r, r2, n);
+        if (anchor >= r && anchor <= re) an = shifted(anchor, r, r2, n);
+        r2 += re + 1 - r - n;
+    }
+    if (!ok) {
+        u_fail();
+        say(T(T_NOMEM), 1);
+        return;
+    }
+    if (cur > e) c = r2;                /* debut de la ligne d'apres */
+    if (anchor > e) an = r2;
+    u_apply(a, e, c, an);
+}
+
 /* Supprime les lignes ; le curseur garde sa colonne sur la suivante */
 static void del_lines(void)
 {
@@ -1632,7 +1709,7 @@ static int panel_cmd(int cmd)
         /* frappe et edition : sans effet ici, pour ne pas modifier le
            texte par megarde */
         if (cmd <= C_PASTE || cmd == C_CLEAR || cmd == C_UNDO || cmd == C_REDO ||
-            (cmd >= C_LINEUP && cmd <= C_DELLINE))
+            (cmd >= C_LINEUP && cmd <= C_UNTAB))
             return 1;
         if (cmd != C_PANEL) pfocus = 0;
         return 0;
@@ -1738,7 +1815,11 @@ static void handle(int k, int shift)
         else del_rec(cur, word_right(cur));
         break;
     case C_ENTER:    type_enter(); break;
-    case C_TAB:      type_tab(); break;
+    case C_TAB:
+        if (sel_block()) indent(1);
+        else type_tab();
+        break;
+    case C_UNTAB:    indent(-1); break;
     case C_INS:      insmode = !insmode; break;
     case C_ESC:                             /* la selection, puis le panneau */
         if (has_sel()) anchor = NOPOS;

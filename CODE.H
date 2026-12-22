@@ -8,7 +8,7 @@
  */
 
 /* Numero de version : defini ici, et nulle part ailleurs */
-#define CODE_VERSION "0.3.1"
+#define CODE_VERSION "0.4.0"
 
 #ifndef CODE_H
 #define CODE_H
@@ -362,7 +362,8 @@ enum {
     C_SAVE, C_OPEN, C_NEW, C_QUIT, C_UNDO, C_REDO, C_ABOUT,
     C_SAVEAS, C_REPLACE, C_KEYS, C_CLEAR, C_MENU,
     C_BUILD, C_RUN, C_NEXTERR, C_PREVERR, C_PANEL,
-    C_LINEUP, C_LINEDOWN, C_COPYUP, C_COPYDOWN, C_DELLINE
+    C_LINEUP, C_LINEDOWN, C_COPYUP, C_COPYDOWN, C_DELLINE,
+    C_UNTAB
 };
 
 #endif

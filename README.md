@@ -14,7 +14,8 @@ dont il garde le moteur et l'allure d'EDIT (MS-DOS 6.22).
   chaînes, nombres, commentaires (même sur plusieurs lignes).
 - **Numéros de ligne**, et `Li, Col` dans la barre d'état.
 - **Lignes entières, comme dans VS Code** : Alt+Haut/Bas les déplace,
-  Maj+Alt+Haut/Bas les duplique, Maj+Ctrl+K les supprime.
+  Maj+Alt+Haut/Bas les duplique, Maj+Ctrl+K les supprime,
+  Tab et Maj+Tab les indentent et les désindentent.
 - **Compiler et exécuter** sans quitter l'éditeur : F9 lance `MAKE.BAT`,
   `MAKE` ou `TCC`, Ctrl+F9 exécute. Les messages et les sorties du programme
   s'affichent dans un panneau en bas ; F8 va d'erreur en erreur.

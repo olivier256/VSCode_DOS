@@ -212,6 +212,7 @@ static struct kmap kmap[] = {
     { K_ENTER,   C_ENTER   },
     { 10,        C_ENTER   },       /* Ctrl+Entree */
     { K_TAB,     C_TAB     },
+    { K_STAB,    C_UNTAB   },
     { K_INS,     C_INS     },
     { K_ESC,     C_ESC     },
     { CTRL('A'), C_SELALL  },
