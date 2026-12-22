@@ -50,8 +50,8 @@ enum {
     T_OUTPUT, T_BUILDOK, T_BUILDKO, T_NERRS, T_NWARNS, T_NOBUILD, T_NOEXE,
     T_NOPROG, T_NORAM, T_NOLAUNCH, T_RETCODE, T_PRESSKEY,
 
-    /* Boites de dialogue. Les boutons d'une meme boite doivent commencer
-   par des lettres differentes : elles servent de raccourcis */
+    /* Boites de dialogue. Les boutons d'une meme boite doivent avoir
+   des lettres d'acces differentes */
     T_SAVEXIST, T_RECOVER, T_DELBAK, T_QUITAPP, T_ABOUT1, T_MEMEMS,
     T_MEMCONV, T_MEMUSED, T_KOEMS, T_KOCONV, T_KEYBOARD, T_ABOUT,
     T_EXISTS, T_SAVEAS, T_EVERIFY, T_EWRITE, T_SAVE, T_DONTSAVE,

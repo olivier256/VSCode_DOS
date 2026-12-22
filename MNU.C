@@ -105,7 +105,7 @@ static int all_enabled(int cmd)
 int (*mnu_enabled)(int cmd) = all_enabled;
 
 /* Lettre d'acces d'un libelle (majuscule), 0 s'il n'y en a pas */
-static int hotkey(char *s)
+int hotkey(char *s)
 {
     for (; *s; s++)
         if (*s == '&' && s[1])
@@ -114,7 +114,7 @@ static int hotkey(char *s)
 }
 
 /* Longueur affichee du libelle (sans le '&' ni la touche) */
-static int dlen(char *s)
+int dlen(char *s)
 {
     int n = 0;
 

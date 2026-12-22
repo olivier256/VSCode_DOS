@@ -4,9 +4,11 @@
 # (with CODE, for example).
 #   \n   new line                \t   before the key name, in a menu
 #   \\   the \ character         "..." keeps leading and trailing spaces
-#   &    in a menu, before the access letter (one per menu)
+#   &    before the access letter (Alt+letter) of a menu or a button;
+#        without &, a button uses its first letter
 # A missing text appears in French. A text that is too long is cut.
-# Dialog boxes: the buttons of a box must start with different letters.
+# The buttons of a box must have different access letters, without
+# accents (Alt+accented letter does not exist).
 
 # Common words
 OK=OK
@@ -123,8 +125,8 @@ NOLAUNCH="Cannot run: "
 RETCODE="Program ended, exit code "
 PRESSKEY=" Press a key to return to CODE "
 
-# Dialog boxes. The buttons of a box must start with different letters:
-#they are used as shortcuts
+# Dialog boxes. The buttons of a box must have different access
+# letters
 SAVEXIST=" exists: the previous session ended\nabnormally.\n\nWhat do you want to do?"
 RECOVER=Recover
 DELBAK=Delete the backup

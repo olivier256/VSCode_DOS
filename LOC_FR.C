@@ -133,8 +133,8 @@ struct locent loc_fr[] = {
     L(RETCODE, "Programme termin\202, code ")
     L(PRESSKEY, " Appuyez sur une touche pour revenir \205 CODE ")
 
-    /* Boites de dialogue. Les boutons d'une meme boite doivent commencer
-   par des lettres differentes : elles servent de raccourcis */
+    /* Boites de dialogue. Les boutons d'une meme boite doivent avoir
+   des lettres d'acces differentes */
     L(SAVEXIST,
       " existe : la session precedente s'est\n"
       "arretee anormalement.\n"

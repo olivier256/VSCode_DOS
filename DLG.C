@@ -9,14 +9,15 @@
  * dlg_box() : un message et une rangee de boutons.
  *   title : titre, sur la bordure haute (T(T_ERROR) : en rouge)
  *   text  : lignes de texte separees par '\n' (8 lignes au plus)
- *   btn   : libelles des boutons ; la premiere lettre sert de raccourci
+ *   btn   : libelles des boutons. La lettre d'acces est celle qui suit
+ *           '&', sinon la premiere
  *   def   : bouton choisi au depart
  *   esc   : indice rendu par Echap
  *   Entree ou Espace valident le bouton choisi ; Tab, Droite et Bas
- *   passent au suivant, Maj+Tab, Gauche et Haut au precedent ; la
- *   premiere lettre d'un bouton, avec ou sans Alt, le valide d'un coup
- *   (sauf s'il n'y a
- *   qu'un bouton : seuls Entree, Espace et Echap comptent alors).
+ *   passent au suivant, Maj+Tab, Gauche et Haut au precedent ;
+ *   Alt+lettre d'acces valide un bouton d'un coup (sauf s'il n'y a
+ *   qu'un bouton : seuls Entree, Espace et Echap comptent alors). La
+ *   lettre sans Alt n'a pas d'effet.
  *   Le tampon clavier est vide a l'ouverture : des touches frappees
  *   pendant que la boite apparait ne doivent pas repondre a sa place.
  *
@@ -25,7 +26,7 @@
  *   Tab / Maj+Tab : element suivant / precedent. Entree : bouton
  *   actif, sinon bouton par defaut. Echap : bouton Annuler.
  *   Sur un bouton ou une case, les fleches passent a l'element voisin,
- *   Espace actionne. Alt+premiere lettre actionne un bouton, d'ou qu'on
+ *   Espace actionne. Alt+lettre d'acces actionne un bouton, d'ou qu'on
  *   soit. Les boutons sont places automatiquement sur la
  *   rangee qui suit le trait (d->sep), a intervalles reguliers.
  *   Un hook optionnel est appele quand on valide (DE_ENTER) et quand
@@ -71,7 +72,7 @@ static int place_row(int h)
 /* Cadre, titre et trait au-dessus des boutons (rangee sep, 0 : aucun) */
 static void frame(int r0, int c0, int h, int w, char *title, int sep)
 {
-    int tl = strlen(title), c, ta;
+    int tl = dlen(title), c, ta;
 
     scr_box(r0, c0, h, w, A_DLG);
     if (sep) {
@@ -83,30 +84,33 @@ static void frame(int r0, int c0, int h, int w, char *title, int sep)
         ta = title == T(T_ERROR) ? A_DERR : A_DLG;
         c = c0 + (w - tl - 2) / 2;
         scr_fill(r0, c, tl + 2, ' ', ta);
-        scr_puts(r0, c + 1, title, ta);
+        scr_hot(r0, c + 1, title, ta, 0);
     }
 }
 
 /* Bouton "< libelle >" ; actif : crochets en blanc */
 static void button(int r, int c, char *s, int focus, int hot)
 {
+    int n = dlen(s);
+
     scr_puts(r, c, "< ", A_DLG);
-    scr_puts(r, c + 2, s, A_DLG);
-    scr_puts(r, c + 2 + strlen(s), " >", A_DLG);
+    scr_hot(r, c + 2, s, A_DLG, hot ? A_MHOT : 0);
+    scr_puts(r, c + 2 + n, " >", A_DLG);
     if (focus) {
         scr_attr(r, c, 1, A_DBDEF);
-        scr_attr(r, c + 3 + strlen(s), 1, A_DBDEF);
+        scr_attr(r, c + 3 + n, 1, A_DBDEF);
     }
-    if (hot)
+    if (hot && !hotkey(s))
         scr_attr(r, c + 2, 1, A_MHOT);
 }
 
-/* La touche k est-elle Alt+premiere lettre de s ? (pass : voir kbd_alt) */
+/* La touche k est-elle Alt+lettre d'acces du bouton s ? (pass : voir
+   kbd_alt) */
 static int is_alt(int k, int pass, char *s)
 {
-    int c = kbd_alt(k, pass);
+    int c = kbd_alt(k, pass), h = hotkey(s);
 
-    return c && c == toupper((unsigned char)s[0]);
+    return c && c == (h ? h : toupper((unsigned char)s[0]));
 }
 
 /* ============================================================ dlg_box */
@@ -136,8 +140,8 @@ int dlg_box(char *title, char *text, char *btn[], int nbtn, int def, int esc)
 
     bw = 2 * (nbtn - 1);                /* largeur de la rangee de boutons */
     for (i = 0; i < nbtn; i++)
-        bw += strlen(btn[i]) + 4;       /* "< libelle >" */
-    tl = strlen(title);
+        bw += dlen(btn[i]) + 4;       /* "< libelle >" */
+    tl = dlen(title);
     w = mw > bw ? mw : bw;
     if (tl + 6 > w) w = tl + 6;
     w += 6;
@@ -159,7 +163,7 @@ int dlg_box(char *title, char *text, char *btn[], int nbtn, int def, int esc)
         for (i = 0; i < nbtn; i++) {
             button(rb, c, btn[i], i == sel, nbtn > 1);
             bx[i] = c;
-            c += strlen(btn[i]) + 6;
+            c += dlen(btn[i]) + 6;
         }
         scr_shadow(r0, c0, h, w);
         st_hint(nbtn > 1 ? T(T_SB_BTNS) : T(T_SB_OK));
@@ -176,11 +180,7 @@ int dlg_box(char *title, char *text, char *btn[], int nbtn, int def, int esc)
             sel = (sel + 1) % nbtn;
         else if (k == K_STAB || k == K_LEFT || k == K_UP)
             sel = (sel + nbtn - 1) % nbtn;
-        else if (nbtn > 1 && k > 32 && k < 256)
-            for (i = 0; i < nbtn; i++)
-                if (toupper(k) == toupper((unsigned char)btn[i][0]))
-                    return i;
-        if (nbtn > 1)
+        else if (nbtn > 1)
             for (i = 0; i < 2 * nbtn; i++)
                 if (is_alt(k, i / nbtn, btn[i % nbtn]))
                     return i % nbtn;
@@ -458,7 +458,7 @@ static void place_buttons(struct dlg *d)
     for (i = 0; i < d->nc; i++)
         if (d->c[i].type == DC_BTN) {
             nb++;
-            tot += strlen(d->c[i].text) + 4;
+            tot += dlen(d->c[i].text) + 4;
         }
     nbtns = nb;
     if (!nb) return;
@@ -469,7 +469,7 @@ static void place_buttons(struct dlg *d)
         if (d->c[i].type == DC_BTN) {
             d->c[i].row = d->sep + 1;
             d->c[i].col = c;
-            c += strlen(d->c[i].text) + 4 + gap;
+            c += dlen(d->c[i].text) + 4 + gap;
         }
 }
 

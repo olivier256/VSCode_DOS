@@ -8,7 +8,7 @@
  */
 
 /* Numero de version : defini ici, et nulle part ailleurs */
-#define CODE_VERSION "0.5.1"
+#define CODE_VERSION "0.5.2"
 
 #ifndef CODE_H
 #define CODE_H
@@ -247,6 +247,8 @@ void dlg_fset(struct dctl *c, char *s); /* change le texte d'un champ */
 extern int (*mnu_enabled)(int cmd);
 int  mnu_run(int first);            /* rend une commande C_*, ou C_NONE */
 void mnu_bar(int sel, int hot);     /* dessine la barre de menus */
+int  hotkey(char *s);               /* lettre qui suit '&' dans s, ou 0 */
+int  dlen(char *s);                 /* longueur affichee, sans le '&' */
 int  mnu_alt(int code);             /* Alt+lettre : indice du menu, ou -1 */
 
 /* ------------------------------------------------------------ FDL.C */

@@ -4,10 +4,11 @@
 # sous DOS (avec CODE, par exemple).
 #   \n   a la ligne              \t   avant la touche, dans un menu
 #   \\   le caractere \          "..." garde les espaces du debut et de la fin
-#   &    dans un menu, avant la lettre d'acces (une par menu)
+#   &    avant la lettre d'acces (Alt+lettre) d'un menu ou d'un bouton ;
+#        sans &, un bouton prend sa premiere lettre
 # Un texte absent apparait en francais. Un texte trop long est coupe.
-# Boites de dialogue : les boutons d'une meme boite doivent commencer par
-# des lettres differentes.
+# Les boutons d'une meme boite doivent avoir des lettres d'acces
+# differentes, et sans accent (Alt+lettre accentuee n'existe pas).
 
 # Mots communs
 OK=OK
@@ -124,8 +125,8 @@ NOLAUNCH="Impossible de lancer : "
 RETCODE="Programme termin‚, code "
 PRESSKEY=" Appuyez sur une touche pour revenir … CODE "
 
-# Boites de dialogue. Les boutons d'une meme boite doivent commencer
-# par des lettres differentes : elles servent de raccourcis
+# Boites de dialogue. Les boutons d'une meme boite doivent avoir
+# des lettres d'acces differentes
 SAVEXIST=" existe : la session precedente s'est\narretee anormalement.\n\nQue souhaitez-vous faire ?"
 RECOVER=Recuperer
 DELBAK=Supprimer la sauvegarde

@@ -149,10 +149,9 @@ Boites de dialogue
 ------------------
 Comme dans EDIT : Tab / Maj+Tab passent d'un element a l'autre, Entree
 execute le bouton actif (sinon le bouton par defaut), Echap annule.
-Espace coche une case ou actionne un bouton. Alt+premiere lettre
-actionne directement un bouton ; la lettre seule suffit dans les boites qui
-posent une question. Dans un champ, le texte
-propose est selectionne : la frappe le remplace.
+Espace coche une case ou actionne un bouton. Alt+lettre
+blanche actionne directement un bouton. Dans un champ, le texte propose est
+selectionne : la frappe le remplace.
 
 Ouvrir : nom du fichier, repertoire affiche, liste des fichiers (en
 colonnes) et liste "Rep./Lecteur" (.., sous-repertoires, lecteurs).
@@ -248,7 +247,7 @@ Principes
   interrompue : une boite propose Recuperer (defaut), Supprimer la
   sauvegarde (absent si NOM n'existe pas : c'est la seule copie), ou Quitter CODE (Annuler en cours de session : on reste sur
   le fichier courant). Entree valide, Tab/fleches changent de bouton,
-  R/S/Q/A valident directement, Echap = 3e action. Ctrl+O : nom, choix
+  Alt+R/S/Q/A valident directement, Echap = 3e action. Ctrl+O : nom, choix
   SAV, confirmation d'abandon, puis chargement. Quand le texte est
   modifie, quitter, Ctrl+N et Ctrl+O ouvrent la boite Enregistrer / Ne pas
   enregistrer / Annuler. Un fichier nomme *.SAV n'est jamais ecrase ni supprime par la sauvegarde automatique.
