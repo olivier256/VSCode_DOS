@@ -33,6 +33,7 @@ static int win;                         /* le panneau est a l'ecran */
 static unsigned long shown;             /* octets affiches en plein ecran */
 static int crow, crows;                 /* rangees occupees */
 static int zoom = 0;                    /* terminal sur tout l'ecran */
+static int canzoom;                     /* la memoire pour basculer est la */
 static int boot;                        /* le shell n'a pas encore demande de
                                            commande : on n'en garde que la
                                            ligne en cours, son invite */
@@ -219,7 +220,10 @@ void con_event(int ev)
         out_clear();
         break;
     case EV_ZOOM:
-        if (scr_image(zoom)) zoom = !zoom;
+        if (canzoom) {
+            scr_image(zoom);
+            zoom = !zoom;
+        }
         place(zoom);
         /* on revient aussi en bas */
     case EV_LIVE:
@@ -251,6 +255,8 @@ void con_event(int ev)
         return;
     }
     out_live(crow, crows, 1);
+    if (ev == EV_UP && out_off == 0)    /* rien a remonter */
+        scr_type(out_row, out_col, typed, tcur);
 }
 
 /*
@@ -302,7 +308,9 @@ int exe_term(void)
     } else {
         win = boot = 1;
         bn = mute = out_off = 0;
-        if (zoom && !scr_image(0)) zoom = 0;
+        canzoom = scr_image(0);         /* reserve : con_event ne peut pas
+                                           le demander au DOS */
+        if (!canzoom) zoom = 0;
         place(zoom);
         scr_shape(1);
         out_live(crow, crows, 1);

@@ -543,6 +543,32 @@ e2f:    iret
 new2f   ENDP
 
 ; ------------------------------------------------- INT 16h
+; Si Alt+Entree attend dans le tampon du clavier, la retire et bascule. Il
+; faut passer avant le DOS : quand il lit par les fonctions 00h et 01h, et
+; non 10h et 11h, le BIOS jette cette touche sans rien dire. Change AX.
+altent  PROC    NEAR
+        push    ds
+        mov     ax, 40h
+        mov     ds, ax
+        test    BYTE PTR ds:[96h], 10h  ; clavier etendu ?
+        pop     ds
+        jz      ae9
+ae1:    mov     ah, 11h
+        pushf
+        call    DWORD PTR cs:[old16]
+        jz      ae9
+        cmp     ax, 1C00h
+        jne     ae9
+        mov     ah, 10h
+        pushf
+        call    DWORD PTR cs:[old16]
+        mov     cs:ev, EV_ZOOM
+        mov     cs:scrl, 0
+        call    event
+        jmp     ae1
+ae9:    ret
+altent  ENDP
+
 new16   PROC    FAR
         pushf
         cmp     cs:busy, 0
@@ -555,6 +581,10 @@ new16   PROC    FAR
         je      r16
         cmp     ah, 10h
         je      r16
+        cmp     ah, 01h
+        je      w16
+        cmp     ah, 11h
+        je      w16
 p16:    popf
         jmp     DWORD PTR cs:[old16]
 
@@ -588,17 +618,32 @@ f162:   mov     ax, cs:keys[bx]         ; ZF = 0 : une touche attend
         sti
         ret     2
 
+; Une touche attend-elle ?
+w16:    popf
+        mov     cs:req, ah
+        call    altent
+        mov     ah, cs:req
+        jmp     DWORD PTR cs:[old16]
+
+; Lecture : on attend la touche nous-memes, pour voir Alt+Entree
 r16:    popf
         mov     cs:req, ah
-r161:   mov     ah, cs:req
+r161:   call    altent
+        mov     ah, cs:req
+        or      ah, 01h
+        pushf
+        call    DWORD PTR cs:[old16]
+        jnz     r164
+        sti
+        hlt
+        jmp     r161
+r164:   mov     ah, cs:req
         pushf
         call    DWORD PTR cs:[old16]
         cmp     ax, 4000h               ; F6
         jne     r163
         jmp     k_f6
 r163:
-        cmp     ax, 1C00h               ; Alt+Entree
-        je      k_alt
         cmp     al, 03h                 ; Ctrl+C
         je      k_brk
         cmp     al, 0E0h                ; PgPrec, PgSuiv du bloc gris
@@ -622,10 +667,6 @@ k_pg:   push    ds                      ; avec Maj ?
         je      k_pg1
         mov     cs:ev, EV_DOWN
 k_pg1:  mov     cs:scrl, 1
-        call    event
-        jmp     r161
-k_alt:  mov     cs:ev, EV_ZOOM
-        mov     cs:scrl, 0
         call    event
         jmp     r161
 k_oth:  cmp     cs:scrl, 0              ; toute autre touche : retour en bas

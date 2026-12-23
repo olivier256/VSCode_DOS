@@ -2,6 +2,8 @@ Version
 =======
 (de la plus r‚cente … la plus ancienne)
 
+0.9.1	- Alt+Entree ne basculait pas le terminal sous MS-DOS
+
 0.9.0	- F6 : le terminal s'ouvre dans la fenetre du bas, avec tout ce qui s'y
 	  trouve deja ; F6 a nouveau revient a l'editeur, EXIT ferme la fenetre
 	- Alt+Entree : terminal en fenetre ou en plein ecran ; Maj+PgPrec et
