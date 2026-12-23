@@ -9,7 +9,7 @@
  */
 
 /* Numero de version : defini ici, et nulle part ailleurs */
-#define CODE_VERSION "0.10.0"
+#define CODE_VERSION "0.11.0"
 
 #ifndef CODE_H
 #define CODE_H
@@ -375,6 +375,7 @@ char *utos(unsigned long v, char *d);
 #define K_F10     KX(0x44)
 #define K_STAB    KX(0x0F)          /* Maj+Tab */
 #define K_CTRLH   0x208             /* Ctrl+H (distinct de Retour arriere) */
+#define K_CTRLJ   0x20A             /* Ctrl+J (distinct de Ctrl+Entree) */
 #define K_ALTTAP  0x300             /* Alt appuye puis relache seul */
 
 #define K_BKSP    8
@@ -397,7 +398,7 @@ enum {
     C_SAVEAS, C_REPLACE, C_KEYS, C_CLEAR, C_MENU,
     C_BUILD, C_RUN, C_NEXTERR, C_PREVERR, C_PANEL,
     C_LINEUP, C_LINEDOWN, C_COPYUP, C_COPYDOWN, C_DELLINE,
-    C_UNTAB, C_TERM, C_ZOOMOUT, C_ZOOMIN
+    C_UNTAB, C_TERM, C_ZOOMOUT, C_ZOOMIN, C_TOGGLE
 };
 
 #endif

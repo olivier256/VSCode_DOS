@@ -66,7 +66,11 @@ static struct mitem m_edit[] = {
 
 static struct mitem m_view[] = {
     { T_I_ZOUT, T_H_ZOUT, C_ZOOMOUT },
-    { T_I_ZIN, T_H_ZIN, C_ZOOMIN }
+    { T_I_ZIN, T_H_ZIN, C_ZOOMIN },
+    { 0, 0, 0 },
+    { T_I_TERM, T_H_TERM, C_TERM },
+    { T_I_PANEL, T_H_PANEL, C_PANEL },
+    { T_I_TOGGLE, T_H_TOGGLE, C_TOGGLE }
 };
 
 static struct mitem m_search[] = {
@@ -80,10 +84,7 @@ static struct mitem m_prog[] = {
     { T_I_RUN, T_H_RUN, C_RUN },
     { 0, 0, 0 },
     { T_I_NERR, T_H_NERR, C_NEXTERR },
-    { T_I_PERR, T_H_PERR, C_PREVERR },
-    { 0, 0, 0 },
-    { T_I_TERM, T_H_TERM, C_TERM },
-    { T_I_PANEL, T_H_PANEL, C_PANEL }
+    { T_I_PERR, T_H_PERR, C_PREVERR }
 };
 
 static struct mitem m_help[] = {

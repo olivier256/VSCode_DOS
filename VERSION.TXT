@@ -2,6 +2,12 @@ Version
 =======
 (de la plus r‚cente … la plus ancienne)
 
+0.11.0	- Ctrl+J montre ou cache le panneau ; dans le terminal aussi
+	- Terminal et Parcourir la sortie sont dans le menu Affichage
+	- commentaire de la fonction sous le curseur : si le .H ne contient que le
+	  prototype, il est cherche dans le .C du meme nom, puis dans les autres
+	  .C du repertoire
+
 0.10.0	- zoom : Ctrl+- et Maj+Ctrl+- (menu Affichage) changent le nombre de
 	  lignes de l'ecran : 25, 28, 30, 34 ou 50 (carte VGA) ; le choix est
 	  retenu dans CODE.CFG (lines=)

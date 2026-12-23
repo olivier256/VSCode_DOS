@@ -83,6 +83,8 @@ I_TERM=&Terminal\tF6
 H_TERM=Ouvre l'invite de commandes du DOS dans le panneau
 I_PANEL=Parc&ourir la sortie
 H_PANEL=Parcourt le panneau avec les flŠches ; ENTREE va … une erreur
+I_TOGGLE=Afficher/masquer le &panneau\tCtrl+J
+H_TOGGLE=Montre ou cache le panneau du bas de l'‚cran
 I_KEYS=&Clavier\tF1
 H_KEYS=Affiche la liste des raccourcis clavier
 I_ABOUT=&A propos de...\tCtrl+P
@@ -96,7 +98,7 @@ SB_BTNS=ENTREE=Ex‚cuter  ECHAP=Annuler  TAB=Bouton suiv.
 SB_OK=ENTREE=OK
 SB_DLG=ENTREE=Ex‚cuter  ECHAP=Annuler  TAB=Champ suiv.  FLECHE=El‚m. suiv.
 SB_PANEL=ENTREE=Aller … l'erreur  ECHAP=Fermer  F6=Editeur
-SB_TERM=F6=Editeur  ALT+ENTREE=Plein ‚cran  MAJ+PGPREC=Remonter
+SB_TERM=F6=Editeur  CTRL+J=Masquer  ALT+ENTREE=Plein ‚cran
 
 # Messages de la barre d'etat (55 caracteres au plus)
 NOMEM=Memoire pleine
@@ -201,7 +203,7 @@ K08="  F9                   Compiler"
 K09="  Ctrl+F9              Ex‚cuter"
 K10="  F8, Maj+F8           Erreur suivante, pr‚c‚dente"
 K11="  F6                   Terminal / ‚diteur"
-K12="  Echap                Ferme le panneau"
+K12="  Ctrl+J               Montre / cache le panneau"
 K12B="  Alt+Entr‚e           Terminal en plein ‚cran"
 K12C="  Maj+PgPr‚c, PgSuiv   D‚filement du terminal"
 K13=

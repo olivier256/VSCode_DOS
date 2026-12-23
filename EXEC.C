@@ -39,7 +39,8 @@ static int boot;                        /* le shell n'a pas encore demande de
                                            ligne en cours, son invite */
 static char bline[OUTW];
 static int bn;
-static int mute;                        /* quitte par F6 */
+static int mute;                        /* quitte par F6 ou Ctrl+J */
+static int hide;                        /* ...par Ctrl+J */
 static char typed[OUTW];                /* commande en cours de frappe */
 static int tcur;                        /* ...et colonne du curseur */
 static int err;                         /* errno du dernier lancement */
@@ -186,6 +187,7 @@ static void look(void)
 #define EV_EXIT   9                     /* F6 */
 #define EV_LOST   10                    /* saisie abandonnee, sans prevenir */
 #define EV_BACK   11                    /* fin du programme en plein ecran */
+#define EV_HIDE   12                    /* Ctrl+J */
 
 void con_event(int ev)
 {
@@ -249,6 +251,8 @@ void con_event(int ev)
     case EV_LOST:
         out_putc('\n');
         break;
+    case EV_HIDE:
+        hide = 1;
     case EV_EXIT:
         out_off = 0;
         mute = 1;
@@ -292,7 +296,8 @@ static int dosbox(char *cs)
 
 /*
  * Terminal : COMMAND.COM, ou celui de COMSPEC, dans le panneau (ouvert et
- * affiche). Rend 0 apres EXIT, 1 si on l'a quitte par F6, -1 en cas d'echec.
+ * affiche). Rend 0 apres EXIT, 1 si on l'a quitte par F6, 2 par
+ * Ctrl+J, -1 en cas d'echec.
  */
 int exe_term(void)
 {
@@ -307,7 +312,7 @@ int exe_term(void)
         scr_term(0);
     } else {
         win = boot = 1;
-        bn = mute = out_off = 0;
+        bn = mute = hide = out_off = 0;
         canzoom = scr_image(0);         /* reserve : con_event ne peut pas
                                            le demander au DOS */
         if (!canzoom) zoom = 0;
@@ -326,7 +331,7 @@ int exe_term(void)
         return -1;
     }
     out_left = (k & 2) != 0;
-    return out_left;
+    return !out_left ? 0 : hide ? 2 : 1;
 }
 
 /* Repertoire courant, complet, dans buf (70 octets) */

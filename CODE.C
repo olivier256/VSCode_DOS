@@ -1814,7 +1814,7 @@ static void do_term(void)
     out_term = 0;
     msg = 0;
     out_select(out_count() - 1);
-    if (r == 0) set_panel(0);           /* EXIT ferme la fenetre */
+    if (r == 0 || r == 2) set_panel(0); /* EXIT et Ctrl+J ferment la fenetre */
     buf_gen++;                          /* les .H ont pu changer (DOC.C) */
 }
 
@@ -1836,6 +1836,7 @@ static int panel_cmd(int cmd)
     case C_ENTER:    goto_error(n); return 1;
     case C_ESC:      set_panel(0); return 1;
     case C_TERM:     pfocus = 0; return 1;
+    case C_TOGGLE:   set_panel(0); return 1;
     default:
         /* frappe et edition : sans effet ici, pour ne pas modifier le
            texte par megarde */
@@ -2007,6 +2008,13 @@ static void handle(int k, int shift)
             pfocus = 1;
         } else
             say(T(T_NOMEM), 1);
+        break;
+    case C_TOGGLE:
+        if (panel) {
+            set_panel(0);
+            clamp_top();
+        } else if (out_open()) set_panel(1);
+        else say(T(T_NOMEM), 1);
         break;
     case C_KEYS:     keys_box(); break;
     case C_ABOUT:    about_box(); break;

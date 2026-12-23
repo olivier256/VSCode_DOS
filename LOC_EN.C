@@ -83,9 +83,11 @@ struct locent loc_en[] = {
     L(H_PERR, "Goes to the previous error")
     L(I_TERM, "&Terminal\tF6")
     L(H_TERM, "Opens the DOS command prompt in the panel")
-    L(I_PANEL, "Browse &Output")
+    L(I_PANEL, "&Browse Output")
     L(H_PANEL,
       "Moves through the panel with the arrows; ENTER goes to an error")
+    L(I_TOGGLE, "Toggle &Panel\tCtrl+J")
+    L(H_TOGGLE, "Shows or hides the panel at the bottom of the screen")
     L(I_KEYS, "&Keyboard\tF1")
     L(H_KEYS, "Shows the list of keyboard shortcuts")
     L(I_ABOUT, "&About...\tCtrl+P")
@@ -99,7 +101,7 @@ struct locent loc_en[] = {
     L(SB_OK, "ENTER=OK")
     L(SB_DLG, "ENTER=Execute  ESC=Cancel  TAB=Next field  ARROW=Next item")
     L(SB_PANEL, "ENTER=Go to error  ESC=Close  F6=Editor")
-    L(SB_TERM, "F6=Editor  ALT+ENTER=Full screen  SHIFT+PGUP=Scroll")
+    L(SB_TERM, "F6=Editor  CTRL+J=Hide  ALT+ENTER=Full screen")
 
     /* Messages de la barre d'etat (55 caracteres au plus) */
     L(NOMEM, "Out of memory")
@@ -239,7 +241,7 @@ struct locent loc_en[] = {
     L(K09, "  Ctrl+F9              Run")
     L(K10, "  F8, Shift+F8         Next, previous error")
     L(K11, "  F6                   Terminal / editor")
-    L(K12, "  Esc                  Closes the panel")
+    L(K12, "  Ctrl+J               Shows / hides the panel")
     L(K12B, "  Alt+Enter            Terminal: window / full screen")
     L(K12C, "  Shift+PgUp, PgDn     Terminal: scroll up / down")
     L(K13, "")

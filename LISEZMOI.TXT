@@ -46,7 +46,9 @@ Edition de sources
     - Le commentaire est cherche juste au-dessus de la fonction (ou au bout
       de la ligne, pour un prototype), dans le fichier ouvert, puis dans
       les fichiers inclus avec des guillemets, tels qu'ils sont sur le
-      disque. Les #include <...> ne sont pas lus.
+      disque. Si un de ces .H declare la fonction sans la commenter, CODE
+      lit le .C du meme nom, puis les autres .C du repertoire. Les
+      #include <...> ne sont pas lus.
     - Un commentaire suivi d'une ligne vide est pris pour un titre, sauf
       s'il commence par /** ou /*! ; "/* ---- titre ---- */" aussi.
 
@@ -79,11 +81,12 @@ l'interrompt. L'editeur est fige pendant ce temps.
   - Dans DOSBox, Ctrl+F9 ferme DOSBox : passer par le menu Programme. Ce
     qu'un MAKE.BAT affiche par ECHO n'y est pas repris dans le panneau.
 
-F6 (ou Programme, Terminal) ouvre l'interpreteur de commandes, COMMAND.COM ou
+F6 (ou Affichage, Terminal) ouvre l'interpreteur de commandes, COMMAND.COM ou
 celui que designe COMSPEC, dans la fenetre du bas et dans le repertoire du
 fichier. A l'invite :
     F6                    revient a l'editeur, la fenetre reste ; F6 encore
                           reprend dans le meme repertoire
+    Ctrl+J                pareil, mais cache aussi la fenetre
     Alt+Entree            fenetre ou plein ecran
     Maj+PgPrec, PgSuiv    remonte, redescend dans ce qui a defile
     EXIT                  ferme le terminal et la fenetre
@@ -101,9 +104,10 @@ fige. Les programmes prennent tout l'ecran dans les memes cas qu'avec Ctrl+F9.
     programme resident ne doit pas etre charge depuis le terminal : il
     resterait en memoire au-dessus de CODE.
 
-Programme, Parcourir la sortie permet de se deplacer dans le panneau : fleches,
+Affichage, Parcourir la sortie permet de se deplacer dans le panneau : fleches,
 Entree pour aller a l'erreur choisie, F6 pour revenir, Echap pour fermer.
-Echap dans l'editeur ferme aussi le panneau (apres avoir annule la selection).
+Ctrl+J cache le panneau ou le montre a nouveau, avec son contenu. Echap dans
+l'editeur le cache aussi (apres avoir annule la selection).
 
 
 Langue
@@ -150,11 +154,12 @@ commandes indisponibles (Copier sans selection...) sont grisees.
              Enregistrer sous Maj+Ctrl+S, Quitter Ctrl+Q
   Edition    Annuler Ctrl+Z, Refaire Ctrl+Y, Couper Ctrl+X, Copier Ctrl+C,
              Coller Ctrl+V, Effacer Suppr, Tout selectionner Ctrl+A
-  Affichage  Zoom arriere Ctrl+-, Zoom avant Maj+Ctrl+-
+  Affichage  Zoom arriere Ctrl+-, Zoom avant Maj+Ctrl+-, Terminal F6,
+             Parcourir la sortie, Afficher/masquer le panneau Ctrl+J
   Recherche  Chercher Ctrl+F, Poursuivre la recherche Ctrl+G (ou F3),
              Remplacer Ctrl+H
   Programme  Compiler F9, Executer Ctrl+F9, Erreur suivante F8, Erreur
-             precedente Maj+F8, Terminal F6, Parcourir la sortie
+             precedente Maj+F8
   Aide       Clavier F1 (liste des raccourcis), A propos de Ctrl+P
 
 Les menus sont decrits par les tables de MNU.C.
@@ -190,6 +195,7 @@ Tab / Maj+Tab                          indenter / desindenter le bloc
 F9 / Ctrl+F9                           compiler / executer
 F8 / Maj+F8                            erreur suivante / precedente
 F6                                     terminal / editeur
+Ctrl+J                                 montrer / cacher le panneau
 Alt+Entree                             terminal : fenetre / plein ecran
 Maj+PgPrec / Maj+PgSuiv                terminal : remonter / redescendre
 Ctrl+- / Maj+Ctrl+-                    plus / moins de lignes a l'ecran

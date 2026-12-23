@@ -180,6 +180,8 @@ int kbd_get(int *shift)
         return KX(scan);
     if (asc == 8 && scan == 0x23)       /* Ctrl+H, et non Retour arriere */
         return K_CTRLH;
+    if (asc == 10 && scan != 0x1C && scan != 0xE0)  /* et non Ctrl+Entree */
+        return K_CTRLJ;
     return asc;
 }
 
@@ -261,6 +263,7 @@ static struct kmap kmap[] = {
     { K_F8,      C_NEXTERR },
     { K_SF8,     C_PREVERR },
     { K_F6,      C_TERM    },
+    { K_CTRLJ,   C_TOGGLE  },
     { K_CMINUS,  C_ZOOMOUT },       /* avec Maj : C_ZOOMIN (le BIOS jette
                                        Ctrl+= et Ctrl++) */
     { K_CPMINUS, C_ZOOMOUT },

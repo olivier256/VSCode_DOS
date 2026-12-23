@@ -25,8 +25,8 @@ engine and the look of EDIT (MS-DOS 6.22).
   whole screen.
 - **Function comments**: rest the cursor on a function call, and the status bar
   shows the start of the function's comment: its Doxygen `@brief`, or its first
-  sentence. The comment can be in the open file or in a header included with
-  quotes.
+  sentence. It is looked up in the open file, in the headers included with
+  quotes, then in the `.C` files of the directory.
 - **Terminal**: F6 opens the real DOS command prompt in the same panel, in the
   file's directory. F6 again returns to the editor, Alt+Enter switches to full
   screen and `EXIT` closes it. The file is not saved first.
@@ -68,6 +68,7 @@ To add a language, copy `LOCALE.EN` to `LOCALE.xx`, translate it and set
 | F8 / Shift+F8 | Next / previous error |
 | F6 | Switch between the editor and the terminal |
 | Ctrl+- / Shift+Ctrl+- | Zoom out / zoom in (more / fewer lines) |
+| Ctrl+J | Show / hide the panel |
 | Alt+Enter | Terminal: window or full screen |
 | Shift+PgUp / Shift+PgDn | Terminal: scroll |
 | Alt+Up / Alt+Down | Move the line or block |

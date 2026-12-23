@@ -226,7 +226,7 @@ int prg_parse(char *s, char *name, pos_t *line)
 }
 
 /* Terminal, dans le repertoire du document, ou celui ou on l'avait laisse
-   par F6. Meme resultat que exe_term(). */
+   par F6 ou Ctrl+J. Meme resultat que exe_term(). */
 int prg_term(char *fname)
 {
     static char tdir[PLEN] = "";
@@ -240,7 +240,7 @@ int prg_term(char *fname)
     }
     r = exe_term();
     tdir[0] = 0;
-    if (r == 1) exe_where(tdir);
+    if (r > 0) exe_where(tdir);
     if (in) exe_leave();
     return r;
 }

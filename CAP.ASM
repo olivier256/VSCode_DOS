@@ -26,6 +26,7 @@
 ; la ligne directement a l'ecran, sans nous, et INT 16h guette les touches
 ; de CODE :
 ;   F6          quitter en gardant la fenetre : on fait "taper" EXIT
+;   Ctrl+J      pareil, et la fenetre se cache
 ;   Alt+Entree  fenetre / plein ecran
 ;   Maj+PgPrec, Maj+PgSuiv  revoir ce qui a defile
 ; L'effacement de l'ecran par CLS est traduit en effacement de la fenetre.
@@ -88,6 +89,7 @@ EV_BREAK  EQU   8
 EV_EXIT   EQU   9
 EV_LOST   EQU   10
 EV_BACK   EQU   11
+EV_HIDE   EQU   12
 
 ; Passe sur la pile privee ; toCODE et toPROG vont par deux, dans la
 ; meme procedure. Tous les registres sont gardes.
@@ -646,6 +648,14 @@ r164:   mov     ah, cs:req
 r163:
         cmp     al, 03h                 ; Ctrl+C
         je      k_brk
+        cmp     al, 0Ah                 ; Ctrl+J, et non Ctrl+Entree
+        jne     r165
+        cmp     ah, 1Ch
+        je      r165
+        cmp     ah, 0E0h
+        je      r165
+        jmp     k_j
+r165:
         cmp     al, 0E0h                ; PgPrec, PgSuiv du bloc gris
         je      r162
         cmp     al, 0
@@ -679,8 +689,10 @@ k_brk:  mov     cs:prompt, 0            ; le DOS abandonne la saisie sans
         mov     cs:ev, EV_BREAK         ; revenir a l'appelant
         call    event
         iret
+k_j:    mov     cs:ev, EV_HIDE
+        jmp     SHORT k_f61
 k_f6:   mov     cs:ev, EV_EXIT
-        call    event
+k_f61:  call    event
         mov     cs:mute, 1
         mov     cs:qpos, 0
         mov     cs:qlen, 12

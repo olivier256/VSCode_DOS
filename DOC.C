@@ -7,7 +7,10 @@
  * un commentaire en fin de ligne convient aussi.
  *
  * On cherche dans le document, puis dans les fichiers qu'il inclut avec
- * des guillemets (et ceux que ces fichiers incluent). feed() recoit le
+ * des guillemets (et ceux que ces fichiers incluent). Si l'un d'eux declare
+ * la fonction sans la commenter, on va voir le .C du meme nom, puis les
+ * autres .C du repertoire. Une fonction que personne ne declare (printf)
+ * n'est pas cherchee si loin. feed() recoit le
  * texte caractere par caractere, sans savoir d'ou il vient. Il ne
  * cherche pas a comprendre le C : une fonction est un nom suivi d'une
  * parenthese, hors de toute accolade.
@@ -17,6 +20,7 @@
  */
 
 #include <io.h>
+#include <dir.h>
 #include <fcntl.h>
 #include <string.h>
 #include "code.h"
@@ -152,6 +156,8 @@ static char *want;                  /* fonction cherchee */
 static char res[SMAX];              /* resume trouve */
 static char inc[IMAX];              /* fichiers inclus : noms a la suite */
 static int  ninc;                   /* ...octets occupes */
+static int  decl;                   /* prototype vu */
+static int  defd;                   /* definition vue */
 
 static int mode, back;              /* back : mode apres le commentaire */
 static int prev, esc, star;
@@ -261,6 +267,7 @@ static int code(int c)
         depth = col0 ? 1 : depth + 1;
         have = 0;
         if (wait) {
+            defd = 1;
             wait = 0;
             if (res[0]) return 1;
         }
@@ -291,7 +298,10 @@ static int code(int c)
     case ';':
         if (depth || paren) break;
         have = init = 0;
-        if (wait) wait = 2;
+        if (wait) {
+            decl = 1;
+            wait = 2;
+        }
         break;
     }
     hit = astr = 0;
@@ -426,15 +436,17 @@ static int in_file(char *path)
 
 static int search(char *name, char *fname)
 {
-    char path[160], *p;
+    char path[160], from[160], *p;      /* from : fichier du prototype */
+    struct ffblk f;
     int i, k, r;
 
     want = name;
-    ninc = 0;
-    res[0] = 0;
+    ninc = decl = defd = 0;
+    res[0] = from[0] = 0;
     r = in_text();
     for (k = 0, p = fname; *p; p++)
         if (*p == '\\' || *p == '/' || *p == ':') k = (int)(p - fname) + 1;
+    memcpy(path, fname, k);
     for (i = 0; r == R_NO && i < ninc; i += strlen(inc + i) + 1) {
         p = inc + i;
         if (*p == '\\' || *p == '/' || (*p && p[1] == ':'))
@@ -443,6 +455,25 @@ static int search(char *name, char *fname)
             memcpy(path, fname, k);
             strcpy(path + k, p);
         }
+        res[0] = 0;
+        r = in_file(path);
+        if (decl && !from[0]) strcpy(from, path);
+    }
+    if (r != R_NO || !decl || defd) return r;
+
+    /* GLIDE.H : on commence par GLIDE.C */
+    for (p = from + strlen(from); p > from && *p != '.' && *p != '\\'; p--)
+        ;
+    if (*p == '.') {
+        strcpy(p, ".C");
+        res[0] = 0;
+        r = in_file(from);
+    }
+    memcpy(path, fname, k);
+    strcpy(path + k, "*.C");
+    for (i = findfirst(path, &f, 0); r == R_NO && i == 0; i = findnext(&f)) {
+        strcpy(path + k, f.ff_name);
+        if (stricmp(path, fname) == 0 || stricmp(path, from) == 0) continue;
         res[0] = 0;
         r = in_file(path);
     }
