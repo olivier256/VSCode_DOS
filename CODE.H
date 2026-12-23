@@ -9,7 +9,7 @@
  */
 
 /* Numero de version : defini ici, et nulle part ailleurs */
-#define CODE_VERSION "0.7.0"
+#define CODE_VERSION "0.8.0"
 
 #ifndef CODE_H
 #define CODE_H
@@ -80,9 +80,10 @@ typedef long pos_t;                 /* position dans le texte */
  *   rangees 2-22   numeros de ligne et texte (21 rangees au plus)
  *   rangee 23      bas du cadre, barre de defilement horizontale
  *   rangee 24      barre d'etat
- * Avec le panneau Sortie, le texte n'a plus que TROWS - PROWS - 2 rangees ;
- * viennent ensuite le bas de son cadre, puis le panneau, haut et bas
- * de son propre cadre compris.
+ * Avec le panneau Sortie, le texte n'a plus que TROWS - PROWS - 1 rangees ;
+ * viennent ensuite le bas de son cadre, puis le panneau : une rangee de
+ * titre et PROWS de texte, sur toute la largeur (les programmes comptent
+ * sur 80 colonnes).
  */
 #define MROW    0                   /* barre de menus */
 #define TROW0   2                   /* premiere rangee de texte */
@@ -91,8 +92,8 @@ typedef long pos_t;                 /* position dans le texte */
 #define TCOL0   1                   /* premiere colonne de texte */
 #define TCOLS   78                  /* colonnes 1 a 78 */
 #define SROW    (SROWS - 1)         /* barre d'etat */
-#define PROWS   6                   /* rangees de texte du panneau Sortie */
-#define OUTW    (TCOLS + 2)         /* tampon pour une ligne du panneau */
+#define PROWS   7                   /* rangees de texte du panneau Sortie */
+#define OUTW    (SCOLS + 2)         /* tampon pour une ligne du panneau */
 #define TABW    4                   /* largeur des tabulations */
 
 /* ------------------------------------------------------------ BUF.C */
@@ -183,6 +184,7 @@ int  scr_used(void);
 void scr_term(int in);
 void scr_prompt(char *s);
 void scr_flush(void);
+void scr_rows(int row, int h, int force);
 void scr_cursor(int row, int col);
 void scr_shape(int insert);
 void scr_puts(int row, int col, char *s, int attr);
@@ -303,12 +305,12 @@ int  out_count(void);
 void out_line(int n, char *buf);
 void out_select(int n);
 void out_draw(int row, int h, int focus);
+void out_live(int row, int h, int force);
 
 /* ----------------------------------------------------------- EXEC.C */
 int  exe_enter(char *dir);
 void exe_leave(void);
-int  exe_capture(char *prog, char *arg, int shell);
-int  exe_screen(char *prog);
+int  exe_window(char *prog, char *arg, int shell, int full);
 int  exe_term(void);
 
 /* ------------------------------------------------------------ PRG.C */

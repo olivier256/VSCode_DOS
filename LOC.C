@@ -1,5 +1,5 @@
 /*
- * LOC.C - Textes de l'interface : francais integre, ou fichier LOCALE.xx
+ * LOC.C - Textes de l'interface : anglais integre, ou fichier LOCALE.xx
  */
 
 #include <ctype.h>
@@ -17,19 +17,19 @@ void loc_init(void)
     struct locent *e;
 
     loc[T_NONE] = "";
-    for (e = loc_fr; e->id; e++)
+    for (e = loc_en; e->id; e++)
         loc[e->id] = e->s;
 }
 
 /*
- * Lit LOCALE.code. Un texte ne peut pas depasser une fois et demie le
- * francais, plus 8 caracteres : les tampons des boites et de la barre
+ * Lit LOCALE.code. Un texte ne peut pas depasser une fois et demie
+ * l'anglais, plus 8 caracteres : les tampons des boites et de la barre
  * d'etat sont prevus pour. Le reste est coupe.
  */
 int loc_load(char *code)
 {
     char nm[13], *k, *v, *d;
-    struct locent *e = loc_fr, *start;
+    struct locent *e = loc_en, *start;
     int i, n, max;
     unsigned used = 0;
 
@@ -43,12 +43,12 @@ int loc_load(char *code)
     if (i == 0 || code[i] || !cfg_open(nm)) return 0;
 
     while (cfg_next(&k, &v)) {
-        /* les textes sont en general dans le meme ordre que loc_fr :
+        /* les textes sont en general dans le meme ordre que loc_en :
            on cherche a partir du dernier trouve */
         start = e;
         while (strcmp(e->key, k) != 0) {
             e++;
-            if (!e->id) e = loc_fr;
+            if (!e->id) e = loc_en;
             if (e == start) break;
         }
         if (strcmp(e->key, k) != 0) continue;   /* nom inconnu */
@@ -69,7 +69,7 @@ int loc_load(char *code)
         used += n + 1;
         loc[e->id] = d;
         e++;
-        if (!e->id) e = loc_fr;
+        if (!e->id) e = loc_en;
     }
     return 1;
 }

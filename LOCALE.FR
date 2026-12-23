@@ -6,7 +6,7 @@
 #   \\   le caractere \          "..." garde les espaces du debut et de la fin
 #   &    avant la lettre d'acces (Alt+lettre) d'un menu ou d'un bouton ;
 #        sans &, un bouton prend sa premiere lettre
-# Un texte absent apparait en francais. Un texte trop long est coupe.
+# Un texte absent apparait en anglais. Un texte trop long est coupe.
 # Les boutons d'une meme boite doivent avoir des lettres d'acces
 # differentes, et sans accent (Alt+lettre accentuee n'existe pas).
 
@@ -110,6 +110,7 @@ NREPL=" remplacement"
 NREPLS=" remplacements"
 NOSEL=Aucune selection
 NOCOPY=Memoire insuffisante pour copier
+RUNNING=Ex‚cution en cours...
 BUILDING=Compilation en cours...
 NOERR=Aucune erreur dans le panneau Sortie
 

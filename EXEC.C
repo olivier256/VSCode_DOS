@@ -1,15 +1,14 @@
 /*
  * EXEC.C - Lancement d'un programme, puis retour a l'editeur
  *
- * CODE reste en memoire pendant que le programme tourne. Trois facons :
+ * CODE reste en memoire pendant que le programme tourne. Deux facons :
  *
- *   exe_capture() : sorties standard et d'erreur dans un fichier
- *     temporaire, ajoute ensuite au panneau Sortie. L'ecran de l'editeur
- *     reste en place : pour le compilateur.
- *
- *   exe_screen() : le programme a tout l'ecran, comme sous DOS (saisies,
- *     couleurs, graphismes). CAP.ASM copie ce qu'il affiche, et on
- *     l'ajoute au panneau Sortie au retour.
+ *   exe_window() : dans le panneau Sortie, en direct. CAP.ASM detourne
+ *     l'INT 21h : ce que le programme affiche par le DOS nous arrive
+ *     (con_write) au lieu d'aller a l'ecran, et ce que l'on tape s'y
+ *     ajoute. Si le programme veut l'ecran pour lui (graphismes, conio),
+ *     CAP.ASM le voit a ses appels au BIOS, et on le lui laisse
+ *     (con_full).
  *
  *   exe_term() : l'interpreteur de commandes lui-meme, jusqu'a EXIT.
  */
@@ -17,22 +16,20 @@
 #include <dir.h>
 #include <dos.h>
 #include <errno.h>
-#include <fcntl.h>
-#include <io.h>
 #include <process.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/stat.h>
 #include "code.h"
 
-#define CAPSZ 16384u                    /* comme dans CAP.ASM */
+#define STKSZ 2048
 
-void cap_start(unsigned seg);
-void cap_stop(void);
-unsigned long cap_count(void);
+void cap_start(char *stk, int full);
+int  cap_stop(void);
 void interrupt cap_int23(void);
 
+static char stk[STKSZ];                 /* pile de con_write et con_full */
+static int win;                         /* le panneau est a l'ecran */
+static unsigned long shown;             /* octets affiches en plein ecran */
 static int err;                         /* errno du dernier lancement */
 static int old_disk;
 static char old_dir[70];                /* "X:\CHEMIN" du lecteur de travail */
@@ -98,69 +95,42 @@ static void why(char *prog)
     out_putc('\n');
 }
 
-int exe_capture(char *prog, char *arg, int shell)
+/*
+ * Appelee par CAP.ASM, pendant que le programme tourne, avec ce qu'il
+ * affiche ou ce qu'il vient de lire. Interdit ici : le DOS. force : le DOS
+ * a lui-meme ecrit a l'ecran (echo de la saisie), on redessine tout.
+ */
+void con_write(char far *p, unsigned n, int force)
 {
-    static char b[256];
-    char tmp[90], *t;
-    int fd, s1, s2, r, i, n;
-
-    t = getenv("TEMP");
-    if (!t || strlen(t) > 70) t = "";
-    strcpy(tmp, t);
-    n = strlen(tmp);
-    if (n && tmp[n - 1] != '\\') strcat(tmp, "\\");
-    strcat(tmp, "CODE.OUT");
-
-    fd = open(tmp, O_CREAT | O_TRUNC | O_WRONLY | O_BINARY, S_IREAD | S_IWRITE);
-    if (fd < 0) {
-        out_puts(T(T_NOLAUNCH));
-        out_puts(tmp);
-        out_putc('\n');
-        return -1;
-    }
-    s1 = dup(1);
-    s2 = dup(2);
-    dup2(fd, 1);
-    dup2(fd, 2);
-    close(fd);
-    r = child(prog, arg, shell);
-    dup2(s1, 1);
-    dup2(s2, 2);
-    close(s1);
-    close(s2);
-    scr_back();                         /* au cas ou il aurait ecrit a l'ecran */
-
-    if (r == -1)
-        why(prog);
-    else {
-        fd = open(tmp, O_RDONLY | O_BINARY);
-        if (fd >= 0) {
-            while ((n = read(fd, b, sizeof(b))) > 0)
-                for (i = 0; i < n; i++) out_putc((unsigned char)b[i]);
-            close(fd);
-        }
-        out_newline();
-    }
-    remove(tmp);
-    return r;
+    if (!win) shown += n;
+    while (n--) out_putc((unsigned char)*p++);
+    if (win) out_live(SROW - PROWS, PROWS, force);
 }
 
-int exe_screen(char *prog)
+/* Appelee par CAP.ASM : le programme prend tout l'ecran */
+void con_full(void)
 {
-    unsigned seg, i, n;
-    unsigned long tot = 0;
-    unsigned char far *p;
-    int r, cap, sh;
-
-    cap = allocmem(CAPSZ >> 4, &seg) == -1;
+    win = 0;
     scr_done();
-    if (cap) cap_start(seg);
-    r = child(prog, (char *)0, 0);
-    if (cap) {
-        cap_stop();
-        tot = cap_count();
-    }
-    if (r != -1 && tot == 0 && scr_used()) {
+}
+
+/*
+ * Lance prog dans le panneau, qui doit etre ouvert et affiche. full : il
+ * peut prendre tout l'ecran. Rend son code de retour, ou -1.
+ */
+int exe_window(char *prog, char *arg, int shell, int full)
+{
+    int r, sh;
+
+    win = 1;
+    shown = 0;
+    scr_shape(1);
+    out_live(SROW - PROWS, PROWS, 1);
+    cap_start(stk + STKSZ, full);
+    r = child(prog, arg, shell);
+    full = cap_stop();
+    win = 0;
+    if (full && r != -1 && shown == 0 && scr_used()) {
         /* il a ecrit sans passer par le DOS (cprintf...) : ce serait
            perdu, on laisse le temps de lire */
         while (kbd_pending()) kbd_get(&sh);
@@ -169,19 +139,8 @@ int exe_screen(char *prog)
     }
     scr_back();
     while (kbd_pending()) kbd_get(&sh);
-
+    out_newline();
     if (r == -1) why(prog);
-    if (cap) {
-        p = (unsigned char far *)MK_FP(seg, 0);
-        n = tot > CAPSZ ? CAPSZ : (unsigned)tot;
-        i = tot > CAPSZ ? (unsigned)tot & (CAPSZ - 1) : 0;
-        for (; n > 0; n--) {
-            out_putc(p[i]);
-            i = (i + 1) & (CAPSZ - 1);
-        }
-        out_newline();
-        freemem(seg);
-    }
     return r;
 }
 

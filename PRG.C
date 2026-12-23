@@ -81,9 +81,9 @@ int prg_build(char *fname, int lazy)
     }
     mk = has_make();
     if (mk == 2)
-        r = exe_capture("MAKE.BAT", (char *)0, 1);
+        r = exe_window("MAKE.BAT", (char *)0, 1, 0);
     else if (mk == 1)
-        r = exe_capture("MAKE", (char *)0, 0);
+        r = exe_window("MAKE", (char *)0, 0, 0);
     else {
         with_ext(".C", t);
         if (strcmp(t, base) != 0) {
@@ -97,7 +97,7 @@ int prg_build(char *fname, int lazy)
             exe_leave();
             return 1;
         }
-        r = exe_capture("TCC", base, 0);
+        r = exe_window("TCC", base, 0, 0);
     }
 
     for (i = 0; i < out_count(); i++) {
@@ -155,7 +155,7 @@ void prg_run(char *fname)
         out_puts("> ");
         out_puts(t);
         out_putc('\n');
-        r = exe_screen(t);
+        r = exe_window(t, (char *)0, 0, 1);
         if (r != -1) {
             out_puts(T(T_RETCODE));
             utos((unsigned long)(unsigned)r, t);

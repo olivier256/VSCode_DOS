@@ -19,8 +19,10 @@ engine and the look of EDIT (MS-DOS 6.22).
   blocks.
 - **Auto-indent**: Enter keeps the indentation of the previous line and, right
   after a `{`, adds the closing brace. Tabs are real tabs, shown 4 columns wide.
-- **Build and run**: compiler messages and program output appear in a panel at
-  the bottom of the screen, and F8 jumps from error to error.
+- **Build and run**: compiler messages and program output appear live in a panel
+  at the bottom of the screen, where you can also type what the program asks for.
+  F8 jumps from error to error. Programs that use graphics or `conio` get the
+  whole screen.
 - **Function comments**: rest the cursor on a function call, and the status bar
   shows the start of the function's comment: its Doxygen `@brief`, or its first
   sentence. The comment can be in the open file or in a header included with
@@ -36,11 +38,11 @@ engine and the look of EDIT (MS-DOS 6.22).
 ## Getting started
 
 Copy `CODE.EXE`, `CODE.CFG`, `LOCALE.EN` and `LOCALE.FR` to the same directory.
-The interface is in French by default. For English, change this line in
+The interface is in English by default. For French, change this line in
 `CODE.CFG`:
 
 ```
-locale=EN
+locale=FR
 ```
 
 Then run:
@@ -91,8 +93,9 @@ for highlighting and F8.
 
 Ctrl+F9 runs the `.EXE` with the same name as the file. If there is none and the
 directory has a `MAKE.BAT` or a `MAKEFILE`, it runs the most recent `.EXE`. The
-program gets the whole screen, and what it printed is then shown in the Output
-panel. Text or graphics written directly to video memory cannot be captured.
+program runs in the Output panel. If it sets a video mode or uses `conio`, it gets
+the whole screen. A program that writes to video memory without ever calling the
+BIOS cannot be detected: it draws over CODE, which repaints its screen afterwards.
 
 ## Compiling CODE
 
@@ -127,10 +130,10 @@ The sources use CRLF line endings and code page 850, as under DOS.
 | `FIO.C` | Loading, verified saving, automatic backup |
 | `PRG.C` | Build, run, error message recognition |
 | `EXEC.C` | Launching programs and collecting their output |
-| `CAP.ASM` | Copies what the program prints (INT 21h) |
+| `CAP.ASM` | Sends what the program prints to the panel (INT 21h, INT 10h) |
 | `OUT.C` | Output panel |
 | `LOC.H`, `LOC.C` | Interface texts and language selection |
-| `LOC_FR.C` | French texts built into the program |
+| `LOC_EN.C` | English texts built into the program |
 | `LOCALE.EN`, `LOCALE.FR` | Language files |
 | `CFG.C`, `CODE.CFG` | Settings |
 | `KEYS.C` | `KEYS.EXE`: shows the keys DOS receives |

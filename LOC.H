@@ -2,14 +2,14 @@
  * LOC.H - Textes de l'interface (locales)
  *
  * Aucun texte affiche n'est ecrit dans le reste du programme : on y met
- * T(T_XXX). Le francais est dans le programme (LOC_FR.C) ; les autres
+ * T(T_XXX). L'anglais est dans le programme (LOC_EN.C) ; les autres
  * langues sont des fichiers LOCALE.xx, a cote de CODE.EXE, choisis par
- * la ligne locale=xx de CODE.CFG. Un texte absent apparait en francais.
+ * la ligne locale=xx de CODE.CFG. Un texte absent apparait en anglais.
  *
  * Ajouter une langue : copier LOCALE.EN sous le nom LOCALE.xx et
  * traduire. Rien a recompiler.
  *
- * Ajouter un texte : un nom dans l'enum, une ligne dans LOC_FR.C (avec
+ * Ajouter un texte : un nom dans l'enum, une ligne dans LOC_EN.C (avec
  * le meme nom, sans T_), et une dans chaque fichier LOCALE.xx.
  */
 
@@ -44,7 +44,7 @@ enum {
     /* Messages de la barre d'etat (55 caracteres au plus) */
     T_NOMEM, T_NOMEMINS, T_NOUNDOMEM, T_NOREDO, T_NOUNDO, T_UNDOFAIL,
     T_REDONE, T_UNDONE, T_NOLOC, T_NOFILE, T_NEWFILE, T_WRAPPED,
-    T_NOTFOUND, T_NREPL, T_NREPLS, T_NOSEL, T_NOCOPY, T_BUILDING, T_NOERR,
+    T_NOTFOUND, T_NREPL, T_NREPLS, T_NOSEL, T_NOCOPY, T_BUILDING, T_RUNNING, T_NOERR,
 
     /* Compilation, execution (panneau Sortie) */
     T_OUTPUT, T_BUILDOK, T_BUILDKO, T_NERRS, T_NWARNS, T_NOBUILD, T_NOEXE,
@@ -84,10 +84,10 @@ struct locent {
     char *s;
 };
 
-extern struct locent loc_fr[];
+extern struct locent loc_en[];
 extern char *loc[];
 
-void loc_init(void);                /* textes francais */
+void loc_init(void);                /* textes anglais */
 int  loc_load(char *code);          /* LOCALE.code ; 0 : fichier introuvable */
 
 #endif

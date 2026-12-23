@@ -4,7 +4,8 @@
  * Garde les lignes affichees par le compilateur ou le programme, dans un
  * bloc DOS de OUTSZ octets reserve a la premiere utilisation. Quand il
  * est plein, les plus anciennes lignes sont oubliees. Les lignes sont
- * coupees a la largeur du panneau des leur arrivee.
+ * coupees a la largeur de l'ecran des leur arrivee, et '\r' et le retour
+ * arriere deplacent le point d'ecriture, comme sur un ecran.
  */
 
 #include <dos.h>
@@ -19,7 +20,7 @@ static unsigned oseg = 0;           /* segment du bloc, 0 : pas encore reserve *
 static unsigned olen = 0;           /* octets utilises */
 static int nl = 0;                  /* lignes terminees par '\n' */
 static int ocol = 0;                /* colonne de la derniere ligne */
-static int ocr = 0;                 /* le dernier caractere est un '\r' */
+static int ox = 0;                  /* point d'ecriture dans cette ligne */
 static int otop = 0;                /* premiere ligne visible */
 
 #define OPTR(o) ((unsigned char far *)MK_FP(oseg, (o)))
@@ -39,7 +40,7 @@ int out_open(void)
 void out_clear(void)
 {
     olen = 0;
-    nl = ocol = ocr = 0;
+    nl = ocol = ox = 0;
     otop = out_sel = 0;
 }
 
@@ -69,19 +70,20 @@ static void put(int c)
     olen++;
     if (c == '\n') {
         nl++;
-        ocol = 0;
-    } else
+        ocol = ox = 0;
+    } else {
         ocol++;
+        ox++;
+    }
 }
 
 void out_putc(int c)
 {
     if (!oseg) return;
-    if (ocr && c != '\n' && c != '\r' && ocol)
-        put('\n');                  /* '\r' seul : la ligne est recommencee */
-    ocr = (c == '\r');
     switch (c) {
     case '\r':
+        ox = 0;
+        return;
     case 0:
     case 7:
     case 0x1A:
@@ -90,19 +92,19 @@ void out_putc(int c)
         put('\n');
         return;
     case 8:
-        if (ocol) {
-            ocol--;
-            olen--;
-        }
+        if (ox) ox--;
         return;
     case '\t':
         do
             out_putc(' ');
-        while (ocol & 7);
+        while (ox & 7);
         return;
     }
-    if (ocol >= TCOLS) put('\n');
-    put(c);
+    if (ox >= SCOLS) put('\n');
+    if (ox < ocol)
+        *OPTR(olen - ocol + ox++) = (unsigned char)c;
+    else
+        put(c);
 }
 
 void out_puts(char *s)
@@ -152,8 +154,19 @@ void out_select(int n)
     out_sel = n;
 }
 
-/* Dessine le panneau : titre en rangee row, puis h lignes et le bas du
-   cadre. focus : le clavier agit sur le panneau */
+/* Dessine une ligne ; rend sa nature (prg_parse) */
+static int row_draw(int row, char *t, int a)
+{
+    int k = prg_parse(t, (char *)0, (pos_t *)0);
+
+    if (!a) a = k == 2 ? A_OERR : k == 1 ? A_OWARN : A_OTEXT;
+    scr_fill(row, 0, SCOLS, ' ', a);
+    scr_puts(row, 0, t, a);
+    return k;
+}
+
+/* Dessine le panneau : titre en rangee row, puis h lignes. focus : le
+   clavier agit sur le panneau, et la barre de defilement est visible */
 void out_draw(int row, int h, int focus)
 {
     char t[OUTW], *s = T(T_OUTPUT);
@@ -163,25 +176,21 @@ void out_draw(int row, int h, int focus)
     if (out_sel < otop) otop = out_sel;
     if (out_sel >= otop + h) otop = out_sel - h + 1;
 
-    scr_box(row, 0, h + 2, SCOLS, A_OTEXT);
     a = focus ? A_OSEL : A_OTEXT;
+    scr_fill(row, 0, SCOLS, 0xC4, A_OTEXT);
     scr_fill(row, (SCOLS - w) / 2, w, ' ', a);
     scr_puts(row, (SCOLS - w) / 2 + 1, s, a);
+    for (i = 1; i <= h; i++) scr_fill(row + i, 0, SCOLS, ' ', A_OTEXT);
     if (!oseg) return;
 
     p = line_at(otop);
     for (i = 0; i < h && otop + i < n; i++) {
         p = get(p, t);
-        k = prg_parse(t, (char *)0, (pos_t *)0);
-        a = k == 2 ? A_OERR : k == 1 ? A_OWARN : A_OTEXT;
-        if (otop + i == out_sel && focus) {
-            a = A_OSEL;
-            scr_fill(row + 1 + i, TCOL0, TCOLS, ' ', a);
-        } else if (otop + i == out_sel && k)
-            a = A_OCUR;
-        scr_puts(row + 1 + i, TCOL0, t, a);
+        a = otop + i == out_sel;
+        k = row_draw(row + 1 + i, t, a && focus ? A_OSEL : 0);
+        if (a && !focus && k) row_draw(row + 1 + i, t, A_OCUR);
     }
-    if (n > h) {                    /* barre de defilement */
+    if (focus && n > h) {           /* barre de defilement */
         scr_fill(row + 1, SCOLS - 1, 1, 0x18, A_SBAR);
         scr_fill(row + h, SCOLS - 1, 1, 0x19, A_SBAR);
         for (i = 2; i < h; i++)
@@ -189,4 +198,40 @@ void out_draw(int row, int h, int focus)
         k = (int)((long)otop * (h - 3) / (n - h));
         scr_fill(row + 2 + k, SCOLS - 1, 1, ' ', A_THUMB);
     }
+}
+
+/*
+ * Pendant qu'un programme tourne : montre les h dernieres lignes a partir
+ * de la rangee row, et place le curseur. S'il n'y a pas de nouvelle ligne
+ * depuis la derniere fois, seule la ligne en cours est redessinee ; force
+ * redessine tout, y compris le reste de l'ecran.
+ */
+void out_live(int row, int h, int force)
+{
+    static int last = -1;
+    char t[OUTW];
+    unsigned char far *p;
+    unsigned i;
+    int k, n = nl < h ? nl : h - 1;     /* lignes au-dessus de la derniere */
+
+    if (!oseg) return;
+    p = OPTR(0);
+    i = olen - ocol;
+    if (nl != last || force) {
+        for (k = 0; k < n; k++)
+            for (i--; i > 0 && p[i - 1] != '\n'; i--)
+                ;
+        for (k = 0; k < n; k++) {
+            i = get(i, t);
+            row_draw(row + k, t, 0);
+        }
+        for (k = n + 1; k < h; k++)
+            scr_fill(row + k, 0, SCOLS, ' ', A_OTEXT);
+        last = nl;
+    }
+    get(i, t);
+    row_draw(row + n, t, 0);
+    if (force) scr_rows(0, SROWS, 1);
+    else scr_rows(row, h, 0);
+    scr_cursor(row + n, ox < SCOLS ? ox : SCOLS - 1);
 }

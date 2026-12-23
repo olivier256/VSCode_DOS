@@ -57,18 +57,26 @@ int scr_init(void)
     return 1;
 }
 
-void scr_flush(void)
+/* Affiche h rangees ; force : meme ce qui n'a pas change, quelqu'un
+   d'autre ayant pu ecrire a l'ecran */
+void scr_rows(int row, int h, int force)
 {
     register unsigned i;
-    unsigned n = SCOLS * SROWS;
-    cell_t *s = scr_sh, *o = scr_on;
-    cell_t far *v = vram;
+    unsigned n = h * SCOLS, k = row * SCOLS;
+    cell_t *s = scr_sh + k, *o = scr_on + k;
+    cell_t far *v = vram + k;
 
     for (i = 0; i < n; i++)
-        if (s[i] != o[i]) {
+        if (s[i] != o[i] || force) {
             o[i] = s[i];
             v[i] = s[i];
         }
+    if (force) cur_r = -1;              /* le curseur a pu bouger aussi */
+}
+
+void scr_flush(void)
+{
+    scr_rows(0, SROWS, 0);
 }
 
 /* Reprend l'ecran apres l'execution d'un programme, quoi qu'il ait fait

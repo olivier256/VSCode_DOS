@@ -2,6 +2,14 @@ Version
 =======
 (de la plus r‚cente … la plus ancienne)
 
+0.8.0	- F9 et Ctrl+F9 affichent en direct dans le panneau Sortie, saisies
+	  comprises ; un programme qui utilise les graphismes ou conio prend
+	  de lui-meme tout l'ecran
+	- panneau Sortie sur 80 colonnes, sans cadre
+	- '\r' et le retour arriere y sont suivis (lignes de progression)
+	- l'anglais est la langue par defaut : locale=FR dans CODE.CFG pour le
+	  francais
+
 0.7.0	- menu Programme, Terminal : le vrai interpreteur de commandes, sur tout
 	  l'ecran, dans le repertoire du fichier ; EXIT ramene a CODE, et on
 	  retrouve l'ecran du terminal a l'ouverture suivante

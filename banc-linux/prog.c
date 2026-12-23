@@ -11,12 +11,11 @@
 int exe_enter(char *dir) { (void)dir; return 1; }
 void exe_leave(void) { }
 
-int exe_capture(char *prog, char *arg, int shell)
+static int build(char *prog, char *arg)
 {
     char b[256];
     int fd = open("C:\\WORK\\TCC.TXT", O_RDONLY), n, i;
 
-    (void)shell;
     out_puts("(banc) "); out_puts(prog);
     if (arg) { out_puts(" "); out_puts(arg); }
     out_putc('\n');
@@ -29,12 +28,11 @@ int exe_capture(char *prog, char *arg, int shell)
 }
 
 int exe_term(void) { return 0; }
-int exe_screen(char *prog)
+static int run(void)
 {
     int i;
     char t[20];
 
-    (void)prog;
     for (i = 0; i < 1500; i++) {
         out_puts("ligne ");
         utos((unsigned long)i, t);
@@ -42,4 +40,10 @@ int exe_screen(char *prog)
         out_puts(i % 7 ? "\r\n" : "\t|\t|\r\n");
     }
     return 0;
+}
+
+int exe_window(char *prog, char *arg, int shell, int full)
+{
+    (void)shell;
+    return full ? run() : build(prog, arg);
 }

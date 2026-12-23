@@ -1670,7 +1670,7 @@ static void autosave(void)
 static void set_panel(int on)
 {
     panel = on;
-    trows = on ? TROWS - PROWS - 2 : TROWS;
+    trows = on ? TROWS - PROWS - 1 : TROWS;
     if (!on) pfocus = 0;
 }
 
@@ -1754,6 +1754,8 @@ static int do_build(int lazy)
 static void do_run(void)
 {
     if (!do_build(1)) return;
+    say(T(T_RUNNING), 0);
+    render();
     msg = 0;
     prg_run(fname);
 }
@@ -1974,7 +1976,7 @@ int main(int argc, char *argv[])
     loc_init();
     cfg_init(argv[0]);
     if (cfg_get("locale", lang, sizeof(lang)) && !loc_load(lang)) {
-        strcpy(noloc, T(T_NOLOC));      /* on reste en francais */
+        strcpy(noloc, T(T_NOLOC));      /* on reste en anglais */
         strcat(noloc, "LOCALE.");
         strcat(noloc, lang);
     }

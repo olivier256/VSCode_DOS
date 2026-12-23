@@ -6,7 +6,8 @@
 #   \\   the \ character         "..." keeps leading and trailing spaces
 #   &    before the access letter (Alt+letter) of a menu or a button;
 #        without &, a button uses its first letter
-# A missing text appears in French. A text that is too long is cut.
+# This file is optional: the same texts are built into the program. It is
+# the model for other languages. A missing text appears in English. A text that is too long is cut.
 # The buttons of a box must have different access letters, without
 # accents (Alt+accented letter does not exist).
 
@@ -111,6 +112,7 @@ NREPLS=" replacements"
 NOSEL=No selection
 NOCOPY=Not enough memory to copy
 BUILDING=Building...
+RUNNING=Running...
 NOERR=No error in the Output panel
 
 # Build, run (Output panel)
@@ -158,7 +160,7 @@ FIND=Find
 REPL=Replace
 FINDWHAT=Find what:
 REPLWITH=Replace with:
-CASE=Match case
+CASE=Match upper/lowercase
 WORD=Whole word
 VERIFY=Find and verify
 REPLALL=Replace all

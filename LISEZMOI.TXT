@@ -8,7 +8,7 @@ enregistrement sur).
 Usage : CODE [fichier]
 
 Fichiers : CODE.EXE, CODE.CFG (reglages) et LOCALE.xx (langues), dans le
-meme repertoire. CODE.EXE seul fonctionne aussi, en francais.
+meme repertoire. CODE.EXE seul fonctionne aussi, en anglais.
 
 Compilation : MAKE.BAT (Turbo C 2.0, modele medium ; MAKE.EXE et MAKEFILE :
 les OBJ vont dans le repertoire OBJ, seul ce qui a change est recompile ;
@@ -58,22 +58,26 @@ du fichier :
   - MAKE.BAT s'il existe ;
   - sinon MAKE s'il y a un MAKEFILE ;
   - sinon TCC sur le fichier .C.
-TCC, TLINK et MAKE doivent etre dans le PATH. Les messages s'affichent a la
-fin, dans le panneau Sortie, en bas de l'ecran : erreurs en rouge,
+TCC, TLINK et MAKE doivent etre dans le PATH. Les messages s'affichent en
+direct dans le panneau Sortie, en bas de l'ecran : erreurs en rouge,
 avertissements en jaune. Le curseur va sur la premiere erreur ; F8 et Maj+F8
 passent a la suivante et a la precedente, en ouvrant s'il le faut le
 fichier concerne.
 
 Ctrl+F9 compile si c'est necessaire puis execute le .EXE du meme nom que le
 fichier (a defaut, avec un MAKE.BAT ou un MAKEFILE, le .EXE le plus recent
-du repertoire). Le programme dispose de tout l'ecran et du clavier ; a la
-fin, ce qu'il a affiche est repris dans le panneau Sortie, avec son code de
-retour. Ctrl+C l'interrompt.
-  - Ce qui est ecrit directement a l'ecran (cprintf, graphismes) ne peut
-    pas etre repris. Si le programme n'a rien affiche d'autre, CODE attend
-    une touche avant de revenir.
+du repertoire). Le programme tourne dans le panneau Sortie, ou l'on tape
+aussi ce qu'il demande ; son code de retour s'affiche a la fin. Ctrl+C
+l'interrompt. L'editeur est fige pendant ce temps.
+  - Un programme qui passe en mode graphique ou qui utilise conio (clrscr,
+    gotoxy, cprintf...) prend de lui-meme tout l'ecran. S'il n'affiche rien
+    par printf, CODE attend une touche avant de revenir.
+  - Un programme qui ecrit en memoire video sans jamais appeler le BIOS ne
+    peut pas etre reconnu : il ecrit par-dessus CODE, qui redessine son
+    ecran a la fin.
   - Seuls les 16 derniers Ko sont gardes.
-  - Dans DOSBox, Ctrl+F9 ferme DOSBox : passer par le menu Programme.
+  - Dans DOSBox, Ctrl+F9 ferme DOSBox : passer par le menu Programme. Ce
+    qu'un MAKE.BAT affiche par ECHO n'y est pas repris dans le panneau.
 
 Programme, Terminal ouvre l'interpreteur de commandes (COMMAND.COM, ou celui
 que designe COMSPEC) sur tout l'ecran, dans le repertoire du fichier. EXIT
@@ -96,7 +100,7 @@ Langue
 Dans CODE.CFG, la ligne locale=FR ou locale=EN choisit la langue. Les
 textes sont dans LOCALE.FR et LOCALE.EN. Pour ajouter une langue, copier
 LOCALE.EN sous le nom LOCALE.xx, le traduire et mettre locale=xx : rien a
-recompiler. Un texte absent, ou un fichier introuvable, donne du francais.
+recompiler. Un texte absent, ou un fichier introuvable, donne de l'anglais.
 
 
 Touches qui n'arrivent pas

@@ -1,142 +1,371 @@
-; CAP.ASM - Copie de ce qu'un programme affiche (INT 21h)
+; CAP.ASM - Affichage d'un programme dans le panneau Sortie
 ;
-; Pendant l'execution d'un programme (Ctrl+F9), INT 21h passe par ici :
-; le DOS fait son travail comme d'habitude, et ce qui part vers la
-; sortie standard ou d'erreur est aussi copie dans un tampon, ainsi que
-; ce que l'utilisateur tape en reponse. CODE l'affiche ensuite dans le
-; panneau Sortie. Rien n'est affiche ni alloue ici : on ne fait que
-; copier des octets.
+; Pendant l'execution d'un programme (EXEC.C, exe_window), INT 21h et
+; INT 10h passent par ici.
 ;
-; Le tampon est circulaire (CAPSZ octets) : on garde la fin.
+; Tant que le programme est dans le panneau (win = 1), ce qu'il affiche
+; sur la console par le DOS ne va pas a l'ecran : on le donne a
+; con_write(), qui le garde et le dessine. Les saisies, elles, sont faites
+; par le DOS, dont l'echo suit le curseur, place dans le panneau ; on
+; donne ensuite a con_write() ce qui a ete tape.
+;
+; Si le programme appelle lui-meme le BIOS video pour changer de mode,
+; effacer, placer le curseur..., il compte sur l'ecran entier : con_full()
+; le lui laisse, win passe a 0, et le DOS affiche a nouveau. On continue
+; a copier ce qu'il affiche. (Les appels venant du DOS lui-meme se
+; reconnaissent a son indicateur "InDOS".)
 ;
 ; Fonctions suivies : 01h (touche avec echo), 02h et 06h (caractere),
-; 09h (chaine finie par $), 3Fh sur le descripteur 0 (saisie), 40h sur
-; les descripteurs 1 et 2. Ce qui est ecrit directement en memoire video
-; ou par le BIOS n'est pas vu.
+; 09h (chaine finie par $), 0Ah et 3Fh (saisie), 40h (ecriture). Une sortie
+; redirigee vers un fichier n'est pas touchee. Ce qui est ecrit
+; directement en memoire video n'est pas vu.
 ;
-;   void cap_start(unsigned seg);   commence (seg : tampon de CAPSZ octets)
-;   void cap_stop(void);            remet l'INT 21h d'origine
-;   unsigned long cap_count(void);  octets copies depuis cap_start()
+; con_write() et con_full() ne doivent pas appeler le DOS. Elles tournent
+; sur leur propre pile, dans le segment de donnees de CODE : le C du
+; modele medium suppose SS = DS.
+;
+;   void cap_start(char *stk, int full);  commence (stk : haut de la pile ;
+;                                         full : plein ecran permis)
+;   int  cap_stop(void);            remet les vecteurs ; 1 si le programme
+;                                   a pris tout l'ecran
 ;   void cap_int23(void);           gestionnaire de Ctrl+C : abandon
 
         .MODEL  MEDIUM
+        EXTRN   _con_write:FAR, _con_full:FAR
+                                        ; (hors de .CODE : autre segment)
         .CODE
 
-CAPSZ   EQU     16384                   ; puissance de 2, comme dans EXEC.C
+        PUBLIC  _cap_start, _cap_stop, _cap_int23
 
-        PUBLIC  _cap_start, _cap_stop, _cap_count, _cap_int23
+old21   DD      0                       ; vecteurs d'origine
+old10   DD      0
+indos   DD      0                       ; indicateur InDOS
+cds     DW      0                       ; segment de donnees de CODE
+cstk    DW      0                       ; haut de la pile privee
+psp_ss  DW      0                       ; pile du programme
+psp_sp  DW      0
+eoff    DW      0                       ; arguments de con_write
+eseg    DW      0
+ecnt    DW      0
+eforce  DW      0
+win     DB      0                       ; dans le panneau
+canfull DB      0
+busy    DB      0                       ; dans con_write ou con_full
+chr     DB      0
 
-old21   DD      0                       ; INT 21h d'origine
-bufseg  DW      0                       ; segment du tampon
-pos     DW      0                       ; prochain octet
-totlo   DW      0                       ; octets copies
-tothi   DW      0
-
-; Copie AL dans le tampon. Ne modifie que les indicateurs.
-putc    PROC    NEAR
-        push    bx
-        push    es
-        mov     es, cs:bufseg
-        mov     bx, cs:pos
-        mov     es:[bx], al
-        inc     bx
-        and     bx, CAPSZ - 1
-        mov     cs:pos, bx
-        add     cs:totlo, 1
-        adc     cs:tothi, 0
-        pop     es
-        pop     bx
-        ret
-putc    ENDP
-
-; Copie les CX octets en DS:DX.
-putn    PROC    NEAR
-        jcxz    pn9
+; Passe sur la pile privee ; toCODE et toPROG vont par deux, dans la
+; meme procedure. Tous les registres sont gardes.
+toCODE  MACRO
+        mov     cs:busy, 1
         push    ax
+        push    bx
         push    cx
+        push    dx
         push    si
+        push    di
+        push    bp
+        push    ds
+        push    es
+        mov     cs:psp_ss, ss
+        mov     cs:psp_sp, sp
+        cli
+        mov     ss, cs:cds
+        mov     sp, cs:cstk
+        sti
         cld
-        mov     si, dx
-pn1:    lodsb
-        call    putc
-        loop    pn1
+        mov     ds, cs:cds
+        ENDM
+
+toPROG  MACRO
+        cli
+        mov     ss, cs:psp_ss
+        mov     sp, cs:psp_sp
+        sti
+        pop     es
+        pop     ds
+        pop     bp
+        pop     di
         pop     si
+        pop     dx
         pop     cx
+        pop     bx
         pop     ax
-pn9:    ret
-putn    ENDP
+        mov     cs:busy, 0
+        ENDM
+
+; con_write(eseg:eoff, ecnt, eforce)
+emit    PROC    NEAR
+        toCODE
+        push    cs:eforce
+        push    cs:ecnt
+        push    cs:eseg
+        push    cs:eoff
+        call    _con_write
+        toPROG
+        ret
+emit    ENDP
+
+; Le caractere AL
+emitc   PROC    NEAR
+        mov     cs:chr, al
+        mov     cs:eoff, OFFSET chr
+        mov     cs:eseg, cs
+        mov     cs:ecnt, 1
+        call    emit
+        ret
+emitc   ENDP
+
+; BX : descripteur, AL : 82h (sortie) ou 81h (entree). ZF = 1 si c'est la
+; console. Garde les registres.
+iscon   PROC    NEAR
+        push    ax
+        push    dx
+        push    ax
+        mov     ax, 4400h
+        pushf
+        call    DWORD PTR cs:[old21]
+        pop     ax
+        jc      ic1
+        and     dl, al
+        cmp     dl, al
+        jmp     SHORT ic2
+ic1:    or      sp, sp                  ; ZF = 0
+ic2:    pop     dx
+        pop     ax
+        ret
+iscon   ENDP
+
+; Meme chose pour la sortie standard (descripteur 1) et l'entree (0)
+stdout_ PROC    NEAR
+        push    ax
+        push    bx
+        mov     bx, 1
+        mov     al, 82h
+        call    iscon
+        pop     bx
+        pop     ax
+        ret
+stdout_ ENDP
+
+stdin_  PROC    NEAR
+        push    ax
+        push    bx
+        xor     bx, bx
+        mov     al, 81h
+        call    iscon
+        pop     bx
+        pop     ax
+        ret
+stdin_  ENDP
 
 ; ------------------------------------------------- INT 21h
 new21   PROC    FAR
         pushf
         cmp     ah, 40h
-        je      wr
-        cmp     ah, 02h
-        je      c2
-        cmp     ah, 09h
-        je      s9
-        cmp     ah, 06h
-        je      c6
-        cmp     ah, 3Fh
-        je      rd
-        cmp     ah, 01h
-        je      r1
+        jne     n1
+        jmp     wr
+n1:     cmp     ah, 02h
+        jne     n2
+        jmp     c2
+n2:     cmp     ah, 09h
+        jne     n3
+        jmp     s9
+n3:     cmp     ah, 06h
+        jne     n4
+        jmp     c6
+n4:     cmp     ah, 3Fh
+        jne     n5
+        jmp     rd
+n5:     cmp     ah, 0Ah
+        jne     n6
+        jmp     ra
+n6:     cmp     ah, 01h
+        jne     n7
+        jmp     r1
+n7:     cmp     ah, 0Ch
+        je      rc
 pass:   popf
         jmp     DWORD PTR cs:[old21]
 
-c6:     cmp     dl, 0FFh                ; 06h, DL = FFh : lecture
+; 0Ch : vide le tampon du clavier, puis fait la lecture AL
+rc:     cmp     al, 01h
+        je      rc1
+        cmp     al, 0Ah
+        jne     pass
+rc1:    push    ax
+        mov     ax, 0C00h
+        pushf
+        call    DWORD PTR cs:[old21]
+        pop     ax
+        mov     ah, al
+        jmp     n5
+
+; Un caractere : 06h avec DL = FFh est une lecture
+c6:     cmp     dl, 0FFh
         je      pass
-c2:     push    ax
+c2:     call    stdout_
+        jne     pass
+        push    ax
         mov     al, dl
-        call    putc
+        mov     cs:eforce, 0
+        call    emitc
         pop     ax
-        jmp     pass
-
-wr:     cmp     bx, 1
-        je      wr1
-        cmp     bx, 2
+        cmp     cs:win, 1
         jne     pass
-wr1:    call    putn
-        jmp     pass
-
-s9:     push    ax
-        push    si
-        cld
-        mov     si, dx
-s91:    lodsb
-        cmp     al, '$'
-        je      s92
-        call    putc
-        jmp     s91
-s92:    pop     si
-        pop     ax
-        jmp     pass
-
-; Lectures : le DOS d'abord, puis on copie ce qui a ete tape
-rd:     or      bx, bx
-        jne     pass
+        mov     al, dl
         popf
+        iret
+
+s9:     call    stdout_
+        jne     pass
+        push    cx
+        push    si
+        mov     si, dx
+        xor     cx, cx
+s91:    cmp     BYTE PTR [si], '$'
+        je      s92
+        inc     si
+        inc     cx
+        jnz     s91
+s92:    pop     si
+        mov     cs:eforce, 0
+        mov     cs:eoff, dx
+        mov     cs:eseg, ds
+        mov     cs:ecnt, cx
+        pop     cx
+        call    emit
+        cmp     cs:win, 1
+        jne     pass
+        mov     al, '$'
+        popf
+        iret
+
+wr:     jcxz    pass
+        push    ax
+        mov     al, 82h
+        call    iscon
+        pop     ax
+        je      wr0
+        jmp     pass
+wr0:    mov     cs:eforce, 0
+        mov     cs:eoff, dx
+        mov     cs:eseg, ds
+        mov     cs:ecnt, cx
+        call    emit
+        cmp     cs:win, 1
+        je      wr1
+        jmp     pass
+wr1:    popf
+        mov     ax, cx
+        push    bp
+        mov     bp, sp
+        and     BYTE PTR [bp + 6], 0FEh ; pas d'erreur
+        pop     bp
+        iret
+
+; Lectures : le DOS d'abord, puis ce qui a ete tape
+rd:     push    ax
+        mov     al, 81h
+        call    iscon
+        pop     ax
+        je      rd1
+        jmp     pass
+rd1:    popf
         pushf
         call    DWORD PTR cs:[old21]
         pushf
         jc      rd9
-        push    cx
-        mov     cx, ax
-        call    putn
-        pop     cx
+        or      ax, ax
+        jz      rd9
+        mov     cs:eforce, 1
+        mov     cs:eoff, dx
+        mov     cs:eseg, ds
+        mov     cs:ecnt, ax
+        call    emit
 rd9:    popf
         sti
         ret     2                       ; garde les indicateurs du DOS
 
-r1:     popf
+ra:     call    stdin_
+        je      ra1
+        jmp     pass
+ra1:    popf
         pushf
         call    DWORD PTR cs:[old21]
         pushf
-        call    putc
+        push    ax
+        push    bx
+        mov     bx, dx                  ; [1] : longueur, [2] : le texte
+        xor     ax, ax
+        mov     al, [bx + 1]
+        inc     ax                      ; avec le retour chariot
+        mov     cs:ecnt, ax
+        inc     bx
+        inc     bx
+        mov     cs:eoff, bx
+        mov     cs:eseg, ds
+        mov     cs:eforce, 1
+        pop     bx
+        pop     ax
+        call    emit
+        popf
+        sti
+        ret     2
+
+r1:     call    stdin_
+        je      r11
+        jmp     pass
+r11:    popf
+        pushf
+        call    DWORD PTR cs:[old21]
+        pushf
+        mov     cs:eforce, 1
+        call    emitc
         popf
         sti
         ret     2
 new21   ENDP
+
+; ------------------------------------------------- INT 10h
+new10   PROC    FAR
+        pushf
+        cmp     cs:win, 1
+        jne     q10
+        cmp     cs:canfull, 1
+        jne     q10
+        cmp     cs:busy, 0
+        je      s10
+q10:    popf
+        jmp     DWORD PTR cs:[old10]
+s10:
+        cmp     ah, 00h                 ; mode
+        je      t10
+        cmp     ah, 02h                 ; curseur
+        je      t10
+        cmp     ah, 4Fh                 ; VESA
+        je      t10
+        cmp     ah, 13h                 ; chaine
+        je      t10
+        cmp     ah, 05h                 ; page, defilement, caracteres, 0Fh :
+        jb      p10                     ; mode courant (debut de conio)
+        cmp     ah, 0Fh
+        ja      p10
+        cmp     ah, 08h
+        je      p10
+t10:    push    ds
+        push    bx
+        lds     bx, cs:indos
+        cmp     BYTE PTR [bx], 0        ; appel du DOS pour lui-meme ?
+        pop     bx
+        pop     ds
+        jne     p10
+        mov     cs:win, 0
+        toCODE
+        call    _con_full
+        toPROG
+p10:    popf
+        jmp     DWORD PTR cs:[old10]
+new10   ENDP
 
 ; ------------------------------------------------- appels depuis le C
 ; (modele medium : appels lointains, premier argument en [bp + 6])
@@ -144,12 +373,21 @@ _cap_start PROC FAR
         push    bp
         mov     bp, sp
         mov     ax, [bp + 6]
-        mov     cs:bufseg, ax
-        xor     ax, ax
-        mov     cs:pos, ax
-        mov     cs:totlo, ax
-        mov     cs:tothi, ax
+        mov     cs:cstk, ax
+        mov     ax, [bp + 8]
+        mov     cs:canfull, al
+        mov     cs:cds, ds
+        mov     cs:busy, 0
+        mov     cs:win, 1
         push    es
+        mov     ah, 34h
+        int     21h
+        mov     WORD PTR cs:indos, bx
+        mov     WORD PTR cs:indos + 2, es
+        mov     ax, 3510h
+        int     21h
+        mov     WORD PTR cs:old10, bx
+        mov     WORD PTR cs:old10 + 2, es
         mov     ax, 3521h
         int     21h
         mov     WORD PTR cs:old21, bx
@@ -158,6 +396,9 @@ _cap_start PROC FAR
         push    ds
         push    cs
         pop     ds
+        mov     dx, OFFSET new10
+        mov     ax, 2510h
+        int     21h
         mov     dx, OFFSET new21
         mov     ax, 2521h
         int     21h
@@ -171,15 +412,15 @@ _cap_stop PROC  FAR
         lds     dx, cs:old21
         mov     ax, 2521h
         int     21h
+        lds     dx, cs:old10
+        mov     ax, 2510h
+        int     21h
         pop     ds
+        mov     al, 1
+        sub     al, cs:win
+        cbw
         ret
 _cap_stop ENDP
-
-_cap_count PROC FAR
-        mov     ax, cs:totlo
-        mov     dx, cs:tothi
-        ret
-_cap_count ENDP
 
 ; Ctrl+C dans un programme lance par CODE : retour lointain avec la
 ; retenue a 1, ce qui demande au DOS d'abandonner le programme
