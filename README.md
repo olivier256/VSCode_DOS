@@ -30,6 +30,8 @@ engine and the look of EDIT (MS-DOS 6.22).
 - **Terminal**: F6 opens the real DOS command prompt in the same panel, in the
   file's directory. F6 again returns to the editor, Alt+Enter switches to full
   screen and `EXIT` closes it. The file is not saved first.
+- **Zoom**: 25, 28, 30, 34 or 50 lines on a VGA card, changed with Ctrl+- and
+  Shift+Ctrl+- and remembered in `CODE.CFG`.
 - **English and French interface**, and more languages by translating one text
   file.
 - **From ED**: EDIT-style menus and dialogs, find and replace, multi-level undo
@@ -65,6 +67,7 @@ To add a language, copy `LOCALE.EN` to `LOCALE.xx`, translate it and set
 | Ctrl+F9 | Build if needed, then run |
 | F8 / Shift+F8 | Next / previous error |
 | F6 | Switch between the editor and the terminal |
+| Ctrl+- / Shift+Ctrl+- | Zoom out / zoom in (more / fewer lines) |
 | Alt+Enter | Terminal: window or full screen |
 | Shift+PgUp / Shift+PgDn | Terminal: scroll |
 | Alt+Up / Alt+Down | Move the line or block |

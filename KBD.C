@@ -261,6 +261,10 @@ static struct kmap kmap[] = {
     { K_F8,      C_NEXTERR },
     { K_SF8,     C_PREVERR },
     { K_F6,      C_TERM    },
+    { K_CMINUS,  C_ZOOMOUT },       /* avec Maj : C_ZOOMIN (le BIOS jette
+                                       Ctrl+= et Ctrl++) */
+    { K_CPMINUS, C_ZOOMOUT },
+    { K_CPPLUS,  C_ZOOMIN  },
     { K_F10,     C_MENU    },
     { K_ALTTAP,  C_MENU    },
     /*

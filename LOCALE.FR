@@ -21,6 +21,7 @@ NONAME=SANS-NOM
 # Menus : titres. '&' precede la lettre d'acces, differente pour chacun
 M_FILE=&Fichier
 M_EDIT=&Edition
+M_VIEW=Affic&hage
 M_SEARCH=&Recherche
 M_PROG=&Programme
 M_HELP=&Aide
@@ -60,6 +61,10 @@ I_LDEL=&Supprimer la ligne\tMaj+Ctrl+K
 H_LDEL=Supprime la ligne ou les lignes s‚lectionn‚es
 I_SELALL=&Tout s‚lectionner\tCtrl+A
 H_SELALL=S‚lectionne tout le texte
+I_ZOUT=Zoom a&rriŠre\tCtrl+-
+H_ZOUT=CaractŠres plus petits, plus de lignes … l'‚cran
+I_ZIN=Zoom a&vant\tMaj+Ctrl+-
+H_ZIN=CaractŠres plus grands, moins de lignes … l'‚cran
 I_FIND=&Chercher...\tCtrl+F
 H_FIND=Cherche le texte sp‚cifi‚
 I_NEXT=&Poursuivre la recherche\tCtrl+G
@@ -114,6 +119,8 @@ NOCOPY=Memoire insuffisante pour copier
 RUNNING=Ex‚cution en cours...
 BUILDING=Compilation en cours...
 NOERR=Aucune erreur dans le panneau Sortie
+NLINES=" lignes"
+NOCFG=Le zoom n'a pas pu ˆtre enregistr‚ dans CODE.CFG
 
 # Compilation, execution (panneau Sortie)
 OUTPUT=Sortie
@@ -180,7 +187,6 @@ EFILE=Fichier introuvable :\n
 USAGE=" - editeur de sources C pour MS-DOS\nUsage : CODE [fichier]\n    Langue : ligne locale=FR ou locale=EN dans CODE.CFG\nLimites :\n    - environ 500 Ko en memoire conventionnelle\n    - 4 Mo en memoire paginee (HIMEM.SYS /NUMHANDLES=128)\n    - Prevoir environ trois fois la taille du texte en memoire\n\nDans CODE : Alt ou F10 pour les menus, F1 pour la liste des touches."
 LONGNAME=CODE : nom de fichier trop long.
 LOWMEM=CODE : memoire insuffisante.
-BADMODE=CODE : mode video non gere.
 
 # Liste des raccourcis (F1) : de T_KEYS a T_KEYSEND - 1, dans l'ordre
 KEYS=FICHIER
@@ -235,6 +241,8 @@ K45="  Ctrl+Suppr           Mot suivant"
 K46=
 K47=MENUS ET AIDE
 K48="  Alt, F10             Active la barre de menus"
-K49="  Alt+F, E, R, P, A    Ouvre un menu"
+K49="  Alt+F, E, H, R, P, A Ouvre un menu"
 K50="  F1                   Cette liste"
 K51="  Ctrl+P               A propos de CODE"
+K52="  Ctrl+-               Zoom arriŠre (plus de lignes)"
+K53="  Maj+Ctrl+-           Zoom avant (moins de lignes)"

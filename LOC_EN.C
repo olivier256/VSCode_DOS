@@ -22,6 +22,7 @@ struct locent loc_en[] = {
     /* Menus : titres. '&' precede la lettre d'acces, differente pour chacun */
     L(M_FILE, "&File")
     L(M_EDIT, "&Edit")
+    L(M_VIEW, "&View")
     L(M_SEARCH, "&Search")
     L(M_PROG, "&Run")
     L(M_HELP, "&Help")
@@ -62,6 +63,10 @@ struct locent loc_en[] = {
     L(H_LDEL, "Deletes the line or the selected lines")
     L(I_SELALL, "Select &All\tCtrl+A")
     L(H_SELALL, "Selects the whole text")
+    L(I_ZOUT, "Zoom &Out\tCtrl+-")
+    L(H_ZOUT, "Smaller characters, more lines on the screen")
+    L(I_ZIN, "Zoom &In\tShift+Ctrl+-")
+    L(H_ZIN, "Larger characters, fewer lines on the screen")
     L(I_FIND, "&Find...\tCtrl+F")
     L(H_FIND, "Finds the specified text")
     L(I_NEXT, "Find &Next\tCtrl+G")
@@ -117,6 +122,8 @@ struct locent loc_en[] = {
     L(RUNNING, "Running...")
     L(BUILDING, "Building...")
     L(NOERR, "No error in the Output panel")
+    L(NLINES, " lines")
+    L(NOCFG, "The zoom could not be saved in CODE.CFG")
 
     /* Compilation, execution (panneau Sortie) */
     L(OUTPUT, "Output")
@@ -218,7 +225,6 @@ struct locent loc_en[] = {
       "In CODE: Alt or F10 for the menus, F1 for the list of keys.")
     L(LONGNAME, "CODE: file name too long.")
     L(LOWMEM, "CODE: not enough memory.")
-    L(BADMODE, "CODE: unsupported video mode.")
 
     /* Liste des raccourcis (F1) : de T_KEYS a T_KEYSEND - 1, dans l'ordre */
     L(KEYS, "FILE")
@@ -273,8 +279,10 @@ struct locent loc_en[] = {
     L(K46, "")
     L(K47, "MENUS AND HELP")
     L(K48, "  Alt, F10             Activates the menu bar")
-    L(K49, "  Alt+F, E, S, R, H    Opens a menu")
+    L(K49, "  Alt+F, E, V, S, R, H Opens a menu")
     L(K50, "  F1                   This list")
     L(K51, "  Ctrl+P               About CODE")
+    L(K52, "  Ctrl+-               Zoom out (more lines)")
+    L(K53, "  Shift+Ctrl+-         Zoom in (fewer lines)")
     { 0, 0, 0 }
 };

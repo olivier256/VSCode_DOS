@@ -9,7 +9,7 @@
  */
 
 /* Numero de version : defini ici, et nulle part ailleurs */
-#define CODE_VERSION "0.9.1"
+#define CODE_VERSION "0.10.0"
 
 #ifndef CODE_H
 #define CODE_H
@@ -22,8 +22,9 @@ typedef long pos_t;                 /* position dans le texte */
 
 #define NOPOS   (-1L)               /* "aucune position" */
 
-#define SCOLS   80                  /* ecran 80x25 uniquement */
-#define SROWS   25
+#define SCOLS   80                  /* toujours */
+#define MAXROWS 50
+#define SROWS   scr_h               /* 25, 28, 30, 34 ou 50 (zoom) */
 
 /* Couleurs facon EDIT */
 #define A_TEXT  0x17                /* gris sur bleu */
@@ -77,7 +78,8 @@ typedef long pos_t;                 /* position dans le texte */
 /* Disposition de l'ecran, facon EDIT :
  *   rangee 0       barre de menus
  *   rangee 1       haut du cadre, nom du fichier en negatif
- *   rangees 2-22   numeros de ligne et texte (21 rangees au plus)
+ *   rangees 2-22   numeros de ligne et texte (21 rangees ; plus avec
+ *                  le zoom, et tout ce qui suit descend)
  *   rangee 23      bas du cadre, barre de defilement horizontale
  *   rangee 24      barre d'etat
  * Avec le panneau Sortie, le texte n'a plus que TROWS - PROWS - 1 rangees ;
@@ -87,12 +89,12 @@ typedef long pos_t;                 /* position dans le texte */
  */
 #define MROW    0                   /* barre de menus */
 #define TROW0   2                   /* premiere rangee de texte */
-#define TROWS   21                  /* rangees 2 a 22 : hauteur maximale (la
-                                       hauteur courante est trows, CODE.C) */
+#define TROWS   (SROWS - 4)         /* hauteur maximale du texte (la hauteur
+                                       courante est trows, CODE.C) */
 #define TCOL0   1                   /* premiere colonne de texte */
 #define TCOLS   78                  /* colonnes 1 a 78 */
 #define SROW    (SROWS - 1)         /* barre d'etat */
-#define PROWS   7                   /* rangees de texte du panneau Sortie */
+#define PROWS   ((SROWS - 3) / 3)   /* rangees de texte du panneau Sortie */
 #define OUTW    (SCOLS + 2)         /* tampon pour une ligne du panneau */
 #define TABW    4                   /* largeur des tabulations */
 
@@ -175,13 +177,16 @@ int   syn_match(pos_t r, pos_t p, pos_t *m);
 pos_t syn_line(pos_t r, int *st, cell_t *out, long x0, int ncols);
 
 /* ------------------------------------------------------------ SCR.C */
-extern cell_t scr_sh[SCOLS * SROWS];
+extern cell_t scr_sh[SCOLS * MAXROWS];
+extern int scr_h;
 
 int  scr_init(void);
 void scr_done(void);
 void scr_back(void);
 int  scr_used(void);
 void scr_mode(void);
+int  scr_vga(void);
+void scr_lines(int n);
 int  scr_image(int in);
 void scr_blank(void);
 int  scr_read(int row, int col, char *buf);
@@ -297,6 +302,7 @@ void cfg_init(char *exe);
 int  cfg_get(char *name, char *val, int max);
 int  cfg_open(char *name);
 int  cfg_next(char **name, char **val);
+int  cfg_set(char *name, char *val);
 
 /* ------------------------------------------------------------ OUT.C */
 extern int out_sel, out_term, out_off, out_left, out_row, out_col;
@@ -375,6 +381,9 @@ char *utos(unsigned long v, char *d);
 #define K_TAB     9
 #define K_ENTER   13
 #define K_ESC     27
+#define K_CMINUS  31                /* Ctrl+- */
+#define K_CPMINUS KX(0x8E)          /* Ctrl+-, pave numerique */
+#define K_CPPLUS  KX(0x90)          /* Ctrl++, pave numerique */
 #define K_CBKSP   127
 
 /* ------------------------------------------------------- Commandes */
@@ -388,7 +397,7 @@ enum {
     C_SAVEAS, C_REPLACE, C_KEYS, C_CLEAR, C_MENU,
     C_BUILD, C_RUN, C_NEXTERR, C_PREVERR, C_PANEL,
     C_LINEUP, C_LINEDOWN, C_COPYUP, C_COPYDOWN, C_DELLINE,
-    C_UNTAB, C_TERM
+    C_UNTAB, C_TERM, C_ZOOMOUT, C_ZOOMIN
 };
 
 #endif

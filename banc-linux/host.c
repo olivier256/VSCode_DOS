@@ -17,7 +17,7 @@ int _doserrno = 0;
 
 static unsigned char ivt[4096];
 static unsigned char bios[256];
-static unsigned short vram[80 * 25];
+static unsigned short vram[80 * 50];
 static int cur_r, cur_c, cur_shape = 0x0607;
 
 /* ---- memoire DOS : blocs de 16 Ko */
@@ -108,7 +108,9 @@ int int86(int n, union REGS *i, union REGS *o)
             r.h.al = (unsigned char)(last_shift | (bios[0x17] & 0x0C));
         }
     } else if (n == 0x10) {
-        if (r.h.ah == 0x0F) { r.h.al = 3; r.h.ah = 80; }
+        if (r.x.ax == 0x1A00) { r.h.al = 0x1A; r.h.bl = 8; }
+        else if (r.x.ax == 0x0003) { bios[0x84] = 24; }
+        else if (r.h.ah == 0x0F) { r.h.al = 3; r.h.ah = 80; }
         else if (r.h.ah == 0x03) { r.x.cx = 0x0607; }
         else if (r.h.ah == 0x02) { cur_r = r.h.dh; cur_c = r.h.dl; }
         else if (r.h.ah == 0x01) { cur_shape = r.x.cx; }
@@ -154,6 +156,7 @@ static void key_name(char *n)
 {
     int shift = 0;
     if (!strncmp(n, "SHIFT+", 6)) { shift = 2; n += 6; }
+    if (!strcmp(n, "CTRL+-")) { push(31, 0x0C, shift); return; }
     if (!strncmp(n, "CTRL+", 5) && strlen(n) == 6) { push(toupper(n[5]) & 0x1F, lscan(n[5]), shift); return; }
     if (!strncmp(n, "ALT+", 4) && strlen(n) == 5) { push(0, lscan(n[4]), shift); return; }
 #define K(s, a, c) if (!strcmp(n, s)) { push(a, c, shift); return; }

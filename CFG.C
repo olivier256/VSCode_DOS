@@ -10,7 +10,9 @@
 #include <ctype.h>
 #include <fcntl.h>
 #include <io.h>
+#include <stdio.h>
 #include <string.h>
+#include <sys/stat.h>
 #include "code.h"
 
 #define LINEMAX 700                 /* la plus longue ligne utile */
@@ -102,22 +104,90 @@ int cfg_next(char **name, char **val)
     }
 }
 
+/* Meme nom, sans tenir compte de la casse ? */
+static int same(char *p, char *q)
+{
+    while (*p && toupper(*p) == toupper(*q)) p++, q++;
+    return !*p && !*q;
+}
+
 /* Cherche le reglage name dans CODE.CFG, sans tenir compte de la casse ;
    rend 0 s'il est absent. val recoit au plus max - 1 caracteres. */
 int cfg_get(char *name, char *val, int max)
 {
-    char *k, *v, *p, *q;
+    char *k, *v;
     int found = 0;
 
     if (!cfg_open("CODE.CFG")) return 0;
     while (cfg_next(&k, &v)) {
-        for (p = k, q = name; *p && toupper(*p) == toupper(*q); p++, q++)
-            ;
-        if (!found && !*p && !*q) {
+        if (!found && same(k, name)) {
             strncpy(val, v, max - 1);
             val[max - 1] = 0;
             found = 1;
         }
     }
     return found;
+}
+
+static int put(int f, char *s)
+{
+    int n = strlen(s);
+
+    return write(f, s, n) == n && write(f, "\r\n", 2) == 2;
+}
+
+/*
+ * Ecrit le reglage name dans CODE.CFG : remplace sa ligne, ou l'ajoute a la
+ * fin. Le reste du fichier, commentaires compris, ne change pas. On ecrit
+ * d'abord une copie, CODE.CF$ : en cas d'echec (rend 0), l'original reste.
+ */
+int cfg_set(char *name, char *val)
+{
+    char old[96], tmp[96], set[40], *p, *v;
+    int f, c = 0, n, have, done = 0, ok = 1;
+
+    strcpy(old, dir);
+    strcat(old, "CODE.CFG");
+    strcpy(tmp, dir);
+    strcat(tmp, "CODE.CF$");
+    strcpy(set, name);
+    strcat(set, "=");
+    strcat(set, val);
+
+    f = open(tmp, O_CREAT | O_TRUNC | O_WRONLY | O_BINARY, S_IREAD | S_IWRITE);
+    if (f < 0) return 0;
+    have = cfg_open("CODE.CFG");
+    while (have && ok && c != -1 && c != 0x1A) {
+        n = 0;
+        while ((c = next()) != -1 && c != '\n' && c != 0x1A)
+            if (n < LINEMAX - 1) line[n++] = (char)c;
+            else ok = 0;                /* trop longue : on n'y touche pas */
+        if (n == 0 && c != '\n') break;
+        if (n && line[n - 1] == '\r') n--;
+        line[n] = 0;
+        for (p = line; *p == ' ' || *p == '\t'; p++)
+            ;
+        if (!done && *p != '#' && *p != ';' && (v = strchr(p, '=')) != 0) {
+            *v = 0;
+            rtrim(p);
+            if (same(p, name)) {
+                strcpy(line, set);
+                done = 1;
+            } else {                    /* autre reglage : on le remet */
+                n = strlen(p);
+                while (p + n < v) p[n++] = ' ';
+                *v = '=';
+            }
+        }
+        if (!put(f, line)) ok = 0;
+    }
+    if (fd >= 0) close(fd);
+    fd = -1;
+    if (!done && !put(f, set)) ok = 0;
+    if (close(f) != 0) ok = 0;
+    if (!ok || (have && remove(old) != 0)) {
+        remove(tmp);
+        return 0;
+    }
+    return rename(tmp, old) == 0;
 }

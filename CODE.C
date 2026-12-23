@@ -41,7 +41,7 @@ static unsigned long lastsave = 0, lastkey = 0;   /* tops d'horloge */
 #define T_FORCE  2184L          /* ...ou au bout de 120 s quoi qu'il arrive */
 #define T_WIDTH  9L             /* 0,5 s sans frappe : largeur, commentaire */
 #define T_MSG    55L            /* 3 s : duree d'un message d'information */
-static int trows = TROWS;       /* rangees de texte affichees (TROWS au plus) */
+static int trows = 21;          /* rangees de texte affichees (TROWS au plus) */
 static int panel = 0;           /* panneau Sortie ouvert */
 static int pfocus = 0;          /* ...et le clavier agit sur lui */
 static long maxw = 0;           /* largeur de la plus longue ligne */
@@ -56,7 +56,7 @@ static char findstr[64];       /* texte cherche */
 static char repstr[64];         /* texte de remplacement */
 static int f_case = 0, f_word = 0;  /* differencier la casse, mot entier */
 static int bar_hot = 0;         /* Alt enfonce : lettres d'acces des menus allumees */
-static pos_t rs[4 * SROWS + 1];
+static pos_t rs[4 * MAXROWS + 1];
 
 /* Entier non signe en decimal ; rend la fin de la chaine */
 char *utos(unsigned long v, char *d)
@@ -1675,6 +1675,39 @@ static void set_panel(int on)
     if (!on) pfocus = 0;
 }
 
+/* Zoom : hauteurs d'ecran possibles */
+static int heights[] = { 25, 28, 30, 34, 50 };
+#define NH ((int)(sizeof(heights) / sizeof(heights[0])))
+
+/* La hauteur n, ou 25 si elle n'existe pas */
+static int height_ok(int n)
+{
+    int i;
+
+    for (i = 0; i < NH; i++)
+        if (heights[i] == n) return n;
+    return 25;
+}
+
+/* Cran suivant (d = 1 : lettres plus petites) ou precedent (-1), retenu dans
+   CODE.CFG */
+static void do_zoom(int d)
+{
+    static char m[40];
+    int i = 0;
+
+    while (i < NH - 1 && heights[i] != SROWS) i++;
+    i += d;
+    if (i < 0 || i >= NH || !scr_vga()) return;
+    scr_lines(heights[i]);
+    set_panel(panel);
+    clamp_top();
+    utos((unsigned long)SROWS, m);
+    i = cfg_set("lines", m);
+    strcat(m, T(T_NLINES));
+    say(i ? m : T(T_NOCFG), !i);
+}
+
 /* Curseur au debut de la ligne n (1 : la premiere), au milieu de l'ecran */
 static void goto_line(pos_t n)
 {
@@ -1831,6 +1864,8 @@ static int cmd_ok(int cmd)
     case C_REDO:     return (u_have && u_undone) || jn_len(ST_RED) > 0;
     case C_NEXTERR:
     case C_PREVERR:  return out_count() > 0;
+    case C_ZOOMOUT:  return scr_vga() && SROWS < MAXROWS;
+    case C_ZOOMIN:   return SROWS > 25;
     }
     return cmd != C_NONE;
 }
@@ -1859,6 +1894,7 @@ static void handle(int k, int shift)
 
     /* Ctrl+K seul est un prefixe dans VS Code : sans effet ici */
     if (cmd == C_DELLINE && !shift) cmd = C_NONE;
+    if (cmd == C_ZOOMOUT && shift) cmd = C_ZOOMIN;
     u_keep = 0;
     if ((m = mnu_alt(k)) >= 0 || cmd == C_MENU) {
         cmd = mnu_run(m);                   /* menus : la commande choisie */
@@ -1960,6 +1996,8 @@ static void handle(int k, int shift)
     case C_BUILD:    do_build(0); break;
     case C_RUN:      do_run(); break;
     case C_TERM:     do_term(); break;
+    case C_ZOOMOUT:  do_zoom(1); break;
+    case C_ZOOMIN:   do_zoom(-1); break;
     case C_NEXTERR:  next_error(1); break;
     case C_PREVERR:  next_error(-1); break;
     case C_PANEL:
@@ -2013,11 +2051,13 @@ int main(int argc, char *argv[])
         return 1;
     }
     kbd_init();
+    if (cfg_get("lines", lang, sizeof(lang))) scr_h = height_ok(atoi(lang));
     if (!scr_init()) {
-        puts(T(T_BADMODE));
+        puts(T(T_LOWMEM));
         buf_done();
         return 1;
     }
+    set_panel(0);
     ui_paint = compose;
     mnu_enabled = cmd_ok;
     fdl_init();

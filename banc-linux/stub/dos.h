@@ -23,4 +23,10 @@ void hardresume(int r);
 void ctrlbrk(int (*f)(void));
 int getcbrk(void);
 int setcbrk(int v);
+#define outportb(p, v) ((void)(p), (void)(v))
+#define inportb(p) 0
+#ifndef enable
+#define enable()
+#define disable()
+#endif
 #endif

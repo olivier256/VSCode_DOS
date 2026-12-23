@@ -64,6 +64,11 @@ static struct mitem m_edit[] = {
     { T_I_SELALL, T_H_SELALL, C_SELALL }
 };
 
+static struct mitem m_view[] = {
+    { T_I_ZOUT, T_H_ZOUT, C_ZOOMOUT },
+    { T_I_ZIN, T_H_ZIN, C_ZOOMIN }
+};
+
 static struct mitem m_search[] = {
     { T_I_FIND, T_H_FIND, C_FIND },
     { T_I_NEXT, T_H_NEXT, C_FINDNEXT },
@@ -92,6 +97,7 @@ static struct mitem m_help[] = {
 static struct menu menus[] = {
     { T_M_FILE,   m_file,   NITEMS(m_file)   },
     { T_M_EDIT,   m_edit,   NITEMS(m_edit)   },
+    { T_M_VIEW,   m_view,   NITEMS(m_view)   },
     { T_M_SEARCH, m_search, NITEMS(m_search) },
     { T_M_PROG,   m_prog,   NITEMS(m_prog)   },
     { T_M_HELP,   m_help,   NITEMS(m_help)   }      /* a droite de la barre */
