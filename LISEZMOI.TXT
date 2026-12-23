@@ -79,10 +79,21 @@ l'interrompt. L'editeur est fige pendant ce temps.
   - Dans DOSBox, Ctrl+F9 ferme DOSBox : passer par le menu Programme. Ce
     qu'un MAKE.BAT affiche par ECHO n'y est pas repris dans le panneau.
 
-Programme, Terminal ouvre l'interpreteur de commandes (COMMAND.COM, ou celui
-que designe COMSPEC) sur tout l'ecran, dans le repertoire du fichier. EXIT
-ramene a CODE. L'ecran du terminal est retrouve tel quel a l'ouverture
-suivante.
+F6 (ou Programme, Terminal) ouvre l'interpreteur de commandes, COMMAND.COM ou
+celui que designe COMSPEC, dans la fenetre du bas et dans le repertoire du
+fichier. A l'invite :
+    F6                    revient a l'editeur, la fenetre reste ; F6 encore
+                          reprend dans le meme repertoire
+    Alt+Entree            fenetre ou plein ecran
+    Maj+PgPrec, PgSuiv    remonte, redescend dans ce qui a defile
+    EXIT                  ferme le terminal et la fenetre
+Pendant qu'une commande tourne, ces touches sont pour elle, et l'editeur est
+fige. Les programmes prennent tout l'ecran dans les memes cas qu'avec Ctrl+F9.
+  - F6 termine COMMAND.COM, et F6 encore en lance un autre : les variables
+    definies par SET dans le terminal sont perdues, pas l'historique de
+    DOSKEY.
+  - L'interpreteur integre a DOSBox ne peut pas etre mis en fenetre : le
+    terminal y est toujours en plein ecran, et EXIT ramene a CODE.
   - Le fichier n'est pas enregistre avant : les commandes voient la version
     du disque. Si elles le modifient, CODE ne le recharge pas. Seule la
     copie de secours (.SAV) est mise a jour.
@@ -90,9 +101,9 @@ suivante.
     programme resident ne doit pas etre charge depuis le terminal : il
     resterait en memoire au-dessus de CODE.
 
-F6 passe de l'editeur au panneau et inversement. Dans le panneau : fleches,
-Entree pour aller a l'erreur choisie, Echap pour fermer. Echap dans
-l'editeur ferme aussi le panneau (apres avoir annule la selection).
+Programme, Parcourir la sortie permet de se deplacer dans le panneau : fleches,
+Entree pour aller a l'erreur choisie, F6 pour revenir, Echap pour fermer.
+Echap dans l'editeur ferme aussi le panneau (apres avoir annule la selection).
 
 
 Langue
@@ -126,7 +137,7 @@ commandes indisponibles (Copier sans selection...) sont grisees.
   Recherche  Chercher Ctrl+F, Poursuivre la recherche Ctrl+G (ou F3),
              Remplacer Ctrl+H
   Programme  Compiler F9, Executer Ctrl+F9, Erreur suivante F8, Erreur
-             precedente Maj+F8, Panneau Sortie F6, Terminal
+             precedente Maj+F8, Terminal F6, Parcourir la sortie
   Aide       Clavier F1 (liste des raccourcis), A propos de Ctrl+P
 
 Les menus sont decrits par les tables de MNU.C.
@@ -161,7 +172,9 @@ Maj+Ctrl+K                             supprimer la ligne ou le bloc
 Tab / Maj+Tab                          indenter / desindenter le bloc
 F9 / Ctrl+F9                           compiler / executer
 F8 / Maj+F8                            erreur suivante / precedente
-F6                                     editeur / panneau Sortie
+F6                                     terminal / editeur
+Alt+Entree                             terminal : fenetre / plein ecran
+Maj+PgPrec / Maj+PgSuiv                terminal : remonter / redescendre
 F1                                     liste des raccourcis
 Ctrl+P                                 a propos (version, memoire utilisee)
 Alt ou F10                             barre de menus

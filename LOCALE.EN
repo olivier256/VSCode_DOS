@@ -75,10 +75,10 @@ I_NERR=&Next Error\tF8
 H_NERR=Goes to the next error
 I_PERR=&Previous Error\tShift+F8
 H_PERR=Goes to the previous error
-I_PANEL=&Output Panel\tF6
-H_PANEL=Switches between the editor and the Output panel
-I_TERM=&Terminal
-H_TERM=Opens the DOS command prompt; EXIT returns to CODE
+I_TERM=&Terminal\tF6
+H_TERM=Opens the DOS command prompt in the panel
+I_PANEL=Browse &Output
+H_PANEL=Moves through the panel with the arrows; ENTER goes to an error
 I_KEYS=&Keyboard\tF1
 H_KEYS=Shows the list of keyboard shortcuts
 I_ABOUT=&About...\tCtrl+P
@@ -92,6 +92,7 @@ SB_BTNS=ENTER=Execute  ESC=Cancel  TAB=Next button
 SB_OK=ENTER=OK
 SB_DLG=ENTER=Execute  ESC=Cancel  TAB=Next field  ARROW=Next item
 SB_PANEL=ENTER=Go to error  ESC=Close  F6=Editor
+SB_TERM=F6=Editor  ALT+ENTER=Full screen  SHIFT+PGUP=Scroll
 
 # Status bar messages (55 characters at most)
 NOMEM=Out of memory
@@ -117,6 +118,7 @@ NOERR=No error in the Output panel
 
 # Build, run (Output panel)
 OUTPUT=Output
+TERM=Terminal
 BUILDOK=Build succeeded
 BUILDKO=Build failed
 NERRS=" error(s), "
@@ -193,8 +195,10 @@ K07=RUN
 K08="  F9                   Build"
 K09="  Ctrl+F9              Run"
 K10="  F8, Shift+F8         Next, previous error"
-K11="  F6                   Editor / Output panel"
-K12="  Esc                  Closes the Output panel"
+K11="  F6                   Terminal / editor"
+K12="  Esc                  Closes the panel"
+K12B="  Alt+Enter            Terminal: window / full screen"
+K12C="  Shift+PgUp, PgDn     Terminal: scroll up / down"
 K13=
 K14=EDIT
 K15="  Ctrl+Z               Undo"

@@ -7,10 +7,11 @@
  *     l'INT 21h : ce que le programme affiche par le DOS nous arrive
  *     (con_write) au lieu d'aller a l'ecran, et ce que l'on tape s'y
  *     ajoute. Si le programme veut l'ecran pour lui (graphismes, conio),
- *     CAP.ASM le voit a ses appels au BIOS, et on le lui laisse
- *     (con_full).
+ *     CAP.ASM le voit a ses appels au BIOS, et on le lui laisse.
  *
- *   exe_term() : l'interpreteur de commandes lui-meme, jusqu'a EXIT.
+ *   exe_term() : l'interpreteur de commandes, de la meme maniere, dans le
+ *     panneau ou sur tout l'ecran. CODE le quitte par F6, en gardant la
+ *     fenetre ; le suivant reprend au meme endroit, sans se presenter.
  */
 
 #include <dir.h>
@@ -23,13 +24,23 @@
 
 #define STKSZ 2048
 
-void cap_start(char *stk, int full);
+void cap_start(char *stk, int full, int term);
 int  cap_stop(void);
 void interrupt cap_int23(void);
 
-static char stk[STKSZ];                 /* pile de con_write et con_full */
+static char stk[STKSZ];                 /* pile de con_write et con_event */
 static int win;                         /* le panneau est a l'ecran */
 static unsigned long shown;             /* octets affiches en plein ecran */
+static int crow, crows;                 /* rangees occupees */
+static int zoom = 0;                    /* terminal sur tout l'ecran */
+static int boot;                        /* le shell n'a pas encore demande de
+                                           commande : on n'en garde que la
+                                           ligne en cours, son invite */
+static char bline[OUTW];
+static int bn;
+static int mute;                        /* quitte par F6 */
+static char typed[OUTW];                /* commande en cours de frappe */
+static int tcur;                        /* ...et colonne du curseur */
 static int err;                         /* errno du dernier lancement */
 static int old_disk;
 static char old_dir[70];                /* "X:\CHEMIN" du lecteur de travail */
@@ -95,23 +106,151 @@ static void why(char *prog)
     out_putc('\n');
 }
 
+/* Une sequence d'ANSI.SYS (ESC [ ... lettre) est en cours ; seul
+   l'effacement (J) a un effet, le reste est ignore. Rend 1 si c fait
+   partie d'une sequence. */
+static int ansi(int c)
+{
+    static int st = 0;
+
+    if (c == 0x1B) {
+        st = 1;
+        return 1;
+    }
+    if (st == 0) return 0;
+    if (st == 1) st = c == '[' ? 2 : 0;
+    else if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')) {
+        st = 0;
+        if (c == 'J') out_clear();
+    }
+    return 1;
+}
+
 /*
  * Appelee par CAP.ASM, pendant que le programme tourne, avec ce qu'il
  * affiche ou ce qu'il vient de lire. Interdit ici : le DOS. force : le DOS
- * a lui-meme ecrit a l'ecran (echo de la saisie), on redessine tout.
+ * a lui-meme ecrit a l'ecran (echo de la saisie), on redessine tout ;
+ * force = 2 : c'est une commande tapee dans le shell.
  */
 void con_write(char far *p, unsigned n, int force)
 {
+    int c;
+
+    if (mute) return;
     if (!win) shown += n;
-    while (n--) out_putc((unsigned char)*p++);
-    if (win) out_live(SROW - PROWS, PROWS, force);
+    if (force == 2 && n == 1 && win) {  /* ligne vide, ou macro de DOSKEY,
+                                           que l'on ne voit qu'a l'ecran */
+        scr_read(out_row, out_col, typed);
+        out_puts(typed);
+    }
+    while (n--) {
+        c = (unsigned char)*p++;
+        if (ansi(c)) continue;
+        if (!boot) out_putc(c);
+        else if (c == '\n') bn = 0;
+        else if (c >= ' ' && bn < SCOLS) bline[bn++] = (char)c;
+    }
+    if (win && !boot) out_live(crow, crows, force);
 }
 
-/* Appelee par CAP.ASM : le programme prend tout l'ecran */
-void con_full(void)
+/* Rangees du panneau, ou de tout l'ecran */
+static void place(int full)
 {
-    win = 0;
-    scr_done();
+    crow = full ? 0 : SROW - PROWS;
+    crows = full ? SROWS : PROWS;
+}
+
+/* Le programme n'a ecrit que sans passer par le DOS (cprintf...) : ce
+   serait perdu, on laisse le temps de lire */
+static void look(void)
+{
+    int sh;
+
+    if (shown || !scr_used()) return;
+    while (kbd_pending()) kbd_get(&sh);
+    scr_prompt(T(T_PRESSKEY));
+    while (!kbd_pending()) kbd_idle();
+    while (kbd_pending()) kbd_get(&sh);
+}
+
+/* Evenements signales par CAP.ASM (memes numeros) */
+#define EV_FULL   1                     /* un programme prend tout l'ecran */
+#define EV_PROMPT 2                     /* le shell va lire une commande */
+#define EV_CLS    3                     /* CLS */
+#define EV_ZOOM   4                     /* Alt+Entree */
+#define EV_UP     5                     /* Maj+PgPrec */
+#define EV_DOWN   6                     /* Maj+PgSuiv */
+#define EV_LIVE   7                     /* autre touche ensuite */
+#define EV_BREAK  8                     /* Ctrl+C pendant la frappe */
+#define EV_EXIT   9                     /* F6 */
+#define EV_LOST   10                    /* saisie abandonnee, sans prevenir */
+#define EV_BACK   11                    /* fin du programme en plein ecran */
+
+void con_event(int ev)
+{
+    if (mute) return;
+    if (out_off == 0 && (ev == EV_ZOOM || ev == EV_UP || ev == EV_DOWN ||
+                         ev == EV_BREAK))
+        tcur = scr_read(out_row, out_col, typed);
+
+    switch (ev) {
+    case EV_FULL:
+        win = 0;
+        shown = 0;
+        scr_blank();
+        return;
+    case EV_PROMPT:
+        if (boot) {
+            boot = 0;
+            bline[bn] = 0;
+            if (out_left) out_unline();
+            else out_newline();
+            out_left = 0;
+            out_puts(bline);
+        }
+        out_off = 0;
+        break;
+    case EV_BACK:
+        look();
+        scr_mode();
+        win = 1;
+        break;
+    case EV_CLS:
+        out_clear();
+        break;
+    case EV_ZOOM:
+        if (scr_image(zoom)) zoom = !zoom;
+        place(zoom);
+        /* on revient aussi en bas */
+    case EV_LIVE:
+        out_off = 0;
+        out_live(crow, crows, 1);
+        scr_type(out_row, out_col, typed, tcur);
+        return;
+    case EV_UP:
+        out_off += crows - 1;
+        break;
+    case EV_DOWN:
+        out_off -= crows - 1;
+        if (out_off <= 0) {
+            con_event(EV_LIVE);
+            return;
+        }
+        break;
+    case EV_BREAK:
+        out_off = 0;
+        out_puts(typed);
+        out_puts("^C\n");
+        break;
+    case EV_LOST:
+        out_putc('\n');
+        break;
+    case EV_EXIT:
+        out_off = 0;
+        mute = 1;
+        return;
+    }
+    out_live(crow, crows, 1);
 }
 
 /*
@@ -123,20 +262,13 @@ int exe_window(char *prog, char *arg, int shell, int full)
     int r, sh;
 
     win = 1;
-    shown = 0;
+    boot = mute = 0;
+    place(0);
     scr_shape(1);
-    out_live(SROW - PROWS, PROWS, 1);
-    cap_start(stk + STKSZ, full);
+    out_live(crow, crows, 1);
+    cap_start(stk + STKSZ, full, 0);
     r = child(prog, arg, shell);
-    full = cap_stop();
-    win = 0;
-    if (full && r != -1 && shown == 0 && scr_used()) {
-        /* il a ecrit sans passer par le DOS (cprintf...) : ce serait
-           perdu, on laisse le temps de lire */
-        while (kbd_pending()) kbd_get(&sh);
-        scr_prompt(T(T_PRESSKEY));
-        while (!kbd_pending()) kbd_idle();
-    }
+    if ((cap_stop() & 1) && r != -1) look();
     scr_back();
     while (kbd_pending()) kbd_get(&sh);
     out_newline();
@@ -144,24 +276,55 @@ int exe_window(char *prog, char *arg, int shell, int full)
     return r;
 }
 
-/* Terminal : COMMAND.COM (ou celui de COMSPEC) sur tout l'ecran, que l'on
-   retrouve comme on l'avait laisse. Rien n'est copie dans le panneau, sauf
-   l'explication d'un echec (rend alors -1). */
+/* L'interpreteur integre a DOSBox n'appelle pas les interruptions que
+   CAP.ASM surveille */
+static int dosbox(char *cs)
+{
+    return cs[0] == 'Z' &&
+           *(unsigned long far *)MK_FP(0xF000, 0xE061) == 0x42534F44L;
+}
+
+/*
+ * Terminal : COMMAND.COM, ou celui de COMSPEC, dans le panneau (ouvert et
+ * affiche). Rend 0 apres EXIT, 1 si on l'a quitte par F6, -1 en cas d'echec.
+ */
 int exe_term(void)
 {
     char *cs = getenv("COMSPEC");
-    int r, sh;
+    int r, sh, k = 0;
 
     if (!cs) cs = "COMMAND.COM";
-    scr_done();
-    scr_term(1);
-    r = child(cs, (char *)0, 0);
-    scr_term(0);
+    if (dosbox(cs)) {                   /* directement sur tout l'ecran */
+        scr_done();
+        scr_term(1);
+        r = child(cs, (char *)0, 0);
+        scr_term(0);
+    } else {
+        win = boot = 1;
+        bn = mute = out_off = 0;
+        if (zoom && !scr_image(0)) zoom = 0;
+        place(zoom);
+        scr_shape(1);
+        out_live(crow, crows, 1);
+        cap_start(stk + STKSZ, 1, 1);
+        r = child(cs, (char *)0, 0);
+        k = cap_stop();
+    }
     scr_back();
     while (kbd_pending()) kbd_get(&sh);
-    if (r == -1 && out_open()) {
-        out_clear();
+    if (r == -1) {
+        out_newline();
         why(cs);
+        return -1;
     }
-    return r;
+    out_left = (k & 2) != 0;
+    return out_left;
+}
+
+/* Repertoire courant, complet, dans buf (70 octets) */
+void exe_where(char *buf)
+{
+    buf[0] = (char)('A' + getdisk());
+    strcpy(buf + 1, ":\\");
+    getcurdir(0, buf + 3);
 }

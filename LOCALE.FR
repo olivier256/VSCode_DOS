@@ -74,10 +74,10 @@ I_NERR=Erreur &suivante\tF8
 H_NERR=Va … l'erreur suivante
 I_PERR=Erreur &pr‚c‚dente\tMaj+F8
 H_PERR=Va … l'erreur pr‚c‚dente
-I_PANEL=Panneau S&ortie\tF6
-H_PANEL=Passe de l'‚diteur au panneau Sortie, et inversement
-I_TERM=&Terminal
-H_TERM=Ouvre l'invite de commandes du DOS ; EXIT ramŠne … CODE
+I_TERM=&Terminal\tF6
+H_TERM=Ouvre l'invite de commandes du DOS dans le panneau
+I_PANEL=Parc&ourir la sortie
+H_PANEL=Parcourt le panneau avec les flŠches ; ENTREE va … une erreur
 I_KEYS=&Clavier\tF1
 H_KEYS=Affiche la liste des raccourcis clavier
 I_ABOUT=&A propos de...\tCtrl+P
@@ -91,6 +91,7 @@ SB_BTNS=ENTREE=Ex‚cuter  ECHAP=Annuler  TAB=Bouton suiv.
 SB_OK=ENTREE=OK
 SB_DLG=ENTREE=Ex‚cuter  ECHAP=Annuler  TAB=Champ suiv.  FLECHE=El‚m. suiv.
 SB_PANEL=ENTREE=Aller … l'erreur  ECHAP=Fermer  F6=Editeur
+SB_TERM=F6=Editeur  ALT+ENTREE=Plein ‚cran  MAJ+PGPREC=Remonter
 
 # Messages de la barre d'etat (55 caracteres au plus)
 NOMEM=Memoire pleine
@@ -116,6 +117,7 @@ NOERR=Aucune erreur dans le panneau Sortie
 
 # Compilation, execution (panneau Sortie)
 OUTPUT=Sortie
+TERM=Terminal
 BUILDOK=Compilation r‚ussie
 BUILDKO=Echec de la compilation
 NERRS=" erreur(s), "
@@ -192,8 +194,10 @@ K07=PROGRAMME
 K08="  F9                   Compiler"
 K09="  Ctrl+F9              Ex‚cuter"
 K10="  F8, Maj+F8           Erreur suivante, pr‚c‚dente"
-K11="  F6                   Editeur / panneau Sortie"
-K12="  Echap                Ferme le panneau Sortie"
+K11="  F6                   Terminal / ‚diteur"
+K12="  Echap                Ferme le panneau"
+K12B="  Alt+Entr‚e           Terminal en plein ‚cran"
+K12C="  Maj+PgPr‚c, PgSuiv   D‚filement du terminal"
 K13=
 K14=EDITION
 K15="  Ctrl+Z               Annuler"

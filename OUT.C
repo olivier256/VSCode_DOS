@@ -15,6 +15,11 @@
 #define OUTSZ   16384u
 
 int out_sel = 0;                    /* ligne choisie */
+int out_term = 0;                   /* le terminal est ouvert */
+int out_off = 0;                    /* out_live montre out_off lignes plus haut */
+int out_left = 0;                   /* la derniere ligne est l'invite du
+                                       terminal quitte par F6 */
+int out_row, out_col;               /* place du curseur, selon out_live */
 
 static unsigned oseg = 0;           /* segment du bloc, 0 : pas encore reserve */
 static unsigned olen = 0;           /* octets utilises */
@@ -41,7 +46,7 @@ void out_clear(void)
 {
     olen = 0;
     nl = ocol = ox = 0;
-    otop = out_sel = 0;
+    otop = out_sel = out_left = 0;
 }
 
 /* Nombre de lignes ; la derniere compte meme sans '\n' */
@@ -118,6 +123,13 @@ void out_newline(void)
     if (ocol) out_putc('\n');
 }
 
+/* Oublie la ligne en cours */
+void out_unline(void)
+{
+    olen -= ocol;
+    ocol = ox = 0;
+}
+
 /* Debut de la ligne n */
 static unsigned line_at(int n)
 {
@@ -169,14 +181,14 @@ static int row_draw(int row, char *t, int a)
    clavier agit sur le panneau, et la barre de defilement est visible */
 void out_draw(int row, int h, int focus)
 {
-    char t[OUTW], *s = T(T_OUTPUT);
+    char t[OUTW], *s = T(out_term ? T_TERM : T_OUTPUT);
     int i, k, a, n = out_count(), w = strlen(s) + 2;
     unsigned p;
 
     if (out_sel < otop) otop = out_sel;
     if (out_sel >= otop + h) otop = out_sel - h + 1;
 
-    a = focus ? A_OSEL : A_OTEXT;
+    a = focus || out_term ? A_OSEL : A_OTEXT;
     scr_fill(row, 0, SCOLS, 0xC4, A_OTEXT);
     scr_fill(row, (SCOLS - w) / 2, w, ' ', a);
     scr_puts(row, (SCOLS - w) / 2 + 1, s, a);
@@ -204,7 +216,8 @@ void out_draw(int row, int h, int focus)
  * Pendant qu'un programme tourne : montre les h dernieres lignes a partir
  * de la rangee row, et place le curseur. S'il n'y a pas de nouvelle ligne
  * depuis la derniere fois, seule la ligne en cours est redessinee ; force
- * redessine tout, y compris le reste de l'ecran.
+ * redessine tout, y compris le reste de l'ecran. Avec out_off, on regarde
+ * plus haut, et le curseur est cache.
  */
 void out_live(int row, int h, int force)
 {
@@ -217,6 +230,18 @@ void out_live(int row, int h, int force)
     if (!oseg) return;
     p = OPTR(0);
     i = olen - ocol;
+    if (out_off > nl - n) out_off = nl - n;
+    if (out_off < 0) out_off = 0;
+    if (out_off) {
+        i = line_at(nl - n - out_off);
+        for (k = 0; k < h; k++) {
+            i = get(i, t);
+            row_draw(row + k, t, 0);
+        }
+        scr_rows(0, SROWS, 1);
+        scr_cursor(SROWS, 0);
+        return;
+    }
     if (nl != last || force) {
         for (k = 0; k < n; k++)
             for (i--; i > 0 && p[i - 1] != '\n'; i--)
@@ -233,5 +258,7 @@ void out_live(int row, int h, int force)
     row_draw(row + n, t, 0);
     if (force) scr_rows(0, SROWS, 1);
     else scr_rows(row, h, 0);
-    scr_cursor(row + n, ox < SCOLS ? ox : SCOLS - 1);
+    out_row = row + n;
+    out_col = ox < SCOLS ? ox : SCOLS - 1;
+    scr_cursor(out_row, out_col);
 }

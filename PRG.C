@@ -225,16 +225,22 @@ int prg_parse(char *s, char *name, pos_t *line)
     return k;
 }
 
-/* Terminal, dans le repertoire du document. Rend -1 en cas d'echec. */
+/* Terminal, dans le repertoire du document, ou celui ou on l'avait laisse
+   par F6. Meme resultat que exe_term(). */
 int prg_term(char *fname)
 {
+    static char tdir[PLEN] = "";
     int r, in = 0;
 
-    if (fname[0]) {                     /* sans nom : repertoire courant */
-        split(fname);
+    if (tdir[0]) in = exe_enter(tdir);
+    if (!in) {
+        if (fname[0]) split(fname);
+        else exe_where(dir);
         in = exe_enter(dir);
     }
     r = exe_term();
+    tdir[0] = 0;
+    if (r == 1) exe_where(tdir);
     if (in) exe_leave();
     return r;
 }

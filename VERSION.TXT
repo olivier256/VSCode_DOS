@@ -2,6 +2,12 @@ Version
 =======
 (de la plus r‚cente … la plus ancienne)
 
+0.9.0	- F6 : le terminal s'ouvre dans la fenetre du bas, avec tout ce qui s'y
+	  trouve deja ; F6 a nouveau revient a l'editeur, EXIT ferme la fenetre
+	- Alt+Entree : terminal en fenetre ou en plein ecran ; Maj+PgPrec et
+	  Maj+PgSuiv : ce qui a defile
+	- l'ancien F6 est dans le menu Programme, Parcourir la sortie
+
 0.8.0	- F9 et Ctrl+F9 affichent en direct dans le panneau Sortie, saisies
 	  comprises ; un programme qui utilise les graphismes ou conio prend
 	  de lui-meme tout l'ecran

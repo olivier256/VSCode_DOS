@@ -35,11 +35,12 @@ enum {
     T_H_CUP, T_I_CDOWN, T_H_CDOWN, T_I_LDEL, T_H_LDEL, T_I_SELALL,
     T_H_SELALL, T_I_FIND, T_H_FIND, T_I_NEXT, T_H_NEXT, T_I_REPL,
     T_H_REPL, T_I_BUILD, T_H_BUILD, T_I_RUN, T_H_RUN, T_I_NERR, T_H_NERR,
-    T_I_PERR, T_H_PERR, T_I_PANEL, T_H_PANEL, T_I_TERM, T_H_TERM, T_I_KEYS, T_H_KEYS,
+    T_I_PERR, T_H_PERR, T_I_TERM, T_H_TERM, T_I_PANEL, T_H_PANEL, T_I_KEYS, T_H_KEYS,
     T_I_ABOUT, T_H_ABOUT,
 
     /* Barre d'etat */
     T_LINE, T_COL, T_SB_MENU, T_SB_BTNS, T_SB_OK, T_SB_DLG, T_SB_PANEL,
+    T_SB_TERM,
 
     /* Messages de la barre d'etat (55 caracteres au plus) */
     T_NOMEM, T_NOMEMINS, T_NOUNDOMEM, T_NOREDO, T_NOUNDO, T_UNDOFAIL,
@@ -47,7 +48,7 @@ enum {
     T_NOTFOUND, T_NREPL, T_NREPLS, T_NOSEL, T_NOCOPY, T_BUILDING, T_RUNNING, T_NOERR,
 
     /* Compilation, execution (panneau Sortie) */
-    T_OUTPUT, T_BUILDOK, T_BUILDKO, T_NERRS, T_NWARNS, T_NOBUILD, T_NOEXE,
+    T_OUTPUT, T_TERM, T_BUILDOK, T_BUILDKO, T_NERRS, T_NWARNS, T_NOBUILD, T_NOEXE,
     T_NOPROG, T_NORAM, T_NOLAUNCH, T_RETCODE, T_PRESSKEY,
 
     /* Boites de dialogue. Les boutons d'une meme boite doivent avoir
@@ -69,7 +70,7 @@ enum {
 
     /* Liste des raccourcis (F1) : de T_KEYS a T_KEYSEND - 1, dans l'ordre */
     T_KEYS, T_K01, T_K02, T_K03, T_K04, T_K05, T_K06, T_K07, T_K08, T_K09,
-    T_K10, T_K11, T_K12, T_K13, T_K14, T_K15, T_K16, T_K17, T_K18, T_K19,
+    T_K10, T_K11, T_K12, T_K12B, T_K12C, T_K13, T_K14, T_K15, T_K16, T_K17, T_K18, T_K19,
     T_K20, T_K21, T_K22, T_K23, T_K24, T_K25, T_K25B, T_K26, T_K27, T_K28, T_K29,
     T_K30, T_K31, T_K32, T_K33, T_K34, T_K35, T_K36, T_K37, T_K38, T_K39,
     T_K40, T_K41, T_K42, T_K43, T_K44, T_K45, T_K46, T_K47, T_K48, T_K49,

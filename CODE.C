@@ -795,7 +795,8 @@ static void draw_title(void)
     t[n++] = ' ';
     t[n] = 0;
     scr_fill(TROW0 - 1, 1, SCOLS - 2, 0xC4, A_FRAME);
-    scr_puts(TROW0 - 1, (SCOLS - n) / 2, t, pfocus ? A_FRAME : A_TITLE);
+    scr_puts(TROW0 - 1, (SCOLS - n) / 2, t,
+             pfocus || out_term ? A_FRAME : A_TITLE);
 }
 
 /* Place la fenetre (top, lay_x) pour montrer le curseur ; calcule sa
@@ -1764,9 +1765,23 @@ static void do_run(void)
    jour : ce que l'on lance de la peut bloquer la machine. */
 static void do_term(void)
 {
+    int r;
+
     if (asdirty) autosave();
+    if (!out_open()) {
+        say(T(T_NOMEM), 1);
+        return;
+    }
+    set_panel(1);
+    pfocus = 0;
+    out_term = 1;
+    say(T(T_SB_TERM), 0);
+    render();
+    r = prg_term(fname);
+    out_term = 0;
     msg = 0;
-    if (prg_term(fname) == -1 && out_open()) set_panel(1);
+    out_select(out_count() - 1);
+    if (r == 0) set_panel(0);           /* EXIT ferme la fenetre */
     buf_gen++;                          /* les .H ont pu changer (DOC.C) */
 }
 
@@ -1787,6 +1802,7 @@ static int panel_cmd(int cmd)
     case C_BOTTOM:   n = out_count(); break;
     case C_ENTER:    goto_error(n); return 1;
     case C_ESC:      set_panel(0); return 1;
+    case C_TERM:     pfocus = 0; return 1;
     default:
         /* frappe et edition : sans effet ici, pour ne pas modifier le
            texte par megarde */

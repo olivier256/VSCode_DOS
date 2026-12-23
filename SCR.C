@@ -24,11 +24,11 @@ static unsigned orig_shape;
  * 80x25 (40 colonnes, 43/50 lignes, graphique), on repasse en
  * mode 3 ; DISPLAY.SYS recharge alors la page de codes active.
  */
-int scr_init(void)
+void scr_mode(void)
 {
     union REGS r;
     unsigned off, rows;
-    int mode, i;
+    int mode;
 
     r.h.ah = 0x0F;
     int86(0x10, &r, &r);
@@ -49,7 +49,13 @@ int scr_init(void)
     orig_shape = r.x.cx;
     if (orig_shape & 0x2000)            /* curseur cache au lancement */
         orig_shape = (mode == 7) ? 0x0B0C : 0x0607;
+}
 
+int scr_init(void)
+{
+    int i;
+
+    scr_mode();
     for (i = 0; i < SCOLS * SROWS; i++) {
         scr_sh[i] = (A_TEXT << 8) | ' ';
         scr_on[i] = 0;                  /* force le premier affichage */
@@ -105,27 +111,89 @@ int scr_used(void)
     return 0;
 }
 
+/* Un ecran de memoire DOS, reserve au premier usage et jamais rendu ; 0 si
+   la memoire manque */
+static cell_t far *spare(void)
+{
+    static unsigned seg = 0;
+    unsigned u;
+
+    if (!seg) {
+        if (allocmem(SCOLS * SROWS / 8, &u) != -1) return 0;
+        seg = u;
+    }
+    return (cell_t far *)MK_FP(seg, 0);
+}
+
+/* Met de cote l'image de travail (in = 0) ou la reprend (in = 1) ; rend 0
+   si la memoire manque */
+int scr_image(int in)
+{
+    cell_t far *t = spare();
+    int i;
+
+    if (!t) return 0;
+    for (i = 0; i < SCOLS * SROWS; i++)
+        if (in) scr_sh[i] = t[i];
+        else t[i] = scr_sh[i];
+    return 1;
+}
+
+/* Efface l'ecran, et lui seul : scr_sh ne change pas. Il faudra tout
+   redessiner (scr_rows, force). */
+void scr_blank(void)
+{
+    int i;
+
+    for (i = 0; i < SCOLS * SROWS; i++) vram[i] = 0x0720;
+    cur_r = cur_ins = -1;
+    scr_cursor(0, 0);
+    scr_shape(1);
+}
+
+/* Ce qui est vraiment affiche en rangee row a partir de col, sans les
+   blancs de la fin ; rend la colonne du curseur */
+int scr_read(int row, int col, char *buf)
+{
+    union REGS r;
+    cell_t far *v = vram + row * SCOLS;
+    int n = 0, k = 0;
+
+    for (; col < SCOLS; col++) {
+        buf[n++] = (char)(v[col] & 0xFF);
+        if (buf[n - 1] != ' ' && buf[n - 1]) k = n;
+    }
+    buf[k] = 0;
+    r.h.ah = 0x03;
+    r.h.bh = 0;
+    int86(0x10, &r, &r);
+    return r.h.dl;
+}
+
+/* L'inverse : ecrit s a l'ecran sans passer par scr_sh, curseur en cur */
+void scr_type(int row, int col, char *s, int cur)
+{
+    cell_t far *v = vram + row * SCOLS + col;
+
+    while (*s) *v++ = (cell_t)(0x0700 | (unsigned char)*s++);
+    scr_cursor(row, cur);
+}
+
 /*
- * Ecran du terminal, retrouve d'une ouverture a l'autre : le garde
- * (in = 0) ou le remet (in = 1), curseur compris. On ne garde qu'un
+ * Ecran du terminal, quand il est confie au DOS (EXEC.C, exe_dosbox) : le
+ * garde (in = 0) ou le remet (in = 1), curseur compris. On ne garde qu'un
  * ecran 80x25 en mode texte. Sans memoire, le terminal repart d'un ecran
  * vide.
  */
 void scr_term(int in)
 {
-    static unsigned seg = 0;            /* bloc DOS, jamais rendu */
     static int kept = 0, row, col;
     union REGS r;
-    cell_t far *t;
+    cell_t far *t = spare();
     cell_t far *v = vram;
-    unsigned u;
     int i, m;
 
-    if (!seg) {
-        if (allocmem(SCOLS * SROWS / 8, &u) != -1) return;
-        seg = u;
-    }
-    t = (cell_t far *)MK_FP(seg, 0);
+    if (!t) return;
     if (in) {
         if (!kept) return;
         for (i = 0; i < SCOLS * SROWS; i++) v[i] = t[i];

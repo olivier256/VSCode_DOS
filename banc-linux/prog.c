@@ -27,7 +27,8 @@ static int build(char *prog, char *arg)
     return 1;
 }
 
-int exe_term(void) { return 0; }
+int exe_term(void) { out_puts("C:\\>"); return 1; }
+void exe_where(char *b) { strcpy(b, "C:\\"); }
 static int run(void)
 {
     int i;

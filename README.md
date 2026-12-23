@@ -27,13 +27,15 @@ engine and the look of EDIT (MS-DOS 6.22).
   shows the start of the function's comment: its Doxygen `@brief`, or its first
   sentence. The comment can be in the open file or in a header included with
   quotes.
-- **Terminal**: the Run menu opens the real DOS command prompt, full screen, in the
-  file's directory. `EXIT` returns to CODE, and the terminal's screen is kept for
-  next time. The file is not saved first.
+- **Terminal**: F6 opens the real DOS command prompt in the same panel, in the
+  file's directory. F6 again returns to the editor, Alt+Enter switches to full
+  screen and `EXIT` closes it. The file is not saved first.
 - **English and French interface**, and more languages by translating one text
   file.
 - **From ED**: EDIT-style menus and dialogs, find and replace, multi-level undo
   and redo, verified saves, automatic backup, and large files in EMS memory.
+
+![The terminal in the panel](docs/CODE_terminal.png)
 
 ## Getting started
 
@@ -62,7 +64,9 @@ To add a language, copy `LOCALE.EN` to `LOCALE.xx`, translate it and set
 | F9 | Build |
 | Ctrl+F9 | Build if needed, then run |
 | F8 / Shift+F8 | Next / previous error |
-| F6 | Switch between the editor and the Output panel |
+| F6 | Switch between the editor and the terminal |
+| Alt+Enter | Terminal: window or full screen |
+| Shift+PgUp / Shift+PgDn | Terminal: scroll |
 | Alt+Up / Alt+Down | Move the line or block |
 | Shift+Alt+Up / Shift+Alt+Down | Copy the line or block |
 | Shift+Ctrl+K | Delete the line or block |
@@ -76,7 +80,8 @@ To add a language, copy `LOCALE.EN` to `LOCALE.xx`, translate it and set
 
 An emulator or virtual machine may keep some key combinations for itself. Every
 command is also in the menus, and `KEYS.EXE` shows which keys DOS receives.
-In DOSBox, Ctrl+F9 closes DOSBox: use the Run menu instead.
+In DOSBox, Ctrl+F9 closes DOSBox: use the Run menu instead. DOSBox's built-in
+command prompt cannot run in the panel, so the terminal is always full screen there.
 
 ## How building works
 

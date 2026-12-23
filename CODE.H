@@ -9,7 +9,7 @@
  */
 
 /* Numero de version : defini ici, et nulle part ailleurs */
-#define CODE_VERSION "0.8.0"
+#define CODE_VERSION "0.9.0"
 
 #ifndef CODE_H
 #define CODE_H
@@ -181,6 +181,11 @@ int  scr_init(void);
 void scr_done(void);
 void scr_back(void);
 int  scr_used(void);
+void scr_mode(void);
+int  scr_image(int in);
+void scr_blank(void);
+int  scr_read(int row, int col, char *buf);
+void scr_type(int row, int col, char *s, int cur);
 void scr_term(int in);
 void scr_prompt(char *s);
 void scr_flush(void);
@@ -294,13 +299,14 @@ int  cfg_open(char *name);
 int  cfg_next(char **name, char **val);
 
 /* ------------------------------------------------------------ OUT.C */
-extern int out_sel;
+extern int out_sel, out_term, out_off, out_left, out_row, out_col;
 
 int  out_open(void);
 void out_clear(void);
 void out_putc(int c);
 void out_puts(char *s);
 void out_newline(void);
+void out_unline(void);
 int  out_count(void);
 void out_line(int n, char *buf);
 void out_select(int n);
@@ -312,6 +318,7 @@ int  exe_enter(char *dir);
 void exe_leave(void);
 int  exe_window(char *prog, char *arg, int shell, int full);
 int  exe_term(void);
+void exe_where(char *buf);
 
 /* ------------------------------------------------------------ PRG.C */
 int  prg_build(char *fname, int lazy);

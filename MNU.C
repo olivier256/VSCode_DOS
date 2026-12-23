@@ -77,8 +77,8 @@ static struct mitem m_prog[] = {
     { T_I_NERR, T_H_NERR, C_NEXTERR },
     { T_I_PERR, T_H_PERR, C_PREVERR },
     { 0, 0, 0 },
-    { T_I_PANEL, T_H_PANEL, C_PANEL },
-    { T_I_TERM, T_H_TERM, C_TERM }
+    { T_I_TERM, T_H_TERM, C_TERM },
+    { T_I_PANEL, T_H_PANEL, C_PANEL }
 };
 
 static struct mitem m_help[] = {
