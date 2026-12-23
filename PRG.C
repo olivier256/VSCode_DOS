@@ -5,6 +5,7 @@
  *   MAKE.BAT, sinon MAKE s'il y a un MAKEFILE, sinon TCC sur le .C.
  * prg_run() lance le .EXE du meme nom que le document ; s'il n'existe
  * pas et qu'il y a un MAKE.BAT ou un MAKEFILE, le .EXE le plus recent.
+ * prg_term() ouvre le terminal dans ce repertoire.
  * prg_parse() reconnait les messages d'erreur de TCC, TLINK, TASM et MAKE.
  */
 
@@ -222,4 +223,18 @@ int prg_parse(char *s, char *name, pos_t *line)
     }
     *line = v;
     return k;
+}
+
+/* Terminal, dans le repertoire du document. Rend -1 en cas d'echec. */
+int prg_term(char *fname)
+{
+    int r, in = 0;
+
+    if (fname[0]) {                     /* sans nom : repertoire courant */
+        split(fname);
+        in = exe_enter(dir);
+    }
+    r = exe_term();
+    if (in) exe_leave();
+    return r;
 }

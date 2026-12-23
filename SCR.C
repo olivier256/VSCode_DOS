@@ -97,6 +97,50 @@ int scr_used(void)
     return 0;
 }
 
+/*
+ * Ecran du terminal, retrouve d'une ouverture a l'autre : le garde
+ * (in = 0) ou le remet (in = 1), curseur compris. On ne garde qu'un
+ * ecran 80x25 en mode texte. Sans memoire, le terminal repart d'un ecran
+ * vide.
+ */
+void scr_term(int in)
+{
+    static unsigned seg = 0;            /* bloc DOS, jamais rendu */
+    static int kept = 0, row, col;
+    union REGS r;
+    cell_t far *t;
+    cell_t far *v = vram;
+    unsigned u;
+    int i, m;
+
+    if (!seg) {
+        if (allocmem(SCOLS * SROWS / 8, &u) != -1) return;
+        seg = u;
+    }
+    t = (cell_t far *)MK_FP(seg, 0);
+    if (in) {
+        if (!kept) return;
+        for (i = 0; i < SCOLS * SROWS; i++) v[i] = t[i];
+        scr_cursor(row, col);
+        return;
+    }
+    kept = 0;
+    r.h.ah = 0x0F;
+    int86(0x10, &r, &r);
+    m = r.h.al & 0x7F;
+    i = *(unsigned char far *)MK_FP(0x40, 0x84);
+    if ((m != 2 && m != 3 && m != 7) || r.h.ah != SCOLS ||
+        (i != 0 && i != SROWS - 1)) return;
+    v = (cell_t far *)MK_FP(m == 7 ? 0xB000 : 0xB800,
+                            *(unsigned short far *)MK_FP(0x40, 0x4E));
+    for (i = 0; i < SCOLS * SROWS; i++) t[i] = v[i];
+    r.h.ah = 0x03;                      /* BH : page active, vu plus haut */
+    int86(0x10, &r, &r);
+    row = r.h.dh;
+    col = r.h.dl;
+    kept = 1;
+}
+
 /* Message en bas a droite, sans toucher au reste de l'ecran */
 void scr_prompt(char *s)
 {

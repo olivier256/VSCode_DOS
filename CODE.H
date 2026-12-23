@@ -9,7 +9,7 @@
  */
 
 /* Numero de version : defini ici, et nulle part ailleurs */
-#define CODE_VERSION "0.6.1"
+#define CODE_VERSION "0.7.0"
 
 #ifndef CODE_H
 #define CODE_H
@@ -180,6 +180,7 @@ int  scr_init(void);
 void scr_done(void);
 void scr_back(void);
 int  scr_used(void);
+void scr_term(int in);
 void scr_prompt(char *s);
 void scr_flush(void);
 void scr_cursor(int row, int col);
@@ -308,10 +309,12 @@ int  exe_enter(char *dir);
 void exe_leave(void);
 int  exe_capture(char *prog, char *arg, int shell);
 int  exe_screen(char *prog);
+int  exe_term(void);
 
 /* ------------------------------------------------------------ PRG.C */
 int  prg_build(char *fname, int lazy);
 void prg_run(char *fname);
+int  prg_term(char *fname);
 int  prg_parse(char *s, char *name, pos_t *line);
 
 /* ------------------------------------------------------------ DOC.C */
@@ -376,7 +379,7 @@ enum {
     C_SAVEAS, C_REPLACE, C_KEYS, C_CLEAR, C_MENU,
     C_BUILD, C_RUN, C_NEXTERR, C_PREVERR, C_PANEL,
     C_LINEUP, C_LINEDOWN, C_COPYUP, C_COPYDOWN, C_DELLINE,
-    C_UNTAB
+    C_UNTAB, C_TERM
 };
 
 #endif

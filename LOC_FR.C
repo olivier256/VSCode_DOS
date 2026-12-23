@@ -82,6 +82,8 @@ struct locent loc_fr[] = {
     L(H_PERR, "Va \205 l'erreur pr\202c\202dente")
     L(I_PANEL, "Panneau S&ortie\tF6")
     L(H_PANEL, "Passe de l'\202diteur au panneau Sortie, et inversement")
+    L(I_TERM, "&Terminal")
+    L(H_TERM, "Ouvre l'invite de commandes du DOS ; EXIT ram\212ne \205 CODE")
     L(I_KEYS, "&Clavier\tF1")
     L(H_KEYS, "Affiche la liste des raccourcis clavier")
     L(I_ABOUT, "&A propos de...\tCtrl+P")

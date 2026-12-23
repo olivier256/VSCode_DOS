@@ -25,12 +25,13 @@ engine and the look of EDIT (MS-DOS 6.22).
   shows the start of the function's comment: its Doxygen `@brief`, or its first
   sentence. The comment can be in the open file or in a header included with
   quotes.
+- **Terminal**: the Run menu opens the real DOS command prompt, full screen, in the
+  file's directory. `EXIT` returns to CODE, and the terminal's screen is kept for
+  next time. The file is not saved first.
 - **English and French interface**, and more languages by translating one text
   file.
 - **From ED**: EDIT-style menus and dialogs, find and replace, multi-level undo
   and redo, verified saves, automatic backup, and large files in EMS memory.
-
-A terminal is planned.
 
 ## Getting started
 

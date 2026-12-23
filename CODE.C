@@ -1758,6 +1758,16 @@ static void do_run(void)
     prg_run(fname);
 }
 
+/* Le document n'est pas enregistre, mais la copie de secours est mise a
+   jour : ce que l'on lance de la peut bloquer la machine. */
+static void do_term(void)
+{
+    if (asdirty) autosave();
+    msg = 0;
+    if (prg_term(fname) == -1 && out_open()) set_panel(1);
+    buf_gen++;                          /* les .H ont pu changer (DOC.C) */
+}
+
 /* Le clavier agit sur le panneau. Rend 1 si la commande est traitee ;
    sinon, elle concerne l'editeur, qui reprend la main. */
 static int panel_cmd(int cmd)
@@ -1931,6 +1941,7 @@ static void handle(int k, int shift)
     case C_DELLINE:  del_lines(); break;
     case C_BUILD:    do_build(0); break;
     case C_RUN:      do_run(); break;
+    case C_TERM:     do_term(); break;
     case C_NEXTERR:  next_error(1); break;
     case C_PREVERR:  next_error(-1); break;
     case C_PANEL:

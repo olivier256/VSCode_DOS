@@ -28,6 +28,7 @@ int exe_capture(char *prog, char *arg, int shell)
     return 1;
 }
 
+int exe_term(void) { return 0; }
 int exe_screen(char *prog)
 {
     int i;

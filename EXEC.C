@@ -1,7 +1,7 @@
 /*
  * EXEC.C - Lancement d'un programme, puis retour a l'editeur
  *
- * CODE reste en memoire pendant que le programme tourne. Deux facons :
+ * CODE reste en memoire pendant que le programme tourne. Trois facons :
  *
  *   exe_capture() : sorties standard et d'erreur dans un fichier
  *     temporaire, ajoute ensuite au panneau Sortie. L'ecran de l'editeur
@@ -10,6 +10,8 @@
  *   exe_screen() : le programme a tout l'ecran, comme sous DOS (saisies,
  *     couleurs, graphismes). CAP.ASM copie ce qu'il affiche, et on
  *     l'ajoute au panneau Sortie au retour.
+ *
+ *   exe_term() : l'interpreteur de commandes lui-meme, jusqu'a EXIT.
  */
 
 #include <dir.h>
@@ -179,6 +181,28 @@ int exe_screen(char *prog)
         }
         out_newline();
         freemem(seg);
+    }
+    return r;
+}
+
+/* Terminal : COMMAND.COM (ou celui de COMSPEC) sur tout l'ecran, que l'on
+   retrouve comme on l'avait laisse. Rien n'est copie dans le panneau, sauf
+   l'explication d'un echec (rend alors -1). */
+int exe_term(void)
+{
+    char *cs = getenv("COMSPEC");
+    int r, sh;
+
+    if (!cs) cs = "COMMAND.COM";
+    scr_done();
+    scr_term(1);
+    r = child(cs, (char *)0, 0);
+    scr_term(0);
+    scr_back();
+    while (kbd_pending()) kbd_get(&sh);
+    if (r == -1 && out_open()) {
+        out_clear();
+        why(cs);
     }
     return r;
 }

@@ -75,6 +75,17 @@ retour. Ctrl+C l'interrompt.
   - Seuls les 16 derniers Ko sont gardes.
   - Dans DOSBox, Ctrl+F9 ferme DOSBox : passer par le menu Programme.
 
+Programme, Terminal ouvre l'interpreteur de commandes (COMMAND.COM, ou celui
+que designe COMSPEC) sur tout l'ecran, dans le repertoire du fichier. EXIT
+ramene a CODE. L'ecran du terminal est retrouve tel quel a l'ouverture
+suivante.
+  - Le fichier n'est pas enregistre avant : les commandes voient la version
+    du disque. Si elles le modifient, CODE ne le recharge pas. Seule la
+    copie de secours (.SAV) est mise a jour.
+  - Pour l'historique des commandes, charger DOSKEY dans AUTOEXEC.BAT. Un
+    programme resident ne doit pas etre charge depuis le terminal : il
+    resterait en memoire au-dessus de CODE.
+
 F6 passe de l'editeur au panneau et inversement. Dans le panneau : fleches,
 Entree pour aller a l'erreur choisie, Echap pour fermer. Echap dans
 l'editeur ferme aussi le panneau (apres avoir annule la selection).
@@ -111,7 +122,7 @@ commandes indisponibles (Copier sans selection...) sont grisees.
   Recherche  Chercher Ctrl+F, Poursuivre la recherche Ctrl+G (ou F3),
              Remplacer Ctrl+H
   Programme  Compiler F9, Executer Ctrl+F9, Erreur suivante F8, Erreur
-             precedente Maj+F8, Panneau Sortie F6
+             precedente Maj+F8, Panneau Sortie F6, Terminal
   Aide       Clavier F1 (liste des raccourcis), A propos de Ctrl+P
 
 Les menus sont decrits par les tables de MNU.C.
