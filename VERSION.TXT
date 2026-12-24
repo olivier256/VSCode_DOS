@@ -2,6 +2,12 @@ Version
 =======
 (de la plus r‚cente … la plus ancienne)
 
+0.14.0	- F9 lance NMAKE quand le MAKEFILE est fait pour les outils Microsoft
+	  (il nomme cl ou nmake), et MAKE pour ceux de Borland
+	- sans MAKEFILE, CL est utilise si TCC n'est pas dans le PATH
+	- F8 et Entree vont aussi aux erreurs de CL, LINK, MASM et NMAKE
+	- Aller a la ligne, Aller a la fonction : dans le menu Recherche
+
 0.13.0	- Maj+Ctrl+O (menu Affichage) : liste des fonctions du fichier, pour
 	  aller a l'une d'elles
 	- en revenant a un fichier, on retrouve le curseur et l'ecran la ou on

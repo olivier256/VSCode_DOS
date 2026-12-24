@@ -99,12 +99,15 @@ F9 saves the file if it has changed, then runs the first of these that applies
 in the file's directory:
 
 1. `MAKE.BAT`, if there is one;
-2. `MAKE`, if there is a `MAKEFILE`;
-3. `TCC` on the current `.C` file.
+2. `MAKE` (Borland) or `NMAKE` (Microsoft), if there is a `MAKEFILE`;
+3. `TCC`, or `CL` if there is no `TCC`, on the current `.C` file.
 
-`MAKE`, `TCC` and `TLINK` must be in the `PATH`. Any compiler can be used through
-`MAKE.BAT` or a `MAKEFILE`, but only Borland-style error messages are recognized
-for highlighting and F8.
+`NMAKE` is used when the `MAKEFILE` mentions `cl` or `nmake` before `tcc` or
+`bcc`; a `# nmake` comment on the first line is enough.
+
+These tools must be in the `PATH`. Any compiler can be used through
+`MAKE.BAT` or a `MAKEFILE`, but only Borland and Microsoft error messages are
+recognized for highlighting and F8.
 
 Ctrl+F9 runs the `.EXE` with the same name as the file. If there is none and the
 directory has a `MAKE.BAT` or a `MAKEFILE`, it runs the most recent `.EXE`. The

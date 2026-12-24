@@ -58,9 +58,13 @@ Compiler, executer
 F9 enregistre le fichier s'il est modifie, puis lance, dans le repertoire
 du fichier :
   - MAKE.BAT s'il existe ;
-  - sinon MAKE s'il y a un MAKEFILE ;
-  - sinon TCC sur le fichier .C.
-TCC, TLINK et MAKE doivent etre dans le PATH. Les messages s'affichent en
+  - sinon MAKE (Borland) ou NMAKE (Microsoft) s'il y a un MAKEFILE ;
+  - sinon TCC, ou a defaut CL, sur le fichier .C.
+Pour choisir entre MAKE et NMAKE, CODE cherche le premier outil nomme dans le
+MAKEFILE, hors commentaires : NMAKE pour cl ou nmake, MAKE pour tcc ou bcc. S'il n'y en a aucun,
+il prend celui qui est dans le PATH, MAKE d'abord. Une ligne "# nmake" en tete
+du MAKEFILE suffit donc a imposer NMAKE.
+Ces outils doivent etre dans le PATH. Les messages s'affichent en
 direct dans le panneau Sortie, en bas de l'ecran : erreurs en rouge,
 avertissements en jaune. Le curseur va sur la premiere erreur ; F8 et Maj+F8
 passent a la suivante et a la precedente, en ouvrant s'il le faut le
@@ -155,10 +159,10 @@ commandes indisponibles (Copier sans selection...) sont grisees.
   Edition    Annuler Ctrl+Z, Refaire Ctrl+Y, Couper Ctrl+X, Copier Ctrl+C,
              Coller Ctrl+V, Effacer Suppr, Tout selectionner Ctrl+A
   Affichage  Zoom arriere Ctrl+-, Zoom avant Maj+Ctrl+-, Terminal F6,
-             Parcourir la sortie, Afficher/masquer le panneau Ctrl+J,
-             Aller a la ligne Ctrl+G, Aller a la fonction Maj+Ctrl+O
+             Parcourir la sortie, Afficher/masquer le panneau Ctrl+J
   Recherche  Chercher Ctrl+F, Poursuivre la recherche F3,
-             Remplacer Ctrl+H
+             Remplacer Ctrl+H, Aller a la ligne Ctrl+G,
+             Aller a la fonction Maj+Ctrl+O
   Programme  Compiler F9, Executer Ctrl+F9, Erreur suivante F8, Erreur
              precedente Maj+F8
   Aide       Clavier F1 (liste des raccourcis), A propos de Ctrl+P

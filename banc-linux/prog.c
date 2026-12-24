@@ -48,3 +48,9 @@ int exe_window(char *prog, char *arg, int shell, int full)
     (void)shell;
     return full ? run() : build(prog, arg);
 }
+
+/* PATH : TCC et MAKE */
+char *searchpath(const char *f)
+{
+    return *f == 'T' || *f == 'M' ? (char *)f : 0;
+}

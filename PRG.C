@@ -2,14 +2,19 @@
  * PRG.C - Compiler et executer le programme en cours d'edition
  *
  * prg_build() choisit quoi lancer dans le repertoire du document :
- *   MAKE.BAT, sinon MAKE s'il y a un MAKEFILE, sinon TCC sur le .C.
+ *   MAKE.BAT, sinon MAKE ou NMAKE s'il y a un MAKEFILE, sinon TCC ou CL
+ *   sur le .C.
  * prg_run() lance le .EXE du meme nom que le document ; s'il n'existe
  * pas et qu'il y a un MAKE.BAT ou un MAKEFILE, le .EXE le plus recent.
  * prg_term() ouvre le terminal dans ce repertoire.
- * prg_parse() reconnait les messages d'erreur de TCC, TLINK, TASM et MAKE.
+ * prg_parse() reconnait les messages d'erreur de TCC, TLINK, TASM et MAKE,
+ * et ceux des outils Microsoft (CL, LINK, MASM, NMAKE).
  */
 
+#include <ctype.h>
 #include <dir.h>
+#include <fcntl.h>
+#include <io.h>
 #include <stdio.h>
 #include <string.h>
 #include "code.h"
@@ -61,9 +66,57 @@ static int has_make(void)
     return stamp("MAKE.BAT") ? 2 : stamp("MAKEFILE") ? 1 : 0;
 }
 
+/* a, sauf si le PATH n'a que b */
+static char *pick(char *a, char *b)
+{
+    char t[14];
+
+    strcpy(t, a);
+    strcat(t, ".EXE");
+    if (searchpath(t)) return a;
+    strcpy(t, b);
+    strcat(t, ".EXE");
+    return searchpath(t) ? b : a;
+}
+
+/*
+ * MAKE (Borland) ou NMAKE (Microsoft) ? Ils ne lisent pas les memes
+ * fichiers. Le premier outil nomme dans MAKEFILE decide : cl ou nmake d'un
+ * cote, tcc ou bcc de l'autre. Dans un commentaire, seul nmake compte :
+ * "# nmake" suffit donc a l'imposer. Sinon, celui qui est dans le PATH.
+ */
+static char *which_make(void)
+{
+    char b[256], w[6];
+    char *r = 0;
+    int fd, n, i, k = 0, com = 0;
+
+    fd = open("MAKEFILE", O_RDONLY | O_BINARY);
+    if (fd < 0) return "MAKE";
+    while (!r && (n = read(fd, b, sizeof(b))) > 0)
+        for (i = 0; i < n && !r; i++) {
+            if (isalnum((unsigned char)b[i]) || b[i] == '_') {
+                if (k < 6) w[k++] = (char)tolower(b[i]);
+                continue;
+            }
+            if (k < 6) {
+                w[k] = 0;
+                if (strcmp(w, "nmake") == 0 || (!com && strcmp(w, "cl") == 0))
+                    r = "NMAKE";
+                if (!com && (strcmp(w, "tcc") == 0 || strcmp(w, "bcc") == 0))
+                    r = "MAKE";
+            }
+            k = 0;
+            if (b[i] == '#') com = 1;
+            if (b[i] == '\n') com = 0;
+        }
+    close(fd);
+    return r ? r : pick("MAKE", "NMAKE");
+}
+
 /*
  * Compile ; les messages vont dans le panneau Sortie. Rend 1 si tout va
- * bien. lazy (avant une execution) : ne pas relancer TCC si le .EXE est
+ * bien. lazy (avant une execution) : ne pas recompiler si le .EXE est
  * deja plus recent que le .C ; MAKE, lui, sait le voir tout seul.
  */
 int prg_build(char *fname, int lazy)
@@ -83,7 +136,7 @@ int prg_build(char *fname, int lazy)
     if (mk == 2)
         r = exe_window("MAKE.BAT", (char *)0, 1, 0);
     else if (mk == 1)
-        r = exe_window("MAKE", (char *)0, 0, 0);
+        r = exe_window(which_make(), (char *)0, 0, 0);
     else {
         with_ext(".C", t);
         if (strcmp(t, base) != 0) {
@@ -97,7 +150,7 @@ int prg_build(char *fname, int lazy)
             exe_leave();
             return 1;
         }
-        r = exe_window("TCC", base, 0, 0);
+        r = exe_window(pick("TCC", "CL"), base, 0, 0);
     }
 
     for (i = 0; i < out_count(); i++) {
@@ -175,10 +228,38 @@ static char *word(char *s, char *w)
 }
 
 /*
+ * Message Microsoft : "error" ou "warning", puis un code (C2065, L2029...).
+ * Rend 0, 1 ou 2 comme prg_parse(). U1077, ou NMAKE repete que CL a
+ * echoue, ne compte pas.
+ */
+static int ms_error(char *s)
+{
+    char *p, *q;
+    int i, k;
+
+    for (p = s; *p; p++) {
+        if (p > s && p[-1] != ' ') continue;
+        k = 2;
+        if ((q = word(p, "error")) == 0) {
+            k = 1;
+            if ((q = word(p, "warning")) == 0) continue;
+        }
+        if (*q++ != ' ' || !isupper((unsigned char)*q)) continue;
+        for (i = 1; i < 5 && isdigit((unsigned char)q[i]); i++)
+            ;
+        if (i == 5 && !isalnum((unsigned char)q[5]))
+            return strncmp(q, "U1077", 5) == 0 ? 0 : k;
+    }
+    return 0;
+}
+
+/*
  * Reconnait une ligne d'erreur :
  *   TCC    Error HELLO.C 12: ...        Warning HELLO.C 12: ...
  *   TASM   **Error** CAP.ASM(12) ...    *Warning* CAP.ASM(12) ...
  *   TLINK  Undefined symbol '_x' in module HELLO
+ *   CL     hello.c(12) : error C2065: ...
+ *   LINK   HELLO.OBJ(hello.c) : error L2029: ...
  * Rend 0 (rien), 1 (avertissement) ou 2 (erreur). Si name n'est pas nul,
  * y met le nom complet du fichier et dans *line le numero de ligne
  * (0 : erreur sans endroit precis).
@@ -186,9 +267,14 @@ static char *word(char *s, char *w)
 int prg_parse(char *s, char *name, pos_t *line)
 {
     char t[PLEN], *p;
-    int k = 2, n = 0;
+    int k, n = 0;
     pos_t v = 0;
 
+    if ((k = ms_error(s)) != 0) {
+        p = s;
+        goto place;
+    }
+    k = 2;
     while (*s == '*') s++;
     if ((p = word(s, "error")) == 0 && (p = word(s, "fatal")) == 0) {
         if ((p = word(s, "warning")) != 0)
@@ -203,6 +289,7 @@ int prg_parse(char *s, char *name, pos_t *line)
     if (*p && *p != ' ' && *p != '*' && *p != ':') return 0;
     if (word(p, " messages:")) return 0;    /* bilan de TASM : "Error messages:
                                                None", ou leur nombre */
+place:
     if (line) *line = 0;
     if (!name) return k;
 

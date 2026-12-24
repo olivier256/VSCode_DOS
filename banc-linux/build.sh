@@ -26,6 +26,9 @@ for f in ('src/fio.c','src/cfg.c','src/doc.c'):
     s=open(f).read()
     s=s.replace('#include "code.h"','#include "code.h"\n#include "hostfs.h"',1)
     open(f,'w').write(s)
+s=open('src/prg.c').read()             # sans unistd.h, qui contredit dir.h
+s=s.replace('#include "code.h"','#include "code.h"\nint host_open(const char *p, int fl, ...);\n#define open host_open',1)
+open('src/prg.c','w').write(s)
 import os
 os.path.exists('src/keys.c') and os.remove('src/keys.c')
 PY
