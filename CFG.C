@@ -129,6 +129,16 @@ int cfg_get(char *name, char *val, int max)
     return found;
 }
 
+/* Cree le fichier name (nom sans chemin) ; rend -1 en cas d'echec */
+int cfg_create(char *name)
+{
+    char t[96];
+
+    strcpy(t, dir);
+    strcat(t, name);
+    return open(t, O_CREAT | O_TRUNC | O_WRONLY | O_BINARY, S_IREAD | S_IWRITE);
+}
+
 static int put(int f, char *s)
 {
     int n = strlen(s);

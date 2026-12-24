@@ -15,6 +15,9 @@
  * cherche pas a comprendre le C : une fonction est un nom suivi d'une
  * parenthese, hors de toute accolade.
  *
+ * doc_funcs() parcourt le document de la meme facon, et releve toutes les
+ * fonctions qui y sont definies.
+ *
  * Une touche interrompt la recherche. Le dernier resultat est garde
  * tant que le texte ne change pas (buf_gen).
  */
@@ -175,13 +178,22 @@ static char w[NMAX];                /* mot en cours */
 static int wn, hit;                 /* hit : le dernier mot est want */
 static int wait;                    /* fonction vue : 1 jusqu'a { ou ;
                                        2 jusqu'a la fin de la ligne */
+static int kr;                      /* du texte entre f(a, b) et { : des
+                                       parametres a l'ancienne */
+/* Pour doc_funcs, au lieu de want : */
+static void (*all)(char *name, pos_t p, pos_t line) = 0;
+static pos_t at, ln;                /* position et ligne en cours */
+static pos_t wat, wln;              /* ...du dernier mot */
+static char fnm[NMAX];              /* fonction vue, avant son { */
+static pos_t fat, fln;
+
 static char pl[NMAX * 2];           /* debut d'une directive */
 static int pn;
 
 static void src_start(void)
 {
     mode = back = prev = esc = star = use = depth = paren = lcode = init = 0;
-    astr = have = fresh = gap = lc = wn = hit = wait = pn = 0;
+    astr = have = fresh = gap = lc = wn = hit = wait = pn = kr = 0;
     col0 = 1;
 }
 
@@ -253,6 +265,7 @@ static int code(int c)
     }
     if (syn_isid(c)) {
         hit = 0;
+        if (wait && !paren) kr = 1;
         return 0;
     }
     switch (c) {
@@ -267,6 +280,7 @@ static int code(int c)
         depth = col0 ? 1 : depth + 1;
         have = 0;
         if (wait) {
+            if (all) all(fnm, fat, fln);
             defd = 1;
             wait = 0;
             if (res[0]) return 1;
@@ -279,7 +293,15 @@ static int code(int c)
         break;
     case '(':
         if (depth) break;
-        if (hit && !paren && !init && !wait) {
+        if (all) {
+            if (hit && !paren && !init && (!wait || kr)) {
+                wait = 1;
+                kr = 0;
+                strcpy(fnm, w);
+                fat = wat;
+                fln = wln;
+            }
+        } else if (hit && !paren && !init && !wait) {
             wait = 1;
             res[0] = 0;
             if (have) {
@@ -298,7 +320,9 @@ static int code(int c)
     case ';':
         if (depth || paren) break;
         have = init = 0;
-        if (wait) {
+        if (all) {
+            if (!kr) wait = 0;
+        } else if (wait) {
             decl = 1;
             wait = 2;
         }
@@ -339,12 +363,20 @@ static int feed(int c)
             break;
         }
         if (syn_isid(c)) {
-            if (wn == 0) code(c);
+            if (wn == 0) {
+                code(c);
+                wat = at;
+                wln = ln;
+            }
             if (wn < NMAX) w[wn++] = (char)c;
             break;
         }
         if (wn) {
-            hit = wn < NMAX && want[wn] == 0 && memcmp(w, want, wn) == 0;
+            if (all) {              /* un nom trop long est coupe */
+                w[wn < NMAX ? wn : NMAX - 1] = 0;
+                hit = (w[0] < '0' || w[0] > '9') && !syn_iskw(w);
+            } else
+                hit = wn < NMAX && want[wn] == 0 && memcmp(w, want, wn) == 0;
             wn = 0;
         }
         r = code(c);
@@ -412,6 +444,28 @@ static int in_text(void)
         if (((int)p & 1023) == 0 && kbd_pending()) return R_KEY;
     }
     return wait && res[0] ? R_YES : R_NO;
+}
+
+/* Appelle found pour chaque fonction definie dans le document : nom,
+   position du nom, ligne (1 : la premiere) */
+void doc_funcs(void (*found)(char *name, pos_t p, pos_t line))
+{
+    unsigned char far *s = 0;
+    unsigned n = 0;
+    pos_t L = BLEN();
+    int c;
+
+    src_start();
+    all = found;
+    ln = 1;
+    for (at = 0; at < L; at++) {
+        if (n == 0) s = buf_span(at, &n);
+        c = *s++;
+        feed(c);
+        if (c == '\n') ln++;
+        n--;
+    }
+    all = 0;
 }
 
 static int in_file(char *path)

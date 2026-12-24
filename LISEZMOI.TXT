@@ -156,7 +156,7 @@ commandes indisponibles (Copier sans selection...) sont grisees.
              Coller Ctrl+V, Effacer Suppr, Tout selectionner Ctrl+A
   Affichage  Zoom arriere Ctrl+-, Zoom avant Maj+Ctrl+-, Terminal F6,
              Parcourir la sortie, Afficher/masquer le panneau Ctrl+J,
-             Aller a la ligne Ctrl+G
+             Aller a la ligne Ctrl+G, Aller a la fonction Maj+Ctrl+O
   Recherche  Chercher Ctrl+F, Poursuivre la recherche F3,
              Remplacer Ctrl+H
   Programme  Compiler F9, Executer Ctrl+F9, Erreur suivante F8, Erreur
@@ -164,6 +164,15 @@ commandes indisponibles (Copier sans selection...) sont grisees.
   Aide       Clavier F1 (liste des raccourcis), A propos de Ctrl+P
 
 Les menus sont decrits par les tables de MNU.C.
+
+Aller a la fonction montre les fonctions definies dans le fichier, dans l'ordre
+du texte, avec leur ligne ; celle du curseur est choisie. Taper une partie du
+nom ne garde que les fonctions qui la contiennent. Les fleches choisissent,
+Entree y va.
+
+En revenant a un fichier, on retrouve le curseur et l'ecran la ou on les avait
+laisses. Les 32 derniers fichiers sont retenus ; en quittant, CODE les ecrit
+dans CODE.POS, a cote de CODE.EXE. Ce fichier peut etre efface sans risque.
 
 
 Touches
@@ -173,6 +182,7 @@ Ctrl+Gauche / Ctrl+Droite              mot precedent / suivant
 Ctrl+Haut / Ctrl+Bas                   debut de la ligne precedente / suivante
 Ctrl+Debut / Ctrl+Fin                  debut / fin du texte
 Ctrl+G                                 aller a une ligne (numero)
+Maj+Ctrl+O                             aller a une fonction du fichier
 Maj + deplacement                      selection
 Ctrl+A                                 tout selectionner
 Ctrl+C / Ctrl+X / Ctrl+V               copier / couper / coller

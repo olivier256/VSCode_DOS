@@ -72,7 +72,8 @@ static struct mitem m_view[] = {
     { T_I_PANEL, T_H_PANEL, C_PANEL },
     { T_I_TOGGLE, T_H_TOGGLE, C_TOGGLE },
     { 0, 0, 0 },
-    { T_I_GOTO, T_H_GOTO, C_GOTO }
+    { T_I_GOTO, T_H_GOTO, C_GOTO },
+    { T_I_FUNC, T_H_FUNC, C_FUNC }
 };
 
 static struct mitem m_search[] = {

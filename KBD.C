@@ -246,7 +246,7 @@ static struct kmap kmap[] = {
     { CTRL('F'), C_FIND    },
     { CTRL('G'), C_GOTO    },
     { CTRL('S'), C_SAVE    },       /* Maj+Ctrl+S : enregistrer sous */
-    { CTRL('O'), C_OPEN    },
+    { CTRL('O'), C_OPEN    },       /* Maj+Ctrl+O : aller a la fonction */
     { CTRL('N'), C_NEW     },
     { CTRL('Q'), C_QUIT    },
     { CTRL('Z'), C_UNDO    },       /* Maj+Ctrl+Z : refaire */

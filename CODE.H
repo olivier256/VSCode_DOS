@@ -9,7 +9,7 @@
  */
 
 /* Numero de version : defini ici, et nulle part ailleurs */
-#define CODE_VERSION "0.12.0"
+#define CODE_VERSION "0.13.0"
 
 #ifndef CODE_H
 #define CODE_H
@@ -241,6 +241,8 @@ struct dctl {
     int  cols;                      /* liste : colonnes (1 = verticale) ;
                                        DC_EDIT : 1 = chiffres seulement */
     int  ro;                        /* liste : lecture seule (pas de choix) */
+    char *(*get)(int i);            /* liste pilotee par le champ : rend
+                                       l'element i, au lieu de item */
 };
 
 struct dlg {
@@ -259,6 +261,7 @@ struct dlg {
 /* Evenements transmis au hook ; il rend 1 pour fermer la boite */
 #define DE_ENTER  1                 /* Entree, ou bouton i actionne */
 #define DE_MOVE   2                 /* l'element choisi de la liste i a change */
+#define DE_EDIT   3                 /* champ i, s'il pilote une liste : touche */
 
 int  dlg_run(struct dlg *d);        /* rend l'indice du bouton, ou d->cancel */
 void dlg_fset(struct dctl *c, char *s); /* change le texte d'un champ */
@@ -304,6 +307,13 @@ int  cfg_get(char *name, char *val, int max);
 int  cfg_open(char *name);
 int  cfg_next(char **name, char **val);
 int  cfg_set(char *name, char *val);
+int  cfg_create(char *name);
+
+/* ------------------------------------------------------------ POS.C */
+void pos_init(void);
+void pos_put(char *name, pos_t line, pos_t col, pos_t top);
+int  pos_get(char *name, pos_t *line, pos_t *col, pos_t *top);
+void pos_save(void);
 
 /* ------------------------------------------------------------ OUT.C */
 extern int out_sel, out_term, out_off, out_left, out_row, out_col;
@@ -335,6 +345,10 @@ int  prg_parse(char *s, char *name, pos_t *line);
 
 /* ------------------------------------------------------------ DOC.C */
 char *doc_at(pos_t p, char *fname, int find);
+void  doc_funcs(void (*found)(char *name, pos_t p, pos_t line));
+
+/* ------------------------------------------------------------ FUN.C */
+int  fun_box(pos_t line, pos_t *p);
 
 /* --------------------------------------------------------- CODE.C */
 char *utos(unsigned long v, char *d);
@@ -400,7 +414,7 @@ enum {
     C_BUILD, C_RUN, C_NEXTERR, C_PREVERR, C_PANEL,
     C_LINEUP, C_LINEDOWN, C_COPYUP, C_COPYDOWN, C_DELLINE,
     C_UNTAB, C_TERM, C_ZOOMOUT, C_ZOOMIN, C_TOGGLE,
-    C_GOTO
+    C_GOTO, C_FUNC
 };
 
 #endif

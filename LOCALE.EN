@@ -88,6 +88,8 @@ I_TOGGLE=Toggle &Panel\tCtrl+J
 H_TOGGLE=Shows or hides the panel at the bottom of the screen
 I_GOTO=&Go to Line...\tCtrl+G
 H_GOTO=Goes to a line, given its number
+I_FUNC=Go to &Function...\tShift+Ctrl+O
+H_FUNC=Lists the functions of the file, to go to one of them
 I_KEYS=&Keyboard\tF1
 H_KEYS=Shows the list of keyboard shortcuts
 I_ABOUT=&About...\tCtrl+P
@@ -124,6 +126,7 @@ NOCOPY=Not enough memory to copy
 BUILDING=Building...
 RUNNING=Running...
 NOERR=No error in the Output panel
+NOFUNC=No function in this file
 NLINES=" lines"
 NOCFG=The zoom could not be saved in CODE.CFG
 
@@ -181,6 +184,8 @@ SKIP=Skip
 REPLTHIS=Replace this occurrence?
 GOTO=Go to Line
 LINENUM=Line number:
+FUNC=Go to Function
+FUNCNAME=Function:
 
 # Open, Save As (File name: 16 characters at most)
 OPEN=Open
@@ -240,6 +245,7 @@ K37="  Home, End            Start / end of line"
 K38="  PgUp, PgDn           Previous / next page"
 K39="  Ctrl+Home, Ctrl+End  Start / end of text"
 K39B="  Ctrl+G               Go to line"
+K39C="  Shift+Ctrl+O         Go to function"
 K40="  Esc                  Cancels the selection"
 K41=
 K42=DELETION

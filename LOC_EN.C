@@ -90,6 +90,8 @@ struct locent loc_en[] = {
     L(H_TOGGLE, "Shows or hides the panel at the bottom of the screen")
     L(I_GOTO, "&Go to Line...\tCtrl+G")
     L(H_GOTO, "Goes to a line, given its number")
+    L(I_FUNC, "Go to &Function...\tShift+Ctrl+O")
+    L(H_FUNC, "Lists the functions of the file, to go to one of them")
     L(I_KEYS, "&Keyboard\tF1")
     L(H_KEYS, "Shows the list of keyboard shortcuts")
     L(I_ABOUT, "&About...\tCtrl+P")
@@ -126,6 +128,7 @@ struct locent loc_en[] = {
     L(RUNNING, "Running...")
     L(BUILDING, "Building...")
     L(NOERR, "No error in the Output panel")
+    L(NOFUNC, "No function in this file")
     L(NLINES, " lines")
     L(NOCFG, "The zoom could not be saved in CODE.CFG")
 
@@ -210,6 +213,8 @@ struct locent loc_en[] = {
     L(REPLTHIS, "Replace this occurrence?")
     L(GOTO, "Go to Line")
     L(LINENUM, "Line number:")
+    L(FUNC, "Go to Function")
+    L(FUNCNAME, "Function:")
 
     /* Ouvrir, Enregistrer sous (Nom du fichier : 16 caracteres au plus) */
     L(OPEN, "Open")
@@ -277,6 +282,7 @@ struct locent loc_en[] = {
     L(K38, "  PgUp, PgDn           Previous / next page")
     L(K39, "  Ctrl+Home, Ctrl+End  Start / end of text")
     L(K39B, "  Ctrl+G               Go to line")
+    L(K39C, "  Shift+Ctrl+O         Go to function")
     L(K40, "  Esc                  Cancels the selection")
     L(K41, "")
     L(K42, "DELETION")

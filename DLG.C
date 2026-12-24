@@ -29,6 +29,9 @@
  *   Espace actionne. Alt+lettre d'acces actionne un bouton, d'ou qu'on
  *   soit. Les boutons sont places automatiquement sur la
  *   rangee qui suit le trait (d->sep), a intervalles reguliers.
+ *   Une liste dont get est rempli est pilotee par le champ de saisie : elle
+ *   n'est jamais active, mais Haut, Bas, PgPrec, PgSuiv, Ctrl+Debut et
+ *   Ctrl+Fin y choisissent un element depuis le champ.
  *   Un hook optionnel est appele quand on valide (DE_ENTER) et quand
  *   l'element choisi d'une liste change (DE_MOVE).
  *
@@ -244,7 +247,8 @@ static void sbar(int r, int c, int n, int horiz, long pos, long max)
     else       scr_fill(r + 1 + k, c, 1, ' ', A_THUMB);
 }
 
-/* Dessine un element ; rend la position du curseur s'il est actif */
+/* Dessine un element ; rend la position du curseur s'il est actif
+   (focus = 1). focus = 2 : liste pilotee, dessinee comme si elle l'etait */
 static void draw_ctl(struct dctl *c, int focus, int *cr, int *cc)
 {
     int r = r0 + c->row, col = c0 + c->col, i, j, k, a, nr, nv, it;
@@ -293,14 +297,14 @@ static void draw_ctl(struct dctl *c, int focus, int *cr, int *cc)
                 it = c->cols > 1 ? (c->top + j) * nr + i : c->top + i;
                 if (it >= c->n) continue;
                 k = c->cols > 1 ? 12 : c->w - 5;
-                strncpy(t, c->item[it], k);
+                strncpy(t, c->get ? c->get(it) : c->item[it], k);
                 t[k] = 0;
                 a = A_DLG;
                 if (it == c->val && !c->ro)
                     a = focus ? A_DLSEL : A_DLG;
                 scr_fill(r + 1 + i, col + 1 + j * LCW, c->cols > 1 ? LCW : c->w - 3, ' ', A_DLG);
                 scr_puts(r + 1 + i, col + 2 + j * LCW, t, a);
-                if (it == c->val && focus) {
+                if (it == c->val && focus == 1) {
                     *cr = r + 1 + i;
                     *cc = col + 2 + j * LCW;
                 }
@@ -311,7 +315,7 @@ static void draw_ctl(struct dctl *c, int focus, int *cr, int *cc)
             sbar(r + 1, col + c->w - 2, c->h - 2, 0, (long)c->top, (long)(c->n - nr));
         else
             sbar(r + 1, col + c->w - 2, c->h - 2, 0, (long)c->val, (long)c->n - 1);
-        if (focus && (c->ro || c->n == 0)) {
+        if (focus == 1 && (c->ro || c->n == 0)) {
             *cr = r + 1;
             *cc = col + 2;
         }
@@ -329,7 +333,7 @@ static void draw_ctl(struct dctl *c, int focus, int *cr, int *cc)
 
 static int focusable(struct dctl *c)
 {
-    return c->type != DC_TEXT;
+    return c->type != DC_TEXT && !(c->type == DC_LIST && c->get);
 }
 
 static void set_focus(struct dlg *d, int i)
@@ -484,8 +488,10 @@ static int press(struct dlg *d, int i)
 int dlg_run(struct dlg *d)
 {
     struct dctl *c;
-    int i, k, sh, cr, cc, moved;
+    int i, k, sh, cr, cc, moved, pl = -1;   /* pl : liste pilotee */
 
+    for (i = 0; i < d->nc; i++)
+        if (d->c[i].type == DC_LIST && d->c[i].get) pl = i;
     place_buttons(d);
     r0 = place_row(d->h);
     c0 = (SCOLS - d->w) / 2;
@@ -497,7 +503,7 @@ int dlg_run(struct dlg *d)
         cr = r0 + 1;
         cc = c0 + 1;
         for (i = 0; i < d->nc; i++)
-            draw_ctl(d->c + i, i == d->focus, &cr, &cc);
+            draw_ctl(d->c + i, i == pl ? 2 : i == d->focus, &cr, &cc);
         scr_shadow(r0, c0, d->h, d->w);
         st_hint(T(T_SB_DLG));
         scr_cursor(cr, cc);
@@ -530,7 +536,11 @@ int dlg_run(struct dlg *d)
         }
         switch (c->type) {
         case DC_EDIT:
-            edit_key(c, k);
+            if (pl >= 0 && (k == K_UP || k == K_DOWN || k == K_PGUP ||
+                    k == K_PGDN || k == K_CHOME || k == K_CEND))
+                list_key(d->c + pl, k, &moved);
+            else if (edit_key(c, k) && pl >= 0)
+                d->hook(d, DE_EDIT, d->focus);
             break;
         case DC_LIST:
             if (list_key(c, k, &moved) && moved && d->hook)

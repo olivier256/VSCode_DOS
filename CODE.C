@@ -156,6 +156,35 @@ static void new_doc(void)
     u_reset();
 }
 
+/* Debut de la ligne n (1 : la premiere), ou de la derniere */
+static pos_t line_pos(pos_t n)
+{
+    pos_t p = 0, e;
+
+    while (--n > 0 && (e = row_next(p)) <= BLEN()) p = e;
+    return p;
+}
+
+/* Retient la position dans le document, avant de passer a un autre */
+static void leave_doc(void)
+{
+    pos_put(fname, curpara, cur - row_start(cur),
+            buf_count(0, top, '\n') + 1);
+}
+
+/* Revient ou l'on etait la derniere fois. Le fichier a pu changer. */
+static void back_doc(void)
+{
+    pos_t l, c, t, p, e;
+
+    if (!pos_get(fname, &l, &c, &t)) return;
+    p = line_pos(l);
+    e = row_next(p) - 1;                /* fin de la ligne */
+    set_cur(c < e - p ? p + c : e);
+    top = line_pos(t);                  /* render montre le curseur */
+    neednorm = 1;
+}
+
 /* ---------------------------------------------------------- edition */
 
 static void del_range(pos_t a, pos_t b)
@@ -1038,6 +1067,7 @@ static int do_save(int asname)
         render();
         if (!confirm_overwrite(nm))
             return 0;
+        leave_doc();
         strcpy(fname, nm);
     }
     switch (fio_save(fname)) {
@@ -1091,6 +1121,7 @@ static int load_file(char *name, int isnew_ok, int how)
     char sav[90];
     int r;
 
+    leave_doc();
     if (how == S_DROP) fio_unsav(name);
     if (how == S_TAKE) {
         fio_savname(name, sav);
@@ -1119,7 +1150,8 @@ static int load_file(char *name, int isnew_ok, int how)
             err_box(T(T_TOOBIG));
         else
             err_box(T(T_EREAD));
-    }
+    } else
+        back_doc();
     return 1;
 }
 
@@ -1708,18 +1740,33 @@ static void do_zoom(int d)
     say(i ? m : T(T_NOCFG), !i);
 }
 
-/* Curseur au debut de la ligne n (1 : la premiere), au milieu de l'ecran */
-static void goto_line(pos_t n)
+/* Curseur en p, au milieu de l'ecran */
+static void goto_pos(pos_t p)
 {
-    pos_t p = 0, e;
     int i;
 
-    while (--n > 0 && (e = row_next(p)) <= BLEN()) p = e;
     move_to(p, 0);
-    top = p;
+    top = row_start(p);
     for (i = 0; i < trows / 2 && top > 0; i++)
         top = row_start(top - 1);
     clamp_top();
+}
+
+static void goto_line(pos_t n)
+{
+    goto_pos(line_pos(n));
+}
+
+/* Boite Aller a la fonction */
+static void do_func(void)
+{
+    pos_t p;
+    int r = -1;
+
+    if (!fname[0] || syn_isc(fname)) r = fun_box(curpara, &p);
+    render();
+    if (r == 1) goto_pos(p);
+    else if (r < 0) say(T(r == -1 ? T_NOFUNC : T_NOMEM), r != -1);
 }
 
 /* Boite Aller a la ligne. Au-dela de la fin : la derniere ligne. */
@@ -1933,6 +1980,7 @@ static void handle(int k, int shift)
     /* Ctrl+K seul est un prefixe dans VS Code : sans effet ici */
     if (cmd == C_DELLINE && !shift) cmd = C_NONE;
     if (cmd == C_ZOOMOUT && shift) cmd = C_ZOOMIN;
+    if (cmd == C_OPEN && shift) cmd = C_FUNC;
     u_keep = 0;
     if ((m = mnu_alt(k)) >= 0 || cmd == C_MENU) {
         cmd = mnu_run(m);                   /* menus : la commande choisie */
@@ -2009,6 +2057,7 @@ static void handle(int k, int shift)
     case C_OPEN:     do_open(); break;
     case C_NEW:
         if (confirm_discard()) {
+            leave_doc();
             buf_reset();
             fio_lf = 0;
             fname[0] = 0;
@@ -2054,6 +2103,7 @@ static void handle(int k, int shift)
         else say(T(T_NOMEM), 1);
         break;
     case C_GOTO:     do_goto(); break;
+    case C_FUNC:     do_func(); break;
     case C_KEYS:     keys_box(); break;
     case C_ABOUT:    about_box(); break;
     }
@@ -2107,6 +2157,7 @@ int main(int argc, char *argv[])
     ui_paint = compose;
     mnu_enabled = cmd_ok;
     fdl_init();
+    pos_init();
 
     ctrlbrk(on_break);
     harderr(on_crit);
@@ -2171,6 +2222,8 @@ int main(int argc, char *argv[])
         if (autosave_due(0))            /* frappe continue : 2 min maxi */
             autosave();
     }
+    leave_doc();
+    pos_save();
 
     scr_done();
     setcbrk(oldbrk);

@@ -30,6 +30,10 @@ engine and the look of EDIT (MS-DOS 6.22).
 - **Terminal**: F6 opens the real DOS command prompt in the same panel, in the
   file's directory. F6 again returns to the editor, Alt+Enter switches to full
   screen and `EXIT` closes it. The file is not saved first.
+- **Go to function**: Shift+Ctrl+O lists the functions of the file; type part of
+  a name to filter the list.
+- **Last position**: when you come back to a file, the cursor is where you left
+  it, even after quitting (`CODE.POS`).
 - **Zoom**: 25, 28, 30, 34 or 50 lines on a VGA card, changed with Ctrl+- and
   Shift+Ctrl+- and remembered in `CODE.CFG`.
 - **English and French interface**, and more languages by translating one text
@@ -76,6 +80,7 @@ To add a language, copy `LOCALE.EN` to `LOCALE.xx`, translate it and set
 | Shift+Ctrl+K | Delete the line or block |
 | Tab / Shift+Tab | Indent / outdent the block |
 | Ctrl+G | Go to line |
+| Shift+Ctrl+O | Go to a function of the file |
 | Ctrl+F / F3 / Ctrl+H | Find / find next / replace |
 | Ctrl+Z / Ctrl+Y | Undo / redo |
 | Ctrl+N / Ctrl+O / Ctrl+S | New / open / save |
@@ -146,6 +151,8 @@ The sources use CRLF line endings and code page 850, as under DOS.
 | `LOC_EN.C` | English texts built into the program |
 | `LOCALE.EN`, `LOCALE.FR` | Language files |
 | `CFG.C`, `CODE.CFG` | Settings |
+| `FUN.C` | Go to function |
+| `POS.C` | Last position in each file |
 | `KEYS.C` | `KEYS.EXE`: shows the keys DOS receives |
 | `TEST.C` | Engine test bench (`MAKETEST.BAT`) |
 

@@ -2,6 +2,11 @@ Version
 =======
 (de la plus r‚cente … la plus ancienne)
 
+0.13.0	- Maj+Ctrl+O (menu Affichage) : liste des fonctions du fichier, pour
+	  aller a l'une d'elles
+	- en revenant a un fichier, on retrouve le curseur et l'ecran la ou on
+	  les avait laisses, meme apres avoir quitte CODE (fichier CODE.POS)
+
 0.12.0	- Ctrl+G (menu Affichage) : aller a une ligne dont on donne le numero
 	- Ctrl+G ne poursuit donc plus la recherche : c'est F3, comme VS Code
 

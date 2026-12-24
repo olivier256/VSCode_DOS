@@ -87,6 +87,8 @@ I_TOGGLE=Afficher/masquer le &panneau\tCtrl+J
 H_TOGGLE=Montre ou cache le panneau du bas de l'‚cran
 I_GOTO=&Aller … la ligne...\tCtrl+G
 H_GOTO=Va … une ligne dont on donne le num‚ro
+I_FUNC=Aller … la &fonction...\tMaj+Ctrl+O
+H_FUNC=Liste les fonctions du fichier, pour aller … l'une d'elles
 I_KEYS=&Clavier\tF1
 H_KEYS=Affiche la liste des raccourcis clavier
 I_ABOUT=&A propos de...\tCtrl+P
@@ -123,6 +125,7 @@ NOCOPY=Memoire insuffisante pour copier
 RUNNING=Ex‚cution en cours...
 BUILDING=Compilation en cours...
 NOERR=Aucune erreur dans le panneau Sortie
+NOFUNC=Aucune fonction dans ce fichier
 NLINES=" lignes"
 NOCFG=Le zoom n'a pas pu ˆtre enregistr‚ dans CODE.CFG
 
@@ -180,6 +183,8 @@ SKIP=Ignorer
 REPLTHIS=Remplacer cette occurrence ?
 GOTO=Aller … la ligne
 LINENUM=Num‚ro de ligne :
+FUNC=Aller … la fonction
+FUNCNAME=Fonction :
 
 # Ouvrir, Enregistrer sous (Nom du fichier : 16 caracteres au plus)
 OPEN=Ouvrir
@@ -239,6 +244,7 @@ K37="  D‚but, Fin           D‚but / fin de la ligne"
 K38="  PgPrec, PgSuiv       Page pr‚c‚dente / suivante"
 K39="  Ctrl+D‚but, Ctrl+Fin D‚but / fin du texte"
 K39B="  Ctrl+G               Aller … la ligne"
+K39C="  Maj+Ctrl+O           Aller … la fonction"
 K40="  Echap                Annule la s‚lection"
 K41=
 K42=EFFACEMENT
