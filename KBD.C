@@ -244,7 +244,7 @@ static struct kmap kmap[] = {
     { CTRL('X'), C_CUT     },
     { CTRL('V'), C_PASTE   },
     { CTRL('F'), C_FIND    },
-    { CTRL('G'), C_FINDNEXT},
+    { CTRL('G'), C_GOTO    },
     { CTRL('S'), C_SAVE    },       /* Maj+Ctrl+S : enregistrer sous */
     { CTRL('O'), C_OPEN    },
     { CTRL('N'), C_NEW     },
@@ -256,7 +256,7 @@ static struct kmap kmap[] = {
     { K_ADOWN,   C_LINEDOWN},       /* Maj+Alt+Bas : dupliquer */
     { CTRL('K'), C_DELLINE },       /* Maj+Ctrl+K seulement (voir handle) */
     { K_CTRLH,   C_REPLACE },
-    { K_F3,      C_FINDNEXT},       /* comme EDIT */
+    { K_F3,      C_FINDNEXT},
     { K_F1,      C_KEYS    },
     { K_F9,      C_BUILD   },
     { K_CF9,     C_RUN     },

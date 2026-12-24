@@ -370,6 +370,7 @@ static int edit_key(struct dctl *c, int k)
     int n = strlen(c->buf);
 
     if (k >= 32 && k < 256 && k != 127) {
+        if (c->cols && (k < '0' || k > '9')) return 1;
         if (c->ro) {
             c->buf[0] = 0;
             c->val = n = 0;

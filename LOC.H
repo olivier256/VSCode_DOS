@@ -35,7 +35,8 @@ enum {
     T_H_CUP, T_I_CDOWN, T_H_CDOWN, T_I_LDEL, T_H_LDEL, T_I_SELALL,
     T_H_SELALL, T_I_ZOUT, T_H_ZOUT, T_I_ZIN, T_H_ZIN, T_I_FIND, T_H_FIND, T_I_NEXT, T_H_NEXT, T_I_REPL,
     T_H_REPL, T_I_BUILD, T_H_BUILD, T_I_RUN, T_H_RUN, T_I_NERR, T_H_NERR,
-    T_I_PERR, T_H_PERR, T_I_TERM, T_H_TERM, T_I_PANEL, T_H_PANEL, T_I_TOGGLE, T_H_TOGGLE, T_I_KEYS, T_H_KEYS,
+    T_I_PERR, T_H_PERR, T_I_TERM, T_H_TERM, T_I_PANEL, T_H_PANEL, T_I_TOGGLE, T_H_TOGGLE,
+    T_I_GOTO, T_H_GOTO, T_I_KEYS, T_H_KEYS,
     T_I_ABOUT, T_H_ABOUT,
 
     /* Barre d'etat */
@@ -61,7 +62,7 @@ enum {
 
     /* Chercher, Remplacer (libelles des champs : 20 caracteres au plus) */
     T_FIND, T_REPL, T_FINDWHAT, T_REPLWITH, T_CASE, T_WORD, T_VERIFY,
-    T_REPLALL, T_SKIP, T_REPLTHIS,
+    T_REPLALL, T_SKIP, T_REPLTHIS, T_GOTO, T_LINENUM,
 
     /* Ouvrir, Enregistrer sous (Nom du fichier : 16 caracteres au plus) */
     T_OPEN, T_FILENAME, T_FILES, T_DIRS, T_EDIR, T_EFILE,
@@ -73,7 +74,7 @@ enum {
     T_KEYS, T_K01, T_K02, T_K03, T_K04, T_K05, T_K06, T_K07, T_K08, T_K09,
     T_K10, T_K11, T_K12, T_K12B, T_K12C, T_K13, T_K14, T_K15, T_K16, T_K17, T_K18, T_K19,
     T_K20, T_K21, T_K22, T_K23, T_K24, T_K25, T_K25B, T_K26, T_K27, T_K28, T_K29,
-    T_K30, T_K31, T_K32, T_K33, T_K34, T_K35, T_K36, T_K37, T_K38, T_K39,
+    T_K30, T_K31, T_K32, T_K33, T_K34, T_K35, T_K36, T_K37, T_K38, T_K39, T_K39B,
     T_K40, T_K41, T_K42, T_K43, T_K44, T_K45, T_K46, T_K47, T_K48, T_K49,
     T_K50, T_K51, T_K52, T_K53,
 

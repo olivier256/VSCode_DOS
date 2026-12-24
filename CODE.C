@@ -1722,6 +1722,43 @@ static void goto_line(pos_t n)
     clamp_top();
 }
 
+/* Boite Aller a la ligne. Au-dela de la fin : la derniere ligne. */
+static void do_goto(void)
+{
+    static char num[9], range[24];
+    struct dlg d;
+    pos_t n = 0;
+    char *p;
+    int r;
+
+    memset(&d, 0, sizeof(d));
+    num[0] = 0;
+    strcpy(range, "(1 - ");
+    utos((unsigned long)npara, range + strlen(range));
+    strcat(range, ")");
+    fset(0, DC_TEXT, 2, 2, 0, T(T_LINENUM));
+    fset(1, DC_EDIT, 2, 23, 9, 0);
+    fctl[1].buf = num;
+    fctl[1].max = sizeof(num) - 1;
+    fctl[1].cols = 1;
+    fset(2, DC_TEXT, 2, 34, 0, range);
+    fset(3, DC_BTN, 0, 0, 0, T(T_OK));
+    fset(4, DC_BTN, 0, 0, 0, T(T_CANCEL));
+    d.title = T(T_GOTO);
+    d.c = fctl;
+    d.nc = 5;
+    d.w = 52;
+    d.sep = 4;
+    d.h = 7;
+    d.focus = 1;
+    d.def = 3;
+    d.cancel = 4;
+    r = dlg_run(&d);
+    render();
+    for (p = num; *p; p++) n = n * 10 + (*p - '0');
+    if (r != d.cancel && num[0]) goto_line(n);
+}
+
 /* Va a l'endroit de l'erreur decrite par la ligne n du panneau ; rend 0
    si cette ligne n'en designe pas */
 static int goto_error(int n)
@@ -2016,6 +2053,7 @@ static void handle(int k, int shift)
         } else if (out_open()) set_panel(1);
         else say(T(T_NOMEM), 1);
         break;
+    case C_GOTO:     do_goto(); break;
     case C_KEYS:     keys_box(); break;
     case C_ABOUT:    about_box(); break;
     }

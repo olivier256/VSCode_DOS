@@ -9,7 +9,7 @@
  */
 
 /* Numero de version : defini ici, et nulle part ailleurs */
-#define CODE_VERSION "0.11.0"
+#define CODE_VERSION "0.12.0"
 
 #ifndef CODE_H
 #define CODE_H
@@ -238,7 +238,8 @@ struct dctl {
     int  top;                       /* liste : premier element visible */
     int  n;                         /* liste : nombre d'elements */
     char **item;                    /* liste : elements */
-    int  cols;                      /* liste : colonnes (1 = verticale) */
+    int  cols;                      /* liste : colonnes (1 = verticale) ;
+                                       DC_EDIT : 1 = chiffres seulement */
     int  ro;                        /* liste : lecture seule (pas de choix) */
 };
 
@@ -398,7 +399,8 @@ enum {
     C_SAVEAS, C_REPLACE, C_KEYS, C_CLEAR, C_MENU,
     C_BUILD, C_RUN, C_NEXTERR, C_PREVERR, C_PANEL,
     C_LINEUP, C_LINEDOWN, C_COPYUP, C_COPYDOWN, C_DELLINE,
-    C_UNTAB, C_TERM, C_ZOOMOUT, C_ZOOMIN, C_TOGGLE
+    C_UNTAB, C_TERM, C_ZOOMOUT, C_ZOOMIN, C_TOGGLE,
+    C_GOTO
 };
 
 #endif

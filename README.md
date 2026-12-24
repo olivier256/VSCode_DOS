@@ -75,7 +75,8 @@ To add a language, copy `LOCALE.EN` to `LOCALE.xx`, translate it and set
 | Shift+Alt+Up / Shift+Alt+Down | Copy the line or block |
 | Shift+Ctrl+K | Delete the line or block |
 | Tab / Shift+Tab | Indent / outdent the block |
-| Ctrl+F / Ctrl+G or F3 / Ctrl+H | Find / find next / replace |
+| Ctrl+G | Go to line |
+| Ctrl+F / F3 / Ctrl+H | Find / find next / replace |
 | Ctrl+Z / Ctrl+Y | Undo / redo |
 | Ctrl+N / Ctrl+O / Ctrl+S | New / open / save |
 | Ctrl+Q | Quit |
