@@ -83,6 +83,8 @@ struct locent loc_en[] = {
     L(H_PERR, "Goes to the previous error")
     L(I_TERM, "&Terminal\tF6")
     L(H_TERM, "Opens the DOS command prompt in the panel")
+    L(I_PROBS, "Proble&ms\tShift+Ctrl+M")
+    L(H_PROBS, "Lists the errors and warnings; F1 explains the selected one")
     L(I_PANEL, "&Browse Output")
     L(H_PANEL,
       "Moves through the panel with the arrows; ENTER goes to an error")
@@ -104,7 +106,7 @@ struct locent loc_en[] = {
     L(SB_BTNS, "ENTER=Execute  ESC=Cancel  TAB=Next button")
     L(SB_OK, "ENTER=OK")
     L(SB_DLG, "ENTER=Execute  ESC=Cancel  TAB=Next field  ARROW=Next item")
-    L(SB_PANEL, "ENTER=Go to error  ESC=Close  F6=Editor")
+    L(SB_PANEL, "ENTER=Go to error  F1=Help  ESC=Editor")
     L(SB_TERM, "F6=Editor  CTRL+J=Hide  ALT+ENTER=Full screen")
 
     /* Messages de la barre d'etat (55 caracteres au plus) */
@@ -127,12 +129,18 @@ struct locent loc_en[] = {
     L(NOCOPY, "Not enough memory to copy")
     L(RUNNING, "Running...")
     L(BUILDING, "Building...")
-    L(NOERR, "No error in the Output panel")
+    L(NOERR, "No other problem")
     L(NOFUNC, "No function in this file")
     L(NLINES, " lines")
     L(NOCFG, "The zoom could not be saved in CODE.CFG")
 
     /* Compilation, execution (panneau Sortie) */
+    L(PROBLEMS, "Problems")
+    L(PERROR, "Error")
+    L(PWARN, "Warning")
+    L(NOPROB, "No problems")
+    L(NOHELP, "No help for this message")
+    L(NOHLP, "Help files not found (HELPFILES variable)")
     L(OUTPUT, "Output")
     L(TERM, "Terminal")
     L(BUILDOK, "Build succeeded")
@@ -249,6 +257,8 @@ struct locent loc_en[] = {
     L(K08, "  F9                   Build")
     L(K09, "  Ctrl+F9              Run")
     L(K10, "  F8, Shift+F8         Next, previous error")
+    L(K10B, "  Shift+Ctrl+M         Problems")
+    L(K10C, "  F1 in the panel      Explains the error")
     L(K11, "  F6                   Terminal / editor")
     L(K12, "  Ctrl+J               Shows / hides the panel")
     L(K12B, "  Alt+Enter            Terminal: window / full screen")

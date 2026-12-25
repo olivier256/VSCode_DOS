@@ -69,6 +69,7 @@ static struct mitem m_view[] = {
     { T_I_ZIN, T_H_ZIN, C_ZOOMIN },
     { 0, 0, 0 },
     { T_I_TERM, T_H_TERM, C_TERM },
+    { T_I_PROBS, T_H_PROBS, C_PROBS },
     { T_I_PANEL, T_H_PANEL, C_PANEL },
     { T_I_TOGGLE, T_H_TOGGLE, C_TOGGLE }
 };

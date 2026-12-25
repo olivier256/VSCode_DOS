@@ -40,6 +40,9 @@ static unsigned long lastsave = 0, lastkey = 0;   /* tops d'horloge */
 static int trows = 21;          /* rangees de texte affichees (TROWS au plus) */
 static int panel = 0;           /* panneau Sortie ouvert */
 static int pfocus = 0;          /* ...et le clavier agit sur lui */
+static int otab = TAB_OUT;      /* le dernier de Sortie et Terminal : ils
+                                   montrent le meme texte */
+static int fresh = 0;           /* le probleme choisi n'a pas ete visite */
 static long maxw = 0;           /* largeur de la plus longue ligne */
 static int wstale = 0;          /* ...a recalculer */
 static int crow = 0, ccol = 0;  /* curseur, dans la zone de texte */
@@ -946,7 +949,10 @@ static void compose(void)
     draw_title();
     draw_scroll();
     draw_hscroll();
-    if (panel) out_draw(TROW0 + trows + 1, PROWS, pfocus);
+    if (panel) {
+        if (out_tab == TAB_PROB) prob_draw(TROW0 + trows + 1, PROWS, pfocus);
+        else out_draw(TROW0 + trows + 1, PROWS, pfocus);
+    }
     draw_status();
 }
 
@@ -1802,42 +1808,87 @@ static void do_goto(void)
     if (r != d.cancel && num[0]) goto_line(n);
 }
 
+/* Ouvre nm, s'il ne l'est pas deja, a la ligne line */
+static void goto_file(char *nm, pos_t line)
+{
+    int how;
+
+    if (strcmp(nm, fname) != 0) {
+        if (!fio_exists(nm)) {
+            say(T(T_NOFILE), 1);
+            return;
+        }
+        how = sav_choice(nm, 0);
+        if (how == S_CANCEL || !confirm_discard() || !load_file(nm, 0, how))
+            return;
+    }
+    goto_line(line);
+    pfocus = 0;
+}
+
+/* Va a l'endroit du probleme n ; rend 0 s'il n'en a pas */
+static int goto_prob(int n)
+{
+    struct prob p;
+    char nm[81];
+
+    if (n < 0 || n >= prob_count()) return 0;
+    prob_get(n, &p);
+    if (!p.line || !prg_full(prob_dir(), p.file, nm)) return 0;
+    prob_select(n);
+    fresh = 0;
+    goto_file(nm, p.line);
+    return 1;
+}
+
 /* Va a l'endroit de l'erreur decrite par la ligne n du panneau ; rend 0
    si cette ligne n'en designe pas */
 static int goto_error(int n)
 {
     char t[OUTW], nm[81];
     pos_t line;
-    int how;
 
     out_line(n, t);
     if (!prg_parse(t, nm, &line) || !line) return 0;
     out_select(n);
-    if (strcmp(nm, fname) != 0) {
-        if (!fio_exists(nm)) {
-            say(T(T_NOFILE), 1);
-            return 1;
-        }
-        how = sav_choice(nm, 0);
-        if (how == S_CANCEL || !confirm_discard() || !load_file(nm, 0, how))
-            return 1;
-    }
-    goto_line(line);
-    pfocus = 0;
+    goto_file(nm, line);
     return 1;
 }
 
-/* Erreur suivante (dir = 1) ou precedente (-1), sans boucler */
+/* Probleme suivant (dir = 1) ou precedent (-1), sans boucler */
 static void next_error(int dir)
 {
-    int i;
+    int i = prob_sel;
 
-    for (i = out_sel + dir; i >= 0 && i < out_count(); i += dir)
-        if (goto_error(i)) {
-            if (!panel) set_panel(1);
-            return;
-        }
+    if (!fresh || dir < 0) i += dir;
+    if (prob_count()) {
+        if (!panel) set_panel(1);
+        out_tab = TAB_PROB;
+    }
+    for (; i >= 0 && i < prob_count(); i += dir)
+        if (goto_prob(i)) return;
     say(T(T_NOERR), 0);
+}
+
+/* Fiche d'aide de la ligne choisie du panneau ; rend 0 si ce n'est pas un
+   message d'erreur */
+static int panel_help(void)
+{
+    struct prob p;
+    char t[OUTW];
+    int r;
+
+    if (out_tab == TAB_PROB) {
+        if (!prob_count()) return 0;
+        prob_get(prob_sel, &p);
+    } else {
+        out_line(out_sel, t);
+        if (!prg_split(t, &p)) return 0;
+    }
+    r = p.code[0] ? hlp_box(p.code) : 0;
+    render();
+    if (r != 1) say(T(r == 0 ? T_NOHELP : r == -1 ? T_NOHLP : T_NOMEM), r != 0);
+    return 1;
 }
 
 /* Enregistre puis compile ; lazy : seulement si necessaire. Rend 1 si
@@ -1855,19 +1906,23 @@ static int do_build(int lazy)
         return 0;
     }
     set_panel(1);
+    out_tab = otab = TAB_OUT;
     out_clear();
     say(T(T_BUILDING), 0);
     render();
     ok = prg_build(fname, lazy);
     out_line(out_count() - 1, t);       /* le bilan, dans la barre d'etat */
     say(t, !ok);
-    if (!ok) goto_error(out_sel);
+    if (prob_kind(2) || (ok && prob_count())) out_tab = TAB_PROB;
+    fresh = ok;
+    if (!ok && !goto_prob(0)) goto_error(out_sel);
     return ok;
 }
 
 static void do_run(void)
 {
     if (!do_build(1)) return;
+    out_tab = TAB_OUT;
     say(T(T_RUNNING), 0);
     render();
     msg = 0;
@@ -1888,6 +1943,7 @@ static void do_term(void)
     set_panel(1);
     pfocus = 0;
     out_term = 1;
+    out_tab = otab = TAB_TERM;
     say(T(T_SB_TERM), 0);
     render();
     r = prg_term(fname);
@@ -1902,7 +1958,8 @@ static void do_term(void)
    sinon, elle concerne l'editeur, qui reprend la main. */
 static int panel_cmd(int cmd)
 {
-    int n = out_sel;
+    int prob = out_tab == TAB_PROB;
+    int n = prob ? prob_sel : out_sel;
 
     switch (cmd) {
     case C_UP:       n--; break;
@@ -1912,9 +1969,13 @@ static int panel_cmd(int cmd)
     case C_HOME:
     case C_TOP:      n = 0; break;
     case C_END:
-    case C_BOTTOM:   n = out_count(); break;
-    case C_ENTER:    goto_error(n); return 1;
-    case C_ESC:      set_panel(0); return 1;
+    case C_BOTTOM:   n = prob ? prob_count() : out_count(); break;
+    case C_ENTER:
+        if (prob) goto_prob(n);
+        else goto_error(n);
+        return 1;
+    case C_KEYS:     return panel_help();
+    case C_ESC:      pfocus = 0; return 1;
     case C_TERM:     pfocus = 0; return 1;
     case C_TOGGLE:   set_panel(0); return 1;
     default:
@@ -1923,10 +1984,11 @@ static int panel_cmd(int cmd)
         if (cmd <= C_PASTE || cmd == C_CLEAR || cmd == C_UNDO || cmd == C_REDO ||
             (cmd >= C_LINEUP && cmd <= C_UNTAB))
             return 1;
-        if (cmd != C_PANEL) pfocus = 0;
+        if (cmd != C_PANEL && cmd != C_PROBS) pfocus = 0;
         return 0;
     }
-    out_select(n);
+    if (prob) prob_select(n);
+    else out_select(n);
     return 1;
 }
 
@@ -1944,7 +2006,7 @@ static int cmd_ok(int cmd)
     case C_UNDO:     return (u_have && !u_undone) || jn_len(ST_JRN) > 0;
     case C_REDO:     return (u_have && u_undone) || jn_len(ST_RED) > 0;
     case C_NEXTERR:
-    case C_PREVERR:  return out_count() > 0;
+    case C_PREVERR:  return prob_count() > 0;
     case C_ZOOMOUT:  return scr_vga() && SROWS < MAXROWS;
     case C_ZOOMIN:   return SROWS > 25;
     }
@@ -2084,10 +2146,22 @@ static void handle(int k, int shift)
     case C_NEXTERR:  next_error(1); break;
     case C_PREVERR:  next_error(-1); break;
     case C_PANEL:
-        if (panel && pfocus) pfocus = 0;
+        if (panel && pfocus && out_tab != TAB_PROB) pfocus = 0;
         else if (out_open()) {
             set_panel(1);
             pfocus = 1;
+            out_tab = otab;
+        } else
+            say(T(T_NOMEM), 1);
+        break;
+    case C_PROBS:
+        if (panel && pfocus && out_tab == TAB_PROB) {
+            set_panel(0);
+            clamp_top();
+        } else if (out_open()) {
+            set_panel(1);
+            pfocus = 1;
+            out_tab = TAB_PROB;
         } else
             say(T(T_NOMEM), 1);
         break;

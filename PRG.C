@@ -7,7 +7,7 @@
  * prg_run() lance le .EXE du meme nom que le document ; s'il n'existe
  * pas et qu'il y a un MAKE.BAT ou un MAKEFILE, le .EXE le plus recent.
  * prg_term() ouvre le terminal dans ce repertoire.
- * prg_parse() reconnait les messages d'erreur de TCC, TLINK, TASM et MAKE,
+ * prg_split() et prg_parse() reconnaissent les messages d'erreur de TCC, TLINK, TASM et MAKE,
  * et ceux des outils Microsoft (CL, LINK, MASM, NMAKE).
  */
 
@@ -171,6 +171,9 @@ int prg_build(char *fname, int lazy)
         remove(t);                  /* TLINK cree le .EXE meme s'il manque des
                                        fonctions : l'executer planterait */
     exe_leave();
+    prob_scan(dir, !ne && r == 0);
+    ne = prob_kind(2);                  /* avec ceux des fichiers qui n'ont */
+    nw = prob_kind(1);                  /* pas ete recompiles */
     out_puts(T(ne || r != 0 ? T_BUILDKO : T_BUILDOK));
     if (ne || nw) {
         out_puts(" : ");
@@ -236,8 +239,10 @@ static char *word(char *s, char *w)
 /*
  * Message Microsoft : "error" ou "warning", puis un code (C2065, L2029...).
  * Rend 0, 1 ou 2 comme prg_parse(). U1077, ou NMAKE repete que CL a
- * echoue, ne compte pas.
+ * echoue, ne compte pas. ecode : le code dans s.
  */
+static char *ecode;
+
 static int ms_error(char *s)
 {
     char *p, *q;
@@ -253,8 +258,10 @@ static int ms_error(char *s)
         if (*q++ != ' ' || !isupper((unsigned char)*q)) continue;
         for (i = 1; i < 5 && isdigit((unsigned char)q[i]); i++)
             ;
-        if (i == 5 && !isalnum((unsigned char)q[5]))
+        if (i == 5 && !isalnum((unsigned char)q[5])) {
+            ecode = q;
             return strncmp(q, "U1077", 5) == 0 ? 0 : k;
+        }
     }
     return 0;
 }
@@ -266,55 +273,94 @@ static int ms_error(char *s)
  *   TLINK  Undefined symbol '_x' in module HELLO
  *   CL     hello.c(12) : error C2065: ...
  *   LINK   HELLO.OBJ(hello.c) : error L2029: ...
- * Rend 0 (rien), 1 (avertissement) ou 2 (erreur). Si name n'est pas nul,
- * y met le nom complet du fichier et dans *line le numero de ligne
- * (0 : erreur sans endroit precis).
+ * Rend 0 (rien), 1 (avertissement) ou 2 (erreur), et dans *p ce qui suit
+ * le mot "Error" (Borland) ou toute la ligne (Microsoft).
  */
-int prg_parse(char *s, char *name, pos_t *line)
+static int kind(char *s, char **p)
 {
-    char t[PLEN], *p;
-    int k, n = 0;
-    pos_t v = 0;
+    int k;
 
-    if ((k = ms_error(s)) != 0) {
-        p = s;
-        goto place;
-    }
+    ecode = 0;
+    *p = s;
+    if ((k = ms_error(s)) != 0) return k;
     k = 2;
     while (*s == '*') s++;
-    if ((p = word(s, "error")) == 0 && (p = word(s, "fatal")) == 0) {
-        if ((p = word(s, "warning")) != 0)
+    if ((*p = word(s, "error")) == 0 && (*p = word(s, "fatal")) == 0) {
+        if ((*p = word(s, "warning")) != 0)
             k = 1;
         else {
             if (!word(s, "undefined symbol") && !word(s, "unable to open") &&
                 !word(s, "bad command") && !word(s, "commande ou nom"))
                 return 0;               /* les deux derniers : COMMAND.COM */
-            p = "";
+            *p = "";
         }
     }
-    if (*p && *p != ' ' && *p != '*' && *p != ':') return 0;
-    if (word(p, " messages:")) return 0;    /* bilan de TASM : "Error messages:
+    if (**p && **p != ' ' && **p != '*' && **p != ':') return 0;
+    if (word(*p, " messages:")) return 0;   /* bilan de TASM : "Error messages:
                                                None", ou leur nombre */
-place:
-    if (line) *line = 0;
-    if (!name) return k;
+    return k;
+}
 
+/*
+ * Decoupe un message : fichier, ligne (0 : pas d'endroit precis), code
+ * (vide chez Borland) et texte. Rend sa nature, comme kind().
+ */
+int prg_split(char *s, struct prob *q)
+{
+    char *p, *m = s;
+    int k, n = 0;
+    pos_t v = 0;
+
+    memset(q, 0, sizeof(*q));
+    if ((k = kind(s, &p)) == 0) return 0;
+    q->kind = (char)k;
+    if (ecode) {
+        memcpy(q->code, ecode, 5);
+        m = ecode + 5;
+    }
     while (*p == '*' || *p == ' ') p++;
-    while (*p && *p != ' ' && *p != '(' && n < 60) t[n++] = *p++;
-    t[n] = 0;
+    while (*p && *p != ' ' && *p != '(' && n < sizeof(q->file) - 1)
+        q->file[n++] = *p++;
     if (*p) p++;
     while (*p >= '0' && *p <= '9') v = v * 10 + (*p++ - '0');
-    if (n == 0 || v == 0 || (*p != ':' && *p != ')')) return k;
-    if (t[1] == ':' || t[0] == '\\')
-        fdl_full(t, name);
+    if (n && v && (*p == ':' || *p == ')')) {
+        q->line = v;
+        if (!ecode) m = p + 1;
+    } else if (!ecode)
+        q->file[0] = 0;
+    while (*m == ' ' || *m == ':') m++;
+    strncpy(q->msg, m, sizeof(q->msg) - 1);
+    return k;
+}
+
+/* Nom complet du fichier file, d'un message de compilation dans d ; rend 0
+   s'il est trop long */
+int prg_full(char *d, char *file, char *name)
+{
+    if (file[1] == ':' || file[0] == '\\')
+        fdl_full(file, name);
     else {
-        if (strlen(dir) + n + 2 > PLEN) return k;
-        strcpy(name, dir);
+        if (strlen(d) + strlen(file) + 2 > PLEN) return 0;
+        strcpy(name, d);
         if (name[strlen(name) - 1] != '\\') strcat(name, "\\");
-        strcat(name, t);
+        strcat(name, file);
         fdl_full(name, name);
     }
-    *line = v;
+    return 1;
+}
+
+/* Nature de la ligne s. Si name n'est pas nul, y met le nom complet du
+   fichier, et dans *line le numero de ligne (0 : pas d'endroit precis) */
+int prg_parse(char *s, char *name, pos_t *line)
+{
+    struct prob q;
+    char *p;
+    int k;
+
+    if (!name) return kind(s, &p);
+    *line = 0;
+    k = prg_split(s, &q);
+    if (k && q.line && prg_full(dir, q.file, name)) *line = q.line;
     return k;
 }
 

@@ -29,7 +29,7 @@
  *   Espace actionne. Alt+lettre d'acces actionne un bouton, d'ou qu'on
  *   soit. Les boutons sont places automatiquement sur la
  *   rangee qui suit le trait (d->sep), a intervalles reguliers.
- *   Une liste dont get est rempli est pilotee par le champ de saisie : elle
+ *   Une liste a choix dont get est rempli est pilotee par le champ de saisie : elle
  *   n'est jamais active, mais Haut, Bas, PgPrec, PgSuiv, Ctrl+Debut et
  *   Ctrl+Fin y choisissent un element depuis le champ.
  *   Un hook optionnel est appele quand on valide (DE_ENTER) et quand
@@ -333,7 +333,7 @@ static void draw_ctl(struct dctl *c, int focus, int *cr, int *cc)
 
 static int focusable(struct dctl *c)
 {
-    return c->type != DC_TEXT && !(c->type == DC_LIST && c->get);
+    return c->type != DC_TEXT && !(c->type == DC_LIST && c->get && !c->ro);
 }
 
 static void set_focus(struct dlg *d, int i)
@@ -491,7 +491,7 @@ int dlg_run(struct dlg *d)
     int i, k, sh, cr, cc, moved, pl = -1;   /* pl : liste pilotee */
 
     for (i = 0; i < d->nc; i++)
-        if (d->c[i].type == DC_LIST && d->c[i].get) pl = i;
+        if (d->c[i].type == DC_LIST && d->c[i].get && !d->c[i].ro) pl = i;
     place_buttons(d);
     r0 = place_row(d->h);
     c0 = (SCOLS - d->w) / 2;

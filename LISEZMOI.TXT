@@ -70,9 +70,28 @@ Si NMK est dans le PATH, il remplace NMAKE : il laisse plus de memoire
 conventionnelle a CL.
 Ces outils doivent etre dans le PATH. Les messages s'affichent en
 direct dans le panneau Sortie, en bas de l'ecran : erreurs en rouge,
-avertissements en jaune. Le curseur va sur la premiere erreur ; F8 et Maj+F8
-passent a la suivante et a la precedente, en ouvrant s'il le faut le
-fichier concerne.
+avertissements en jaune.
+
+A la fin, s'il y en a, le panneau passe sur l'onglet Problemes : une ligne par
+message, les erreurs d'abord. Le curseur va sur la premiere erreur ; F8 et
+Maj+F8 passent au probleme suivant et au precedent, en ouvrant s'il le faut le
+fichier concerne. Maj+Ctrl+M (ou Affichage, Problemes) va dans la liste, ou
+cache le panneau si l'on y est deja. Dans la liste :
+    Fleches               choisissent un probleme
+    Entree                va a l'endroit du probleme
+    F1                    montre sa fiche d'aide
+    Echap                 revient a l'editeur
+  - MAKE et NMAKE ne recompilent que ce qui a change. Les messages d'un
+    source qui n'a pas ete recompile restent donc dans la liste, jusqu'a ce
+    qu'il le soit. Ils sont oublies en quittant CODE, ou en compilant dans
+    un autre repertoire. La liste garde 64 messages.
+  - Les fiches viennent des fichiers CL.HLP, ML.HLP et UTILERR.HLP de
+    Microsoft C et de MASM, en anglais. CODE les cherche dans les
+    repertoires de la variable HELPFILES, par exemple
+        SET HELPFILES=C:\MASM\HELP\*.HLP;C:\C600\HELP\*.HLP
+    sinon dans le repertoire HELP voisin de celui de CL.EXE. Certains
+    messages n'ont pas de fiche, et ceux de Borland n'en ont jamais.
+  - Les commandes tapees dans le terminal ne remplissent pas la liste.
 
 Ctrl+F9 compile si c'est necessaire puis execute le .EXE du meme nom que le
 fichier (a defaut, avec un MAKE.BAT ou un MAKEFILE, le .EXE le plus recent
@@ -113,7 +132,7 @@ fige. Les programmes prennent tout l'ecran dans les memes cas qu'avec Ctrl+F9.
     resterait en memoire au-dessus de CODE.
 
 Affichage, Parcourir la sortie permet de se deplacer dans le panneau : fleches,
-Entree pour aller a l'erreur choisie, F6 pour revenir, Echap pour fermer.
+Entree pour aller a l'erreur choisie, F1 pour sa fiche, Echap pour revenir.
 Ctrl+J cache le panneau ou le montre a nouveau, avec son contenu. Echap dans
 l'editeur le cache aussi (apres avoir annule la selection).
 
@@ -163,7 +182,8 @@ commandes indisponibles (Copier sans selection...) sont grisees.
   Edition    Annuler Ctrl+Z, Refaire Ctrl+Y, Couper Ctrl+X, Copier Ctrl+C,
              Coller Ctrl+V, Effacer Suppr, Tout selectionner Ctrl+A
   Affichage  Zoom arriere Ctrl+-, Zoom avant Maj+Ctrl+-, Terminal F6,
-             Parcourir la sortie, Afficher/masquer le panneau Ctrl+J
+             Problemes Maj+Ctrl+M, Parcourir la sortie,
+             Afficher/masquer le panneau Ctrl+J
   Recherche  Chercher Ctrl+F, Poursuivre la recherche F3,
              Remplacer Ctrl+H, Aller a la ligne Ctrl+G,
              Aller a la fonction Maj+Ctrl+O
@@ -213,7 +233,9 @@ Maj+Alt+Haut / Maj+Alt+Bas             dupliquer la ligne ou le bloc
 Maj+Ctrl+K                             supprimer la ligne ou le bloc
 Tab / Maj+Tab                          indenter / desindenter le bloc
 F9 / Ctrl+F9                           compiler / executer
-F8 / Maj+F8                            erreur suivante / precedente
+F8 / Maj+F8                            probleme suivant / precedent
+Maj+Ctrl+M                             liste des problemes
+F1 dans le panneau                     fiche du message choisi
 F6                                     terminal / editeur
 Ctrl+J                                 montrer / cacher le panneau
 Alt+Entree                             terminal : fenetre / plein ecran

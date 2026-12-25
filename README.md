@@ -30,6 +30,9 @@ engine and the look of EDIT (MS-DOS 6.22).
 - **Terminal**: F6 opens the real DOS command prompt in the same panel, in the
   file's directory. F6 again returns to the editor, Alt+Enter switches to full
   screen and `EXIT` closes it. The file is not saved first.
+- **Problems**: errors and warnings, one per line. Warnings from files that were
+  not recompiled stay in the list. F1 explains a message, using the help files of
+  Microsoft C and MASM (`HELPFILES`).
 - **Go to function**: Shift+Ctrl+O lists the functions of the file; type part of
   a name to filter the list.
 - **Last position**: when you come back to a file, the cursor is where you left
@@ -70,6 +73,8 @@ To add a language, copy `LOCALE.EN` to `LOCALE.xx`, translate it and set
 | F9 | Build |
 | Ctrl+F9 | Build if needed, then run |
 | F8 / Shift+F8 | Next / previous error |
+| Shift+Ctrl+M | Problems |
+| F1 in the panel | Explanation of the error |
 | F6 | Switch between the editor and the terminal |
 | Ctrl+- / Shift+Ctrl+- | Zoom out / zoom in (more / fewer lines) |
 | Ctrl+J | Show / hide the panel |
@@ -153,6 +158,8 @@ The sources use CRLF line endings and code page 850, as under DOS.
 | `EXEC.C` | Launching programs and collecting their output |
 | `CAP.ASM` | Sends what the program prints to the panel (INT 21h, INT 10h) |
 | `OUT.C` | Output panel |
+| `PROB.C` | Problems panel |
+| `HLP.C` | Reads the Microsoft help files (`.HLP`) |
 | `LOC.H`, `LOC.C` | Interface texts and language selection |
 | `LOC_EN.C` | English texts built into the program |
 | `LOCALE.EN`, `LOCALE.FR` | Language files |

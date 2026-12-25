@@ -4,7 +4,7 @@ coloration a chaque affichage, et s'arrete (code 3) a la moindre erreur."""
 import random, sys
 random.seed(int(sys.argv[1]))
 K = ('UP DOWN LEFT RIGHT HOME END PGUP PGDN CTRL+HOME CTRL+END CTRL+LEFT CTRL+RIGHT CTRL+UP CTRL+DOWN').split()
-E = 'ENTER ENTER TAB BKSP DEL CTRL+BKSP CTRL+DEL CTRL+Z CTRL+Y CTRL+X CTRL+C CTRL+V INS F9 CTRL+F9 F6 F6 CTRL+J CTRL+J CTRL+G SHIFT+CTRL+O F8 SF8 ESC TAB STAB STAB ALT+UP ALT+DOWN SHIFT+ALT+UP SHIFT+ALT+DOWN SHIFT+CTRL+K CTRL+- SHIFT+CTRL+-'.split()
+E = 'ENTER ENTER TAB BKSP DEL CTRL+BKSP CTRL+DEL CTRL+Z CTRL+Y CTRL+X CTRL+C CTRL+V INS F9 CTRL+F9 F6 F6 CTRL+J CTRL+J CTRL+G SHIFT+CTRL+O SHIFT+CTRL+M F1 F9 F8 F8 SF8 ESC TAB STAB STAB ALT+UP ALT+DOWN SHIFT+ALT+UP SHIFT+ALT+DOWN SHIFT+CTRL+K CTRL+- SHIFT+CTRL+-'.split()
 T = ['/*', '*/', '"', "'", '//', '\\', '#include <', 'int ', 'x = 12;', 'a' * 90, '{', '}']
 for i in range(int(sys.argv[2])):
     r = random.random()

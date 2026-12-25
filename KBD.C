@@ -181,6 +181,8 @@ int kbd_get(int *shift)
         return K_CTRLH;
     if (asc == 10 && scan != 0x1C && scan != 0xE0)  /* et non Ctrl+Entree */
         return K_CTRLJ;
+    if (asc == 13 && scan == 0x32 && *shift)        /* et non Entree */
+        return K_CTRLM;
     return asc;
 }
 
@@ -263,6 +265,7 @@ static struct kmap kmap[] = {
     { K_SF8,     C_PREVERR },
     { K_F6,      C_TERM    },
     { K_CTRLJ,   C_TOGGLE  },
+    { K_CTRLM,   C_PROBS   },
     { K_CMINUS,  C_ZOOMOUT },       /* avec Maj : C_ZOOMIN (le BIOS jette
                                        Ctrl+= et Ctrl++) */
     { K_CPMINUS, C_ZOOMOUT },

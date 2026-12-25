@@ -82,6 +82,8 @@ I_PERR=&Previous Error\tShift+F8
 H_PERR=Goes to the previous error
 I_TERM=&Terminal\tF6
 H_TERM=Opens the DOS command prompt in the panel
+I_PROBS=Proble&ms\tShift+Ctrl+M
+H_PROBS=Lists the errors and warnings; F1 explains the selected one
 I_PANEL=&Browse Output
 H_PANEL=Moves through the panel with the arrows; ENTER goes to an error
 I_TOGGLE=Toggle &Panel\tCtrl+J
@@ -102,7 +104,7 @@ SB_MENU=ENTER=Menu  ESC=Cancel  ARROW=Next item
 SB_BTNS=ENTER=Execute  ESC=Cancel  TAB=Next button
 SB_OK=ENTER=OK
 SB_DLG=ENTER=Execute  ESC=Cancel  TAB=Next field  ARROW=Next item
-SB_PANEL=ENTER=Go to error  ESC=Close  F6=Editor
+SB_PANEL=ENTER=Go to error  F1=Help  ESC=Editor
 SB_TERM=F6=Editor  CTRL+J=Hide  ALT+ENTER=Full screen
 
 # Status bar messages (55 characters at most)
@@ -125,12 +127,18 @@ NOSEL=No selection
 NOCOPY=Not enough memory to copy
 BUILDING=Building...
 RUNNING=Running...
-NOERR=No error in the Output panel
+NOERR=No other problem
 NOFUNC=No function in this file
 NLINES=" lines"
 NOCFG=The zoom could not be saved in CODE.CFG
 
 # Build, run (Output panel)
+PROBLEMS=Problems
+PERROR=Error
+PWARN=Warning
+NOPROB=No problems
+NOHELP=No help for this message
+NOHLP=Help files not found (HELPFILES variable)
 OUTPUT=Output
 TERM=Terminal
 BUILDOK=Build succeeded
@@ -212,6 +220,8 @@ K07=RUN
 K08="  F9                   Build"
 K09="  Ctrl+F9              Run"
 K10="  F8, Shift+F8         Next, previous error"
+K10B="  Shift+Ctrl+M         Problems"
+K10C="  F1 in the panel      Explains the error"
 K11="  F6                   Terminal / editor"
 K12="  Ctrl+J               Shows / hides the panel"
 K12B="  Alt+Enter            Terminal: window / full screen"

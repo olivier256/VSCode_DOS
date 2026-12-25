@@ -9,7 +9,7 @@
  */
 
 /* Numero de version : defini ici, et nulle part ailleurs */
-#define CODE_VERSION "0.15.0"
+#define CODE_VERSION "0.16.0"
 
 #ifndef CODE_H
 #define CODE_H
@@ -317,7 +317,10 @@ int  pos_get(char *name, pos_t *line, pos_t *col, pos_t *top);
 void pos_save(void);
 
 /* ------------------------------------------------------------ OUT.C */
-extern int out_sel, out_term, out_off, out_left, out_row, out_col;
+#define TAB_PROB  0                 /* onglets du panneau */
+#define TAB_OUT   1
+#define TAB_TERM  2
+extern int out_tab, out_sel, out_term, out_off, out_left, out_row, out_col;
 
 int  out_open(void);
 void out_clear(void);
@@ -328,6 +331,8 @@ void out_unline(void);
 int  out_count(void);
 void out_line(int n, char *buf);
 void out_select(int n);
+void out_tabs(int row);
+void out_bar(int row, int h, int top, int n);
 void out_draw(int row, int h, int focus);
 void out_live(int row, int h, int force);
 
@@ -338,11 +343,35 @@ int  exe_window(char *prog, char *arg, int shell, int full);
 int  exe_term(void);
 void exe_where(char *buf);
 
+/* ----------------------------------------------------------- PROB.C */
+struct prob {
+    char  kind;                     /* 2 : erreur, 1 : avertissement */
+    char  code[6];                  /* C4136 ; vide chez Borland */
+    char  owner[13];                /* source compile (GLIDE.C, meme si le
+                                       message vient de GLIDE.H) */
+    char  file[44];
+    char  msg[76];
+    pos_t line;                     /* 0 : pas d'endroit precis */
+};
+extern int prob_sel;
+int   prob_count(void);
+int   prob_kind(int kind);
+void  prob_get(int i, struct prob *p);
+char *prob_dir(void);
+void  prob_select(int n);
+void  prob_scan(char *d, int ok);
+void  prob_draw(int row, int h, int focus);
+
 /* ------------------------------------------------------------ PRG.C */
 int  prg_build(char *fname, int lazy);
 void prg_run(char *fname);
 int  prg_term(char *fname);
 int  prg_parse(char *s, char *name, pos_t *line);
+int  prg_split(char *s, struct prob *q);
+int  prg_full(char *d, char *file, char *name);
+
+/* ------------------------------------------------------------ HLP.C */
+int  hlp_box(char *code);
 
 /* ------------------------------------------------------------ DOC.C */
 char *doc_at(pos_t p, char *fname, int find);
@@ -392,6 +421,7 @@ char *utos(unsigned long v, char *d);
 #define K_STAB    KX(0x0F)          /* Maj+Tab */
 #define K_CTRLH   0x208             /* Ctrl+H (distinct de Retour arriere) */
 #define K_CTRLJ   0x20A             /* Ctrl+J (distinct de Ctrl+Entree) */
+#define K_CTRLM   0x20B             /* Maj+Ctrl+M (distinct d'Entree) */
 #define K_ALTTAP  0x300             /* Alt appuye puis relache seul */
 
 #define K_BKSP    8
@@ -415,7 +445,7 @@ enum {
     C_BUILD, C_RUN, C_NEXTERR, C_PREVERR, C_PANEL,
     C_LINEUP, C_LINEDOWN, C_COPYUP, C_COPYDOWN, C_DELLINE,
     C_UNTAB, C_TERM, C_ZOOMOUT, C_ZOOMIN, C_TOGGLE,
-    C_GOTO, C_FUNC
+    C_GOTO, C_FUNC, C_PROBS
 };
 
 #endif

@@ -14,6 +14,7 @@
 
 #define OUTSZ   16384u
 
+int out_tab = TAB_OUT;              /* onglet montre */
 int out_sel = 0;                    /* ligne choisie */
 int out_term = 0;                   /* le terminal est ouvert */
 int out_off = 0;                    /* out_live montre out_off lignes plus haut */
@@ -177,21 +178,55 @@ static int row_draw(int row, char *t, int a)
     return k;
 }
 
+/* Titre du panneau, en rangee row : les trois onglets, celui que l'on voit
+   en negatif */
+void out_tabs(int row)
+{
+    static int names[3] = { T_PROBLEMS, T_OUTPUT, T_TERM };
+    char t[40];
+    int i, c = 2;
+
+    scr_fill(row, 0, SCOLS, 0xC4, A_OTEXT);
+    for (i = 0; i < 3; i++) {
+        strcpy(t, " ");
+        strcat(t, T(names[i]));
+        if (i == TAB_PROB && prob_count()) {
+            strcat(t, " (");
+            utos((unsigned long)prob_count(), t + strlen(t));
+            strcat(t, ")");
+        }
+        strcat(t, " ");
+        scr_puts(row, c, t, i == out_tab ? A_OSEL : A_OTEXT);
+        c += strlen(t) + 2;
+    }
+}
+
+/* Barre de defilement d'un panneau de h lignes, qui en contient n */
+void out_bar(int row, int h, int top, int n)
+{
+    int i;
+
+    if (n <= h) return;
+    scr_fill(row + 1, SCOLS - 1, 1, 0x18, A_SBAR);
+    scr_fill(row + h, SCOLS - 1, 1, 0x19, A_SBAR);
+    for (i = 2; i < h; i++)
+        scr_fill(row + i, SCOLS - 1, 1, 0xB0, A_SBAR);
+    i = (int)((long)top * (h - 3) / (n - h));
+    scr_fill(row + 2 + i, SCOLS - 1, 1, ' ', A_THUMB);
+}
+
 /* Dessine le panneau : titre en rangee row, puis h lignes. focus : le
    clavier agit sur le panneau, et la barre de defilement est visible */
 void out_draw(int row, int h, int focus)
 {
-    char t[OUTW], *s = T(out_term ? T_TERM : T_OUTPUT);
-    int i, k, a, n = out_count(), w = strlen(s) + 2;
+    char t[OUTW];
+    int i, k, a, n = out_count();
     unsigned p;
 
     if (out_sel < otop) otop = out_sel;
     if (out_sel >= otop + h) otop = out_sel - h + 1;
 
-    a = focus || out_term ? A_OSEL : A_OTEXT;
-    scr_fill(row, 0, SCOLS, 0xC4, A_OTEXT);
-    scr_fill(row, (SCOLS - w) / 2, w, ' ', a);
-    scr_puts(row, (SCOLS - w) / 2 + 1, s, a);
+    out_tabs(row);
     for (i = 1; i <= h; i++) scr_fill(row + i, 0, SCOLS, ' ', A_OTEXT);
     if (!oseg) return;
 
@@ -202,14 +237,7 @@ void out_draw(int row, int h, int focus)
         k = row_draw(row + 1 + i, t, a && focus ? A_OSEL : 0);
         if (a && !focus && k) row_draw(row + 1 + i, t, A_OCUR);
     }
-    if (focus && n > h) {           /* barre de defilement */
-        scr_fill(row + 1, SCOLS - 1, 1, 0x18, A_SBAR);
-        scr_fill(row + h, SCOLS - 1, 1, 0x19, A_SBAR);
-        for (i = 2; i < h; i++)
-            scr_fill(row + i, SCOLS - 1, 1, 0xB0, A_SBAR);
-        k = (int)((long)otop * (h - 3) / (n - h));
-        scr_fill(row + 2 + k, SCOLS - 1, 1, ' ', A_THUMB);
-    }
+    if (focus) out_bar(row, h, otop, n);
 }
 
 /*
