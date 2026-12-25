@@ -33,7 +33,8 @@
 ;
 ; con_write() et con_event() ne doivent pas appeler le DOS. Elles tournent
 ; sur leur propre pile, dans le segment de donnees de CODE : le C du
-; modele medium suppose SS = DS.
+; modele medium suppose SS = DS. Il faut compiler sans controle de la pile
+; (/Gs), qui croirait a un debordement.
 ;
 ;   void cap_start(char *stk, int full, int term);
 ;                       commence (stk : haut de la pile ; full : plein ecran

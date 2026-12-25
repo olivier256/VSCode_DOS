@@ -3,7 +3,7 @@
  *          de preference sur un disque virtuel en memoire.
  *
  * Il utilise les vrais modules BUF.C, LAY.C et FIO.C (vraie EMS, vrai
- * Turbo C, vrais appels DOS). Deux sortes d'essais :
+ * Microsoft C, vrais appels DOS). Deux sortes d'essais :
  *
  * A. Cycles d'edition (a chaque cycle) :
  *    1. editions aleatoires (insertions, suppressions, copier, coller)
@@ -37,13 +37,13 @@
 #include <dos.h>
 #include <io.h>
 #include <fcntl.h>
+#include <sys/types.h>
 #include <sys/stat.h>
 #ifdef __TURBOC__
-#include <mem.h>
+#include <memory.h>
 #endif
 #include "code.h"
 
-unsigned _stklen = 4096;
 
 #define REFMAXP 12288u                  /* 192 Ko au plus par reference */
 
@@ -263,7 +263,7 @@ static void check_misc(void)
 
     a = rnd((unsigned)(rlen / 4 + 1)) * 4L;
     if (a > rlen) a = rlen;
-    b = a + rnd(40000);
+    b = a + rnd(40000L);
     if (b > rlen) b = rlen;
     for (i = a; i < b; i++) if (*FARL(rseg, i) == '\n') k++;
     if (buf_count(a, b, '\n') != k) fail("buf_count", a, b);
@@ -366,10 +366,10 @@ static void big_check(unsigned long s, pos_t len, pos_t mid, pos_t dup)
     for (i = 0; i < len; i++) {
         a = gen_byte(&s);
         if (dup) {
-            if (buf_at(mid + i) != a) fail("gros fichier : copie collee", mid + i, a);
-            if (i < mid) { if (buf_at(i) != a) fail("gros fichier : debut", i, a); }
-            else if (buf_at(len + i) != a) fail("gros fichier : fin", len + i, a);
-        } else if (buf_at(i) != a)
+            if (buf_at(mid + i) != (int)a) fail("gros fichier : copie collee", mid + i, a);
+            if (i < mid) { if (buf_at(i) != (int)a) fail("gros fichier : debut", i, a); }
+            else if (buf_at(len + i) != (int)a) fail("gros fichier : fin", len + i, a);
+        } else if (buf_at(i) != (int)a)
             fail("gros fichier : contenu", i, a);
     }
     check_table("gros fichier : table incoherente");

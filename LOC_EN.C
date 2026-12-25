@@ -158,7 +158,7 @@ struct locent loc_en[] = {
     L(QUITAPP, "Quit CODE")
     L(ABOUT1,
       "C source editor for MS-DOS, derived from ED 5.0.2\n"
-      "Turbo C 2.0, medium model\n\n"
+      "Microsoft C 6.0, medium model\n\n"
       "Text stored in ")
     L(MEMEMS, "expanded memory (EMS)")
     L(MEMCONV, "conventional memory")

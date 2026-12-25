@@ -40,7 +40,7 @@ static long  ckstep = CKSTEP;
 
 #define WMAX    10                  /* plus long mot-cle, zero final compris */
 
-/* C ANSI, et les mots propres a Turbo C */
+/* C ANSI, et les mots propres aux compilateurs du DOS */
 static char *kw[] = {
     "asm", "auto", "break", "case", "cdecl", "char", "const", "continue",
     "default", "do", "double", "else", "enum", "extern", "far", "float",

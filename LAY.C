@@ -41,7 +41,7 @@ pos_t row_start(pos_t p)
 {
     pos_t r = buf_rfind(p, '\n');
 
-    return r == NOPOS ? 0 : r + 1;
+    return r == NOPOS ? 0L : r + 1;
 }
 
 /* Dessine dans out les colonnes lay_x a lay_x + ncols - 1 de la ligne r ;

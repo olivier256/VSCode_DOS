@@ -1,6 +1,5 @@
 @echo off
-rem Compile CODE.EXE (Turbo C 2.0, modele medium) : voir MAKEFILE.
+rem Compile CODE.EXE (Microsoft C 6.0 et MASM 6.0) : voir MAKEFILE.
 rem Les OBJ sont gardes dans OBJ ; seuls les fichiers modifies sont recompiles.
-rem Pour tout recompiler : del OBJ\*.OBJ puis MAKE.
-if not exist OBJ\nul md OBJ
-make.exe CODE.EXE
+rem Pour tout recompiler : nmk clean, puis MAKE.
+nmk CODE.EXE

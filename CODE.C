@@ -9,7 +9,7 @@
  *           4Mo en m‚moire pagin‚e (HIMEM.SYS /NUMHANDLES=128)
  *           Prevoir environ trois fois la taille du texte en m‚moire
  *
- * Compilation (Turbo C 2.0, modele medium) : voir MAKE.BAT
+ * Compilation (Microsoft C 6.0, modele medium) : voir MAKEFILE
  * Usage : CODE [fichier]
  *
  * Boucle principale : on lit une touche, on l'execute, et on ne
@@ -22,10 +22,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include "code.h"
-
-unsigned _heaplen = 4096;       /* tas proche : l'environnement transmis aux
-                                   programmes lances (spawn) */
-unsigned _stklen = 4096;      /* boites de dialogue imbriquees */
 
 static pos_t cur = 0;           /* position du curseur */
 static pos_t anchor = NOPOS;    /* autre bout de la selection */
@@ -703,7 +699,7 @@ static pos_t para_up(pos_t p)
 
     if (p > 0 && buf_at(p - 1) == '\n') p--;
     q = buf_rfind(p, '\n');
-    return q == NOPOS ? 0 : q + 1;
+    return q == NOPOS ? 0L : q + 1;
 }
 
 static pos_t para_down(pos_t p)
@@ -845,7 +841,7 @@ static void ensure_visible(void)
 
     c = col_of(rc, cur);
     if (c < lay_x)                      /* a gauche : montrer le debut de la */
-        lay_x = c < w ? 0 : c;          /* ligne (indentation) si possible */
+        lay_x = c < w ? 0L : c;          /* ligne (indentation) si possible */
     else if (c >= lay_x + w)
         lay_x = c - w + 1;
     ccol = (int)(c - lay_x);

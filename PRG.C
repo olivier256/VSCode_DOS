@@ -12,7 +12,6 @@
  */
 
 #include <ctype.h>
-#include <dir.h>
 #include <fcntl.h>
 #include <io.h>
 #include <stdio.h>

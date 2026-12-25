@@ -10,6 +10,7 @@
 #include <dos.h>
 #include <stdio.h>
 #include <string.h>
+#include "msc.h"
 
 #define SHIFT 1
 #define NOSH  0
@@ -43,6 +44,27 @@ static struct key keys[] = {
 #define NKEYS ((int)(sizeof(keys) / sizeof(keys[0])))
 #define ROW1  5
 
+/* Curseur, 1 : la premiere colonne ou ligne */
+static void gotoxy(int col, int row)
+{
+    union REGS r;
+
+    r.h.ah = 2;
+    r.h.bh = 0;
+    r.h.dh = (unsigned char)(row - 1);
+    r.h.dl = (unsigned char)(col - 1);
+    int86(0x10, &r, &r);
+}
+
+/* Efface l'ecran, en remettant le mode texte */
+static void clrscr(void)
+{
+    union REGS r;
+
+    r.x.ax = 3;
+    int86(0x10, &r, &r);
+}
+
 int main(void)
 {
     union REGS r;
@@ -64,7 +86,7 @@ int main(void)
         gotoxy(1, ROW1 + NKEYS + 1);
         printf("%d / %d recues", got, NKEYS);
         gotoxy(1, ROW1 + NKEYS + 3);
-        r.h.ah = enh ? 0x10 : 0;
+        r.h.ah = (unsigned char)(enh ? 0x10 : 0);
         int86(0x16, &r, &r);
         asc = r.h.al;
         scan = r.h.ah;

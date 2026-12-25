@@ -92,13 +92,11 @@ static void filter(void)
     strcpy(last, field);
 }
 
-#pragma warn -par
 static int hook(struct dlg *d, int ev, int i)
 {
     if (ev == DE_EDIT && strcmp(field, last) != 0) filter();
     return ev == DE_ENTER && ctl[2].n > 0;
 }
-#pragma warn .par
 
 /*
  * line : la ligne du curseur ; la fonction ou il se trouve est proposee.

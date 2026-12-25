@@ -1,6 +1,6 @@
 #!/bin/sh
 # Banc d'essai Linux de CODE : compile les vrais sources (repertoire parent)
-# avec des bouchons pour le BIOS, le DOS et Turbo C (stub/, host.c).
+# avec des bouchons pour le BIOS, le DOS et Microsoft C (stub/, host.c).
 #   ./build.sh                        construit ./edhost
 #   ./edhost DISQUE SCENARIO CAPTURES [fichier]
 #       DISQUE   : repertoire contenant C/, D/... (C:\WORK = DISQUE/C/WORK)
@@ -22,6 +22,7 @@ s=s[:i]+'void host_idle(void);\nvoid kbd_idle(void)\n{\n    host_idle();\n}\n'+s
 open('src/kbd.c','w').write(s)
 import os
 os.remove('src/exec.c')              # remplace par prog.c
+for f in ('msc.c','msc.h'): os.remove('src/'+f)      # stub/msc.h
 for f in ('src/fio.c','src/cfg.c','src/doc.c'):
     s=open(f).read()
     s=s.replace('#include "code.h"','#include "code.h"\n#include "hostfs.h"',1)

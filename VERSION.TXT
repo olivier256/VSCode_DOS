@@ -2,6 +2,12 @@ Version
 =======
 (de la plus r‚cente … la plus ancienne)
 
+0.15.0	- CODE se compile avec Microsoft C 6.0 et MASM 6.0, au lieu de Turbo C
+	  et TASM : nmk, dans le repertoire des sources (MAKEFILE)
+	- MSC.C, MSC.H : les fonctions du DOS que Microsoft C ne donne pas
+	- rien ne change a l'utilisation ; F9 marche toujours avec les outils de
+	  Borland
+
 0.14.1	- NMK est lance au lieu de NMAKE s'il est dans le PATH : il laisse plus
 	  de memoire conventionnelle a CL
 

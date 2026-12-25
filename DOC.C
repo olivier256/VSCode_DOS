@@ -23,7 +23,6 @@
  */
 
 #include <io.h>
-#include <dir.h>
 #include <fcntl.h>
 #include <string.h>
 #include "code.h"

@@ -10,13 +10,15 @@ Usage : CODE [fichier]
 Fichiers : CODE.EXE, CODE.CFG (reglages) et LOCALE.xx (langues), dans le
 meme repertoire. CODE.EXE seul fonctionne aussi, en anglais.
 
-Compilation : MAKE.BAT (Turbo C 2.0, modele medium ; MAKE.EXE et MAKEFILE :
-les OBJ vont dans le repertoire OBJ, seul ce qui a change est recompile ;
-pour tout recompiler : del OBJ\*.OBJ)).
-  - Turbo C est suppose dans C:\TC ; sinon, changer TCLIB dans MAKEFILE.
-  - Il y faut C0M.OBJ et CM.LIB, les bibliotheques du modele medium.
-  - CAP.ASM demande Turbo Assembler (TASM.EXE). Dans le PATH, C:\TC doit
-    venir avant C:\TASM\BIN : chacun a son MAKE.EXE et son TLINK.EXE.
+Compilation : Microsoft C 6.0 et MASM 6.0. Taper nmk dans le repertoire des
+sources (ou MAKE.BAT, ou F9 dans CODE). Les OBJ vont dans le repertoire OBJ,
+seul ce qui a change est recompile ; pour tout recompiler : nmk clean, puis
+nmk.
+  - PATH doit contenir C:\MASM\BIN, C:\C600\BIN et C:\C600\BINB ; INCLUDE,
+    C:\C600\INCLUDE ; LIB, C:\C600\LIB.
+  - Il y faut MLIBC7.LIB : a l'installation de C 6.0, choisir le modele
+    medium et le coprocesseur 8087. (CODE ne calcule pas en virgule
+    flottante et marche sans coprocesseur.)
 
 
 Edition de sources
@@ -26,7 +28,7 @@ Edition de sources
   La barre du bas montre la place de la fenetre dans la plus longue ligne.
 - Numeros de ligne a gauche ; "Li 12, Col 34" dans la barre d'etat.
 - Coloration du C pour les fichiers .C et .H : mots-cles (C ANSI et mots
-  propres a Turbo C) en blanc, directives # en magenta, chaines et
+  propres aux compilateurs du DOS) en blanc, directives # en magenta, chaines et
   caracteres en jaune, nombres en vert, commentaires en cyan. Un document
   sans nom n'est colore qu'une fois enregistre en .C ou .H.
 - Tab insere une vraie tabulation, affichee sur 4 colonnes (TABW dans
@@ -143,7 +145,7 @@ prend tout l'ecran retrouve 25 lignes, et le DOS aussi quand on quitte CODE.
 Touches qui n'arrivent pas
 --------------------------
 Une machine virtuelle ou un emulateur peut garder des combinaisons pour
-lui. KEYS.EXE (make KEYS.EXE) montre celles que le DOS recoit. Alt+fleches
+lui. KEYS.EXE (nmk KEYS.EXE) montre celles que le DOS recoit. Alt+fleches
 demande un clavier etendu (101/102 touches). Tout est aussi dans les menus.
 
 

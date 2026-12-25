@@ -21,7 +21,6 @@
  * de CODE repond "Echec" a DOS).
  */
 
-#include <dir.h>
 #include <dos.h>
 #include <string.h>
 #include <ctype.h>

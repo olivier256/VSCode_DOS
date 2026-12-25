@@ -14,7 +14,6 @@
  *     fenetre ; le suivant reprend au meme endroit, sans se presenter.
  */
 
-#include <dir.h>
 #include <dos.h>
 #include <errno.h>
 #include <process.h>
@@ -26,7 +25,7 @@
 
 void cap_start(char *stk, int full, int term);
 int  cap_stop(void);
-void interrupt cap_int23(void);
+void interrupt far cap_int23(void);
 
 static char stk[STKSZ];                 /* pile de con_write et con_event */
 static int win;                         /* le panneau est a l'ecran */
@@ -79,7 +78,7 @@ void exe_leave(void)
  */
 static int child(char *prog, char *arg, int shell)
 {
-    void interrupt (*old23)();
+    void (interrupt far *old23)();
     char *cs;
     int r;
 

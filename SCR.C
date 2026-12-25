@@ -112,7 +112,7 @@ void scr_mode(void)
     if (mode == 7 || !scr_vga()) scr_h = 25;
     rows = *(unsigned char far *)MK_FP(0x40, 0x84);   /* 0 avant l'EGA */
     if (mode != 7 && ((mode != 3 && mode != 2) || r.h.ah != SCOLS ||
-                      (rows != 0 && rows != SROWS - 1))) {
+                      (rows != 0 && rows != (unsigned)SROWS - 1))) {
         text(SROWS);
         mode = 3;
     }

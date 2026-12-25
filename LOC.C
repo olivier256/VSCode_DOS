@@ -61,7 +61,7 @@ int loc_load(char *code)
         for (n = 0; *v && n < max; v++) {
             if (*v == '\\' && v[1]) {
                 v++;
-                d[n++] = *v == 'n' ? '\n' : *v == 't' ? '\t' : *v;
+                d[n++] = (char)(*v == 'n' ? '\n' : *v == 't' ? '\t' : *v);
             } else
                 d[n++] = *v;
         }

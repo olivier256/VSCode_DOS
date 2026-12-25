@@ -1,8 +1,8 @@
 # CODE: a "VS Code" for MS-DOS
 
-CODE is a C source editor for real-mode, 16-bit MS-DOS, written in C for
-**Turbo C 2.0**. It builds and runs your programs without leaving the editor,
-and uses VS Code's keyboard shortcuts. It is based on
+CODE is a C source editor for real-mode, 16-bit MS-DOS, written in C
+with **Microsoft C 6.0**. It builds and runs your programs with Microsoft or
+Borland compilers without leaving the editor, and uses VS Code's keyboard shortcuts. It is based on
 [ED](https://github.com/olivier256/ED) 5.0.2, from which it keeps the text
 engine and the look of EDIT (MS-DOS 6.22).
 
@@ -118,16 +118,18 @@ BIOS cannot be detected: it draws over CODE, which repaints its screen afterward
 
 ## Compiling CODE
 
-You need Turbo C 2.0 with its medium model libraries (`C0M.OBJ` and `CM.LIB`),
-and Turbo Assembler for `CAP.ASM`. In the source directory:
+You need Microsoft C 6.0 with its medium model library for the 8087
+(`MLIBC7.LIB`), and MASM 6.0 for `CAP.ASM`. In the source directory:
 
 ```
-MAKE.BAT
+nmk
 ```
 
-Turbo C is expected in `C:\TC`; otherwise, change `TCLIB` in `MAKEFILE`. In the
-`PATH`, `C:\TC` must come before `C:\TASM\BIN`, because each has its own
-`MAKE.EXE` and `TLINK.EXE`.
+`NMK` comes with both products and leaves more memory to the compiler than
+`NMAKE`. `PATH` must contain the `BIN` and `BINB` directories of C 6.0 and the
+`BIN` directory of MASM; `INCLUDE` and `LIB` must be set as the installer asks.
+CODE does no floating-point math and does not need a coprocessor. Versions up to
+0.14.1 were built with Turbo C 2.0 and Turbo Assembler.
 
 The sources use CRLF line endings and code page 850, as under DOS.
 
@@ -157,6 +159,7 @@ The sources use CRLF line endings and code page 850, as under DOS.
 | `CFG.C`, `CODE.CFG` | Settings |
 | `FUN.C` | Go to function |
 | `POS.C` | Last position in each file |
+| `MSC.C`, `MSC.H` | DOS functions missing from Microsoft C |
 | `KEYS.C` | `KEYS.EXE`: shows the keys DOS receives |
 | `TEST.C` | Engine test bench (`MAKETEST.BAT`) |
 
