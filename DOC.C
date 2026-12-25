@@ -16,7 +16,7 @@
  * parenthese, hors de toute accolade.
  *
  * doc_funcs() parcourt le document de la meme facon, et releve toutes les
- * fonctions qui y sont definies.
+ * fonctions qui y sont definies ; doc_ranges() aussi, avec leur } final.
  *
  * doc_find() cherche ou une fonction est definie, dans le meme ordre, puis
  * dans les .ASM du repertoire (nom PROC). A defaut, son prototype convient.
@@ -192,6 +192,10 @@ static int here;                    /* on lit le document, pas un autre */
 static int hdef, hproto;            /* want : definition, prototype trouves */
 static pos_t hpos, ppos;            /* ...et ou */
 
+/* Pour doc_ranges : */
+static void (*range)(pos_t name, pos_t end) = 0;
+static pos_t open_f;                /* nom de la fonction ouverte, ou NOPOS */
+
 /* Pour doc_uses : */
 static void (*uses)(char *file, pos_t p, pos_t line, char *text) = 0;
 static char *ufile;                 /* nom du fichier lu, sans chemin */
@@ -310,6 +314,10 @@ static int code(int c)
     case '}':
         if (col0 || depth == 0) depth = paren = 0;
         else depth--;
+        if (range && !depth && open_f != NOPOS) {
+            range(open_f, at);
+            open_f = NOPOS;
+        }
         have = init = 0;
         break;
     case '(':
@@ -497,7 +505,8 @@ static int in_text(void)
         if (n == 0) s = buf_span(p, &n);
         if (step(*s++)) return R_YES;
         n--;
-        if (!all && ((int)p & 1023) == 0 && kbd_pending()) return R_KEY;
+        if ((!all || range) && ((int)p & 1023) == 0 && kbd_pending())
+            return R_KEY;
     }
     return wait && res[0] ? R_YES : R_NO;
 }
@@ -508,9 +517,35 @@ void doc_funcs(void (*found)(char *name, pos_t p, pos_t line))
 {
     want = "";
     hdef = hproto = 0;
+    res[0] = 0;
     all = found;
     in_text();
     all = 0;
+}
+
+static void opened(char *name, pos_t p, pos_t line)
+{
+    if (open_f != NOPOS) range(open_f, p - 1);      /* } oublie */
+    open_f = p;
+}
+
+/* Appelle found pour chaque fonction definie dans le document : position du
+   nom, position du } final. Rend 0 si une touche l'a interrompu. */
+int doc_ranges(void (*found)(pos_t name, pos_t end))
+{
+    int r;
+
+    want = "";
+    hdef = hproto = 0;
+    res[0] = 0;
+    open_f = NOPOS;
+    range = found;
+    all = opened;
+    r = in_text();
+    if (r != R_KEY && open_f != NOPOS) range(open_f, BLEN());
+    all = 0;
+    range = 0;
+    return r != R_KEY;
 }
 
 static int in_file(char *path)

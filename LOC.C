@@ -6,7 +6,7 @@
 #include <string.h>
 #include "code.h"
 
-#define TXTMAX  8000            /* octets pour les textes d'un fichier */
+#define TXTMAX  10000           /* octets pour les textes d'un fichier */
 
 char *loc[T_COUNT];
 

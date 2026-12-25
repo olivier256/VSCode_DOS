@@ -198,6 +198,7 @@ void host_idle(void)
         while (*p == ' ') p++;
         if (!*p || *p == '#') continue;
         if (!strncmp(p, "snap ", 5)) { snap(p + 5); continue; }
+        if (!strncmp(p, "attendre ", 9)) { *t += atoi(p + 9); return; }     /* tops d'horloge */
         if (!strcmp(p, "alt")) { bios[0x17] |= 0x08; alt_phase = 1; return; }
         if (!strcmp(p, "altdown")) { bios[0x17] |= 0x08; return; }
         if (!strcmp(p, "altup")) { bios[0x17] &= ~0x08; return; }

@@ -67,6 +67,8 @@ struct locent loc_en[] = {
     L(H_ZOUT, "Smaller characters, more lines on the screen")
     L(I_ZIN, "Zoom &In\tShift+Ctrl+-")
     L(H_ZIN, "Larger characters, fewer lines on the screen")
+    L(I_STICKY, "Toggle &Sticky Scroll")
+    L(H_STICKY, "Keeps the first line of the function at the top of the text")
     L(I_FIND, "&Find...\tCtrl+F")
     L(H_FIND, "Finds the specified text")
     L(I_NEXT, "Find &Next\tF3")
@@ -145,7 +147,9 @@ struct locent loc_en[] = {
     L(NODEF, "Definition not found")
     L(SEARCHING, "Searching...")
     L(NLINES, " lines")
-    L(NOCFG, "The zoom could not be saved in CODE.CFG")
+    L(NOCFG, "This setting could not be saved in CODE.CFG")
+    L(STKON, "Sticky Scroll is on")
+    L(STKOFF, "Sticky Scroll is off")
 
     /* Compilation, execution (panneau Sortie) */
     L(PROBLEMS, "Problems")

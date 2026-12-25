@@ -66,6 +66,8 @@ I_ZOUT=Zoom &Out\tCtrl+-
 H_ZOUT=Smaller characters, more lines on the screen
 I_ZIN=Zoom &In\tShift+Ctrl+-
 H_ZIN=Larger characters, fewer lines on the screen
+I_STICKY=Toggle &Sticky Scroll
+H_STICKY=Keeps the first line of the function at the top of the text
 I_FIND=&Find...\tCtrl+F
 H_FIND=Finds the specified text
 I_NEXT=Find &Next\tF3
@@ -143,7 +145,9 @@ NOUSE=No call found
 NODEF=Definition not found
 SEARCHING=Searching...
 NLINES=" lines"
-NOCFG=The zoom could not be saved in CODE.CFG
+NOCFG=This setting could not be saved in CODE.CFG
+STKON=Sticky Scroll is on
+STKOFF=Sticky Scroll is off
 
 # Build, run (Output panel)
 PROBLEMS=Problems

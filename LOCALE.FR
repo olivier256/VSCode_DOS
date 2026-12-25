@@ -65,6 +65,8 @@ I_ZOUT=Zoom a&rriŠre\tCtrl+-
 H_ZOUT=CaractŠres plus petits, plus de lignes … l'‚cran
 I_ZIN=Zoom a&vant\tMaj+Ctrl+-
 H_ZIN=CaractŠres plus grands, moins de lignes … l'‚cran
+I_STICKY=Afficher/masquer la &fonction en haut
+H_STICKY=Garde la premiŠre ligne de la fonction en haut du texte
 I_FIND=&Chercher...\tCtrl+F
 H_FIND=Cherche le texte sp‚cifi‚
 I_NEXT=&Poursuivre la recherche\tF3
@@ -142,7 +144,9 @@ NOUSE=Aucun appel trouv‚
 NODEF=D‚finition introuvable
 SEARCHING=Recherche...
 NLINES=" lignes"
-NOCFG=Le zoom n'a pas pu ˆtre enregistr‚ dans CODE.CFG
+NOCFG=Ce r‚glage n'a pas pu ˆtre enregistr‚ dans CODE.CFG
+STKON=Fonction en haut : affich‚e
+STKOFF=Fonction en haut : masqu‚e
 
 # Compilation, execution (panneau Sortie)
 PROBLEMS=ProblŠmes

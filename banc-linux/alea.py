@@ -10,4 +10,6 @@ for i in range(int(sys.argv[2])):
     r = random.random()
     if r < .45: print('touche', ' '.join([random.choice(('', '', 'SHIFT+')) + random.choice(K)] * random.randint(1, 4)))
     elif r < .8: print('touche', ' '.join([random.choice(E)] * random.randint(1, 3)))
-    else: print('texte "%s"' % random.choice(T))
+    elif r < .92: print('texte "%s"' % random.choice(T))
+    elif r < .98: print('attendre 12')                  # le clavier se repose
+    else: print('touche ALT+V'); print('texte "s"')    # Sticky Scroll

@@ -18,6 +18,7 @@
  */
 
 #include <dos.h>
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -674,10 +675,10 @@ static void clamp_top(void)
 static void page_down(int shift)
 {
     pos_t r = row_start(cur), e, L = BLEN();
-    int i;
+    int i, n = trows - 1 - stk_rows();     /* une ligne en commun */
 
     if (goal < 0) goal = col_of(r, cur);
-    for (i = 0; i < trows - 1; i++) {
+    for (i = 0; i < n; i++) {
         e = row_next(r);
         if (e > L) break;
         r = e;
@@ -691,10 +692,10 @@ static void page_down(int shift)
 static void page_up(int shift)
 {
     pos_t r = row_start(cur);
-    int i;
+    int i, n = trows - 1 - stk_rows();     /* une ligne en commun */
 
     if (goal < 0) goal = col_of(r, cur);
-    for (i = 0; i < trows - 1 && r > 0; i++) {
+    for (i = 0; i < n && r > 0; i++) {
         r = row_start(r - 1);
         if (top > 0) top = row_start(top - 1);
     }
@@ -863,7 +864,7 @@ static void draw_title(void)
 
 /* Place la fenetre (top, lay_x) pour montrer le curseur ; calcule sa
    place dans la zone de texte (crow, ccol) */
-static void ensure_visible(void)
+static void place_top(void)
 {
     pos_t rc, r, L = BLEN();
     int i, lim = 4 * trows, w = TCOLS - gutter();
@@ -910,6 +911,16 @@ static void ensure_visible(void)
     crow = i;
 }
 
+/* Pareil, et le rappel de la fonction (STK.C) ne cache pas le curseur */
+static void ensure_visible(void)
+{
+    place_top();
+    while (crow < STKH && top > 0 && stk_at(top) != NOPOS) {
+        top = row_start(top - 1);
+        crow++;
+    }
+}
+
 /* Numero de ligne n, cale a droite dans les gw - 1 premieres colonnes */
 static void draw_num(int row, pos_t n, int gw)
 {
@@ -929,6 +940,10 @@ static void check(void)
     int i, st = 0;
 
     for (i = 0; i < crow; i++) r = row_next(r);
+    if (crow < STKH && stk_at(top) != NOPOS) {
+        printf("RAPPEL sur le curseur, top=%ld crow=%d\n", top, crow);
+        exit(3);
+    }
     if (r != row_start(cur) || crow >= trows || row_start(top) != top ||
         curpara != buf_count(0, cur, '\n') + 1 ||
         npara != buf_count(0, BLEN(), '\n') + 1) {
@@ -944,6 +959,25 @@ static void check(void)
 }
 #endif
 
+/* La fonction ou l'on se trouve, si son debut n'est plus a l'ecran : sa
+   ligne et un trait, par-dessus le haut du texte */
+static void draw_sticky(int gw)
+{
+    pos_t p = stk_at(top), r;
+    long x = lay_x;
+    int st = 0, w = TCOLS - gw;
+    cell_t *d = scr_sh + TROW0 * SCOLS + TCOL0 + gw;
+
+    if (p == NOPOS) return;
+    r = row_start(p);
+    draw_num(TROW0, curpara - crow - buf_count(r, top, '\n'), gw);
+    lay_x = lay_sa = lay_sb = 0;        /* toujours depuis la marge */
+    lay_row(r, d, w);
+    lay_x = x;
+    syn_line(r, &st, d, 0L, w);
+    scr_fill(TROW0 + 1, TCOL0, TCOLS, 0xC4, A_NUM);
+}
+
 /* Compose tout l'ecran dans scr_sh, sans l'afficher (sert aussi de
    fond aux menus : ui_paint) */
 static void compose(void)
@@ -952,6 +986,7 @@ static void compose(void)
     int i, st = 0, gw, w, color = syn_isc(fname);
     cell_t *d;
 
+    stk_c = color;
     ensure_visible();
     gw = gutter();
     w = TCOLS - gw;
@@ -978,6 +1013,7 @@ static void compose(void)
         if (color) syn_line(r, &st, d, lay_x, w);
         r = q;
     }
+    if (color) draw_sticky(gw);
     mnu_bar(-1, bar_hot);
     draw_frame();
     draw_title();
@@ -1776,6 +1812,16 @@ static void do_zoom(int d)
     say(i ? m : T(T_NOCFG), !i);
 }
 
+/* Montre ou non la fonction en haut du texte ; retenu dans CODE.CFG */
+static void do_sticky(void)
+{
+    stk_on = !stk_on;
+    if (cfg_set("sticky", stk_on ? "ON" : "OFF"))
+        say(T(stk_on ? T_STKON : T_STKOFF), 0);
+    else
+        say(T(T_NOCFG), 1);
+}
+
 /* Curseur en p, au milieu de l'ecran */
 static void goto_pos(pos_t p)
 {
@@ -2296,6 +2342,7 @@ static void handle(int k, int shift)
     case C_FUNC:     do_func(); break;
     case C_DEF:      do_def(); break;
     case C_USES:     do_uses(); break;
+    case C_STICKY:   do_sticky(); break;
     case C_BACK:     do_back(); break;
     case C_KEYS:     keys_box(); break;
     case C_ABOUT:    about_box(); break;
@@ -2341,6 +2388,8 @@ int main(int argc, char *argv[])
     }
     kbd_init();
     if (cfg_get("lines", lang, sizeof(lang))) scr_h = height_ok(atoi(lang));
+    if (cfg_get("sticky", lang, sizeof(lang))) stk_on = toupper(lang[1]) != 'F';
+    stk_init();
     if (!scr_init()) {
         puts(T(T_LOWMEM));
         buf_done();
@@ -2400,6 +2449,11 @@ int main(int argc, char *argv[])
                     measure();          /* la frappe a pu changer la largeur */
                     render();
                 }
+                if ((k = stk_due()) != 0 &&
+                        (k == 2 || kbd_ticks() - lastkey >= T_WIDTH) &&
+                        stk_scan())
+                    render();           /* les fonctions ont pu changer */
+                k = 0;
                 if (!msg && !pfocus && kbd_ticks() - lastkey >= T_WIDTH &&
                         !doc_at(cur, fname, 0) && doc_at(cur, fname, 1))
                     render();           /* curseur pose sur une fonction */

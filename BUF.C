@@ -42,6 +42,8 @@
 pos_t b_total = 0;
 pos_t buf_chg = 0;              /* modifie depuis cette position (SYN.C) */
 unsigned long buf_gen = 0;      /* compte les modifications (DOC.C) */
+void (*buf_moved)(pos_t p, pos_t n) = 0;    /* n octets inseres en p, ou -n
+                                   supprimes (STK.C) */
 char *buf_where = "DOS";
 
 static unsigned bpage[MAXBLK];      /* page (EMS) ou segment (DOS) */
@@ -330,6 +332,7 @@ int buf_init(void)
 /* Vide le texte (les reserves sont conservees) */
 void buf_reset(void)
 {
+    if (buf_moved) buf_moved(0, -b_total);
     while (nblk > 0) {
         pg_free(bpage[nblk - 1]);
         nblk--;
@@ -413,6 +416,7 @@ static int ins_chunk(pos_t p, unsigned char far *src, unsigned n)
         blen[b] = len + n;
         bnl[b] += nlc(src, n);
         b_total += n;
+        if (buf_moved) buf_moved(p, (pos_t)n);
         return 1;
     }
 
@@ -450,6 +454,7 @@ static int ins_chunk(pos_t p, unsigned char far *src, unsigned n)
     } else
         try_merge(at - 1);              /* bloc neuf + bloc suivant */
     b_total += n;
+    if (buf_moved) buf_moved(p, (pos_t)n);
     return 1;
 }
 
@@ -485,6 +490,7 @@ void buf_del(pos_t p, pos_t n)
     buf_gen++;
     if (p < buf_chg) buf_chg = p;
     if (n > b_total - p) n = b_total - p;
+    if (buf_moved) buf_moved(p, -n);
     while (n > 0) {
         b = locate(p, &o);
         len = blen[b];

@@ -67,6 +67,7 @@ static struct mitem m_edit[] = {
 static struct mitem m_view[] = {
     { T_I_ZOUT, T_H_ZOUT, C_ZOOMOUT },
     { T_I_ZIN, T_H_ZIN, C_ZOOMIN },
+    { T_I_STICKY, T_H_STICKY, C_STICKY },
     { 0, 0, 0 },
     { T_I_TERM, T_H_TERM, C_TERM },
     { T_I_PROBS, T_H_PROBS, C_PROBS },

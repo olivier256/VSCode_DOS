@@ -35,7 +35,7 @@ os.path.exists('src/keys.c') and os.remove('src/keys.c')
 PY
 CF="-DCODE_CHECK -g -O0 -std=gnu99 -w -Istub -Isrc -fno-strict-aliasing"
 gcc $CF -Dmain=ed_main -c src/code.c -o src/code.o
-for m in buf doc lay syn scr kbd fio dlg mnu fdl out prg cfg loc loc_en fun pos prob hlp; do gcc $CF -c src/$m.c -o src/$m.o; done
+for m in buf doc lay syn scr kbd fio dlg mnu fdl out prg cfg loc loc_en fun pos prob hlp stk; do gcc $CF -c src/$m.c -o src/$m.o; done
 gcc $CF -c host.c -o src/host.o
 gcc $CF -c prog.c -o src/prog.o
 gcc $CF -o edhost src/*.o

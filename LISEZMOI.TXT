@@ -184,7 +184,8 @@ commandes indisponibles (Copier sans selection...) sont grisees.
              Enregistrer sous Maj+Ctrl+S, Quitter Ctrl+Q
   Edition    Annuler Ctrl+Z, Refaire Ctrl+Y, Couper Ctrl+X, Copier Ctrl+C,
              Coller Ctrl+V, Effacer Suppr, Tout selectionner Ctrl+A
-  Affichage  Zoom arriere Ctrl+-, Zoom avant Maj+Ctrl+-, Terminal F6,
+  Affichage  Zoom arriere Ctrl+-, Zoom avant Maj+Ctrl+-,
+             Afficher/masquer la fonction en haut, Terminal F6,
              Problemes Maj+Ctrl+M, Parcourir la sortie,
              Afficher/masquer le panneau Ctrl+J
   Recherche  Chercher Ctrl+F, Poursuivre la recherche F3,
@@ -196,6 +197,13 @@ commandes indisponibles (Copier sans selection...) sont grisees.
   Aide       Clavier F1 (liste des raccourcis), A propos de Ctrl+P
 
 Les menus sont decrits par les tables de MNU.C.
+
+Quand la premiere ligne d'une fonction n'est plus a l'ecran, elle reste
+affichee en haut du texte, au-dessus d'un trait (Sticky Scroll dans VS Code).
+Une fonction ajoutee ou renommee est prise en compte apres une demi-seconde
+sans frappe, et seules les 512 premieres fonctions d'un fichier le sont.
+Affichage, Afficher/masquer la fonction en haut l'enleve ou la remet ; le choix
+est ecrit dans CODE.CFG (sticky=).
 
 Aller a la fonction montre les fonctions definies dans le fichier, dans l'ordre
 du texte, avec leur ligne ; celle du curseur est choisie. Taper une partie du

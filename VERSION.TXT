@@ -2,6 +2,13 @@ Version
 =======
 (de la plus r‚cente … la plus ancienne)
 
+0.20.0	- la premiere ligne de la fonction ou l'on se trouve reste affichee en
+	  haut du texte, au-dessus d'un trait (Sticky Scroll dans VS Code).
+	  Affichage, Afficher/masquer la fonction en haut pour l'enlever
+	- Aller a la fonction (Maj+Ctrl+O) ne montrait qu'une partie de la liste
+	  quand la barre d'etat affichait un commentaire
+	- en francais, la fin de la liste des raccourcis (F1) etait en anglais
+
 0.19.0	- Maj+F12 : liste des appels de la fonction sous le curseur, dans les
 	  .C, .H et .ASM du repertoire
 

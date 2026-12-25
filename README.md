@@ -33,6 +33,9 @@ engine and the look of EDIT (MS-DOS 6.22).
 - **Problems**: errors and warnings, one per line. Warnings from files that were
   not recompiled stay in the list. F1 explains a message, using the help files of
   Microsoft C and MASM (`HELPFILES`).
+- **Sticky Scroll**: the first line of the current function stays at the top of
+  the text when it scrolls off the screen. View > Toggle Sticky Scroll turns it
+  off.
 - **Go to function**: Shift+Ctrl+O lists the functions of the file; type part of
   a name to filter the list.
 - **Go to definition**: F12 finds a function in the `.C`, `.H` and `.ASM` files of
@@ -174,6 +177,7 @@ The sources use CRLF line endings and code page 850, as under DOS.
 | `LOCALE.EN`, `LOCALE.FR` | Language files |
 | `CFG.C`, `CODE.CFG` | Settings |
 | `FUN.C` | Go to function |
+| `STK.C` | Sticky Scroll |
 | `POS.C` | Last position in each file |
 | `MSC.C`, `MSC.H` | DOS functions missing from Microsoft C |
 | `KEYS.C` | `KEYS.EXE`: shows the keys DOS receives |

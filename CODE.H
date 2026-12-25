@@ -9,7 +9,7 @@
  */
 
 /* Numero de version : defini ici, et nulle part ailleurs */
-#define CODE_VERSION "0.19.0"
+#define CODE_VERSION "0.20.0"
 
 #ifndef CODE_H
 #define CODE_H
@@ -110,6 +110,7 @@ extern char *buf_where;             /* "EMS" ou "DOS" */
 
 extern pos_t buf_chg;               /* plus petite position modifiee */
 extern unsigned long buf_gen;       /* change a chaque modification */
+extern void (*buf_moved)(pos_t p, pos_t n);
 #define NOCHG     0x7FFFFFFFL       /* buf_chg : rien n'a change */
 
 #define BLEN()    (b_total)
@@ -310,6 +311,16 @@ int  cfg_next(char **name, char **val);
 int  cfg_set(char *name, char *val);
 int  cfg_create(char *name);
 
+/* ------------------------------------------------------------ STK.C */
+#define STKH      2                 /* rangees du rappel : la fonction, un trait */
+extern int stk_on, stk_c;
+
+void stk_init(void);
+int  stk_due(void);
+int  stk_scan(void);
+int  stk_rows(void);
+pos_t stk_at(pos_t top);
+
 /* ------------------------------------------------------------ POS.C */
 void pos_init(void);
 void pos_put(char *name, pos_t line, pos_t col, pos_t top);
@@ -378,6 +389,7 @@ int  hlp_box(char *code);
 /* ------------------------------------------------------------ DOC.C */
 char *doc_at(pos_t p, char *fname, int find);
 void  doc_funcs(void (*found)(char *name, pos_t p, pos_t line));
+int   doc_ranges(void (*found)(pos_t name, pos_t end));
 #define USEW  50                    /* texte montre par doc_uses, avec le 0 */
 int   doc_uses(pos_t p, char *fname, char *nm,
                void (*found)(char *file, pos_t p, pos_t line, char *text),
@@ -457,7 +469,7 @@ enum {
     C_LINEUP, C_LINEDOWN, C_COPYUP, C_COPYDOWN, C_DELLINE,
     C_UNTAB, C_TERM, C_ZOOMOUT, C_ZOOMIN, C_TOGGLE,
     C_GOTO, C_FUNC, C_PROBS, C_REBUILD,
-    C_DEF, C_BACK, C_USES
+    C_DEF, C_BACK, C_USES, C_STICKY
 };
 
 #endif
