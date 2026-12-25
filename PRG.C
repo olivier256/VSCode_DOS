@@ -84,6 +84,9 @@ static char *pick(char *a, char *b)
  * fichiers. Le premier outil nomme dans MAKEFILE decide : cl ou nmake d'un
  * cote, tcc ou bcc de l'autre. Dans un commentaire, seul nmake compte :
  * "# nmake" suffit donc a l'imposer. Sinon, celui qui est dans le PATH.
+ *
+ * NMK est prefere a NMAKE : il ne le garde pas en memoire pendant que CL
+ * travaille, et CL manque vite de place sous CODE.
  */
 static char *which_make(void)
 {
@@ -101,7 +104,8 @@ static char *which_make(void)
             }
             if (k < 6) {
                 w[k] = 0;
-                if (strcmp(w, "nmake") == 0 || (!com && strcmp(w, "cl") == 0))
+                if (strcmp(w, "nmake") == 0 || strcmp(w, "nmk") == 0 ||
+                        (!com && strcmp(w, "cl") == 0))
                     r = "NMAKE";
                 if (!com && (strcmp(w, "tcc") == 0 || strcmp(w, "bcc") == 0))
                     r = "MAKE";
@@ -111,7 +115,10 @@ static char *which_make(void)
             if (b[i] == '\n') com = 0;
         }
     close(fd);
-    return r ? r : pick("MAKE", "NMAKE");
+    if (!r) r = pick("MAKE", "NMAKE");
+    if (r[0] == 'N' && (searchpath("NMK.COM") || searchpath("NMK.EXE")))
+        r = "NMK";
+    return r;
 }
 
 /*

@@ -103,7 +103,8 @@ in the file's directory:
 3. `TCC`, or `CL` if there is no `TCC`, on the current `.C` file.
 
 `NMAKE` is used when the `MAKEFILE` mentions `cl` or `nmake` before `tcc` or
-`bcc`; a `# nmake` comment on the first line is enough.
+`bcc`; a `# nmake` comment on the first line is enough. `NMK` replaces
+`NMAKE` when it is in the `PATH`, because it leaves more memory to `CL`.
 
 These tools must be in the `PATH`. Any compiler can be used through
 `MAKE.BAT` or a `MAKEFILE`, but only Borland and Microsoft error messages are

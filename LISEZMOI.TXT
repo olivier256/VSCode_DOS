@@ -61,9 +61,11 @@ du fichier :
   - sinon MAKE (Borland) ou NMAKE (Microsoft) s'il y a un MAKEFILE ;
   - sinon TCC, ou a defaut CL, sur le fichier .C.
 Pour choisir entre MAKE et NMAKE, CODE cherche le premier outil nomme dans le
-MAKEFILE, hors commentaires : NMAKE pour cl ou nmake, MAKE pour tcc ou bcc. S'il n'y en a aucun,
-il prend celui qui est dans le PATH, MAKE d'abord. Une ligne "# nmake" en tete
-du MAKEFILE suffit donc a imposer NMAKE.
+MAKEFILE, hors commentaires : NMAKE pour cl ou nmake, MAKE pour tcc ou bcc.
+S'il n'y en a aucun, il prend celui qui est dans le PATH, MAKE d'abord. Une
+ligne "# nmake" en tete du MAKEFILE suffit donc a imposer NMAKE.
+Si NMK est dans le PATH, il remplace NMAKE : il laisse plus de memoire
+conventionnelle a CL.
 Ces outils doivent etre dans le PATH. Les messages s'affichent en
 direct dans le panneau Sortie, en bas de l'ecran : erreurs en rouge,
 avertissements en jaune. Le curseur va sur la premiere erreur ; F8 et Maj+F8

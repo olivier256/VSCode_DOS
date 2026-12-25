@@ -9,7 +9,7 @@
  */
 
 /* Numero de version : defini ici, et nulle part ailleurs */
-#define CODE_VERSION "0.14.0"
+#define CODE_VERSION "0.14.1"
 
 #ifndef CODE_H
 #define CODE_H
