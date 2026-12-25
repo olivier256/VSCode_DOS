@@ -1893,7 +1893,7 @@ static int panel_help(void)
 
 /* Enregistre puis compile ; lazy : seulement si necessaire. Rend 1 si
    le programme est pret. */
-static int do_build(int lazy)
+static int do_build(int how)
 {
     static char t[OUTW];
     int ok;
@@ -1910,7 +1910,7 @@ static int do_build(int lazy)
     out_clear();
     say(T(T_BUILDING), 0);
     render();
-    ok = prg_build(fname, lazy);
+    ok = prg_build(fname, how);
     out_line(out_count() - 1, t);       /* le bilan, dans la barre d'etat */
     say(t, !ok);
     if (prob_kind(2) || (ok && prob_count())) out_tab = TAB_PROB;
@@ -1921,7 +1921,7 @@ static int do_build(int lazy)
 
 static void do_run(void)
 {
-    if (!do_build(1)) return;
+    if (!do_build(B_LAZY)) return;
     out_tab = TAB_OUT;
     say(T(T_RUNNING), 0);
     render();
@@ -2139,6 +2139,7 @@ static void handle(int k, int shift)
     case C_COPYDOWN: copy_lines(1); break;
     case C_DELLINE:  del_lines(); break;
     case C_BUILD:    do_build(0); break;
+    case C_REBUILD:  do_build(B_ALL); break;
     case C_RUN:      do_run(); break;
     case C_TERM:     do_term(); break;
     case C_ZOOMOUT:  do_zoom(1); break;

@@ -9,7 +9,7 @@
  */
 
 /* Numero de version : defini ici, et nulle part ailleurs */
-#define CODE_VERSION "0.16.2"
+#define CODE_VERSION "0.17.0"
 
 #ifndef CODE_H
 #define CODE_H
@@ -363,7 +363,9 @@ void  prob_scan(char *d, int ok);
 void  prob_draw(int row, int h, int focus);
 
 /* ------------------------------------------------------------ PRG.C */
-int  prg_build(char *fname, int lazy);
+#define B_LAZY 1                    /* rien, si le .EXE est a jour */
+#define B_ALL  2                    /* tout, meme ce qui est a jour */
+int  prg_build(char *fname, int how);
 void prg_run(char *fname);
 int  prg_term(char *fname);
 int  prg_parse(char *s, char *name, pos_t *line);
@@ -445,7 +447,7 @@ enum {
     C_BUILD, C_RUN, C_NEXTERR, C_PREVERR, C_PANEL,
     C_LINEUP, C_LINEDOWN, C_COPYUP, C_COPYDOWN, C_DELLINE,
     C_UNTAB, C_TERM, C_ZOOMOUT, C_ZOOMIN, C_TOGGLE,
-    C_GOTO, C_FUNC, C_PROBS
+    C_GOTO, C_FUNC, C_PROBS, C_REBUILD
 };
 
 #endif

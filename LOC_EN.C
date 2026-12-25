@@ -75,6 +75,8 @@ struct locent loc_en[] = {
     L(H_REPL, "Replaces one text with another")
     L(I_BUILD, "&Build\tF9")
     L(H_BUILD, "Saves, then builds: MAKE.BAT, MAKEFILE or .C file")
+    L(I_REBUILD, "Rebuild &All")
+    L(H_REBUILD, "Same as Build, but also rebuilds what is up to date")
     L(I_RUN, "&Run\tCtrl+F9")
     L(H_RUN, "Builds if needed, then runs the program")
     L(I_NERR, "&Next Error\tF8")

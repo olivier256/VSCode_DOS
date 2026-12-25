@@ -12,8 +12,7 @@ meme repertoire. CODE.EXE seul fonctionne aussi, en anglais.
 
 Compilation : Microsoft C 6.0 et MASM 6.0. Taper nmk dans le repertoire des
 sources (ou MAKE.BAT, ou F9 dans CODE). Les OBJ vont dans le repertoire OBJ,
-seul ce qui a change est recompile ; pour tout recompiler : nmk clean, puis
-nmk.
+seul ce qui a change est recompile ; pour tout recompiler : nmk /a.
   - PATH doit contenir C:\MASM\BIN, C:\C600\BIN et C:\C600\BINB ; INCLUDE,
     C:\C600\INCLUDE ; LIB, C:\C600\LIB.
   - Il y faut MLIBC7.LIB : a l'installation de C 6.0, choisir le modele
@@ -68,6 +67,10 @@ S'il n'y en a aucun, il prend celui qui est dans le PATH, MAKE d'abord. Une
 ligne "# nmake" en tete du MAKEFILE suffit donc a imposer NMAKE.
 Si NMK est dans le PATH, il remplace NMAKE : il laisse plus de memoire
 conventionnelle a CL.
+Programme, Tout recompiler fait la meme chose, mais refait aussi ce qui est a
+jour : NMAKE est lance avec /a, MAKE avec -B. Le MAKE 2.0 de Turbo C 2.0 n'a
+pas cette option et la refuse. MAKE.BAT recoit /a en parametre : a lui de le
+transmettre, par exemple "nmk %1".
 Ces outils doivent etre dans le PATH. Les messages s'affichent en
 direct dans le panneau Sortie, en bas de l'ecran : erreurs en rouge,
 avertissements en jaune.
@@ -187,8 +190,8 @@ commandes indisponibles (Copier sans selection...) sont grisees.
   Recherche  Chercher Ctrl+F, Poursuivre la recherche F3,
              Remplacer Ctrl+H, Aller a la ligne Ctrl+G,
              Aller a la fonction Maj+Ctrl+O
-  Programme  Compiler F9, Executer Ctrl+F9, Erreur suivante F8, Erreur
-             precedente Maj+F8
+  Programme  Compiler F9, Tout recompiler, Executer Ctrl+F9, Erreur suivante
+             F8, Erreur precedente Maj+F8
   Aide       Clavier F1 (liste des raccourcis), A propos de Ctrl+P
 
 Les menus sont decrits par les tables de MNU.C.

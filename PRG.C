@@ -122,12 +122,16 @@ static char *which_make(void)
 
 /*
  * Compile ; les messages vont dans le panneau Sortie. Rend 1 si tout va
- * bien. lazy (avant une execution) : ne pas recompiler si le .EXE est
- * deja plus recent que le .C ; MAKE, lui, sait le voir tout seul.
+ * bien. how = B_LAZY (avant une execution) : ne pas recompiler si le .EXE
+ * est deja plus recent que le .C ; MAKE, lui, sait le voir tout seul.
+ * how = B_ALL : tout recompiler. NMAKE a pour cela l'option /a, et MAKE
+ * l'option -B (mais pas la version 2.0, celle de Turbo C 2.0, qui la
+ * refuse). MAKE.BAT recoit /a dans %1, et en fait ce qu'il veut.
  */
-int prg_build(char *fname, int lazy)
+int prg_build(char *fname, int how)
 {
     char t[16], line[OUTW];
+    char *mp;
     int r, mk, i, k, ne = 0, nw = 0, first = -1;
     unsigned long te;
 
@@ -140,10 +144,12 @@ int prg_build(char *fname, int lazy)
     }
     mk = has_make();
     if (mk == 2)
-        r = exe_window("MAKE.BAT", (char *)0, 1, 0);
-    else if (mk == 1)
-        r = exe_window(which_make(), (char *)0, 0, 0);
-    else {
+        r = exe_window("MAKE.BAT", how == B_ALL ? "/a" : (char *)0, 1, 0);
+    else if (mk == 1) {
+        mp = which_make();
+        r = exe_window(mp, how != B_ALL ? (char *)0 :
+                           mp[0] == 'N' ? "/a" : "-B", 0, 0);
+    } else {
         with_ext(".C", t);
         if (strcmp(t, base) != 0) {
             out_puts(T(T_NOBUILD));
@@ -152,7 +158,7 @@ int prg_build(char *fname, int lazy)
         }
         with_ext(".EXE", t);
         te = stamp(t);
-        if (lazy && te && te >= stamp(base)) {
+        if (how == B_LAZY && te && te >= stamp(base)) {
             exe_leave();
             return 1;
         }
@@ -290,6 +296,7 @@ static int kind(char *s, char **p)
             k = 1;
         else {
             if (!word(s, "undefined symbol") && !word(s, "unable to open") &&
+                !word(s, "incorrect command line") &&   /* MAKE 2.0 : -B */
                 !word(s, "bad command") && !word(s, "commande ou nom"))
                 return 0;               /* les deux derniers : COMMAND.COM */
             *p = "";

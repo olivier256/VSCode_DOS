@@ -111,6 +111,10 @@ in the file's directory:
 `bcc`; a `# nmake` comment on the first line is enough. `NMK` replaces
 `NMAKE` when it is in the `PATH`, because it leaves more memory to `CL`.
 
+**Rebuild All**, in the Run menu, also rebuilds what is up to date: it runs `NMAKE`
+with `/a` and `MAKE` with `-B`, which the `MAKE` of Turbo C 2.0 does not have.
+`MAKE.BAT` gets `/a` as its first parameter.
+
 These tools must be in the `PATH`. Any compiler can be used through
 `MAKE.BAT` or a `MAKEFILE`, but only Borland and Microsoft error messages are
 recognized for highlighting and F8.

@@ -2,6 +2,9 @@ Version
 =======
 (de la plus r‚cente … la plus ancienne)
 
+0.17.0	- Programme, Tout recompiler : refait aussi ce qui est a jour (NMAKE /a,
+	  MAKE -B, ou /a dans %1 pour MAKE.BAT)
+
 0.16.2	- Maj+Ctrl+M marche aussi avec un clavier francais
 
 0.16.1	- fiche d'aide : pas de barre de defilement quand tout est visible

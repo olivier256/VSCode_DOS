@@ -85,6 +85,7 @@ static struct mitem m_search[] = {
 
 static struct mitem m_prog[] = {
     { T_I_BUILD, T_H_BUILD, C_BUILD },
+    { T_I_REBUILD, T_H_REBUILD, C_REBUILD },
     { T_I_RUN, T_H_RUN, C_RUN },
     { 0, 0, 0 },
     { T_I_NERR, T_H_NERR, C_NEXTERR },
