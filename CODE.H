@@ -9,7 +9,7 @@
  */
 
 /* Numero de version : defini ici, et nulle part ailleurs */
-#define CODE_VERSION "0.17.0"
+#define CODE_VERSION "0.18.0"
 
 #ifndef CODE_H
 #define CODE_H
@@ -378,6 +378,7 @@ int  hlp_box(char *code);
 /* ------------------------------------------------------------ DOC.C */
 char *doc_at(pos_t p, char *fname, int find);
 void  doc_funcs(void (*found)(char *name, pos_t p, pos_t line));
+int   doc_find(pos_t p, char *fname, char *path, pos_t *pos);
 
 /* ------------------------------------------------------------ FUN.C */
 int  fun_box(pos_t line, pos_t *p);
@@ -412,6 +413,7 @@ char *utos(unsigned long v, char *d);
 
 #define K_AUP     KX(0x98)          /* Alt+Haut (clavier etendu) */
 #define K_ADOWN   KX(0xA0)          /* Alt+Bas */
+#define K_ALEFT   KX(0x9B)          /* Alt+Gauche */
 #define K_F1      KX(0x3B)
 #define K_F3      KX(0x3D)
 #define K_F6      KX(0x40)
@@ -420,6 +422,7 @@ char *utos(unsigned long v, char *d);
 #define K_SF8     KX(0x5B)          /* Maj+F8 */
 #define K_CF9     KX(0x66)          /* Ctrl+F9 */
 #define K_F10     KX(0x44)
+#define K_F12     KX(0x86)          /* (clavier etendu) */
 #define K_STAB    KX(0x0F)          /* Maj+Tab */
 #define K_CTRLH   0x208             /* Ctrl+H (distinct de Retour arriere) */
 #define K_CTRLJ   0x20A             /* Ctrl+J (distinct de Ctrl+Entree) */
@@ -447,7 +450,8 @@ enum {
     C_BUILD, C_RUN, C_NEXTERR, C_PREVERR, C_PANEL,
     C_LINEUP, C_LINEDOWN, C_COPYUP, C_COPYDOWN, C_DELLINE,
     C_UNTAB, C_TERM, C_ZOOMOUT, C_ZOOMIN, C_TOGGLE,
-    C_GOTO, C_FUNC, C_PROBS, C_REBUILD
+    C_GOTO, C_FUNC, C_PROBS, C_REBUILD,
+    C_DEF, C_BACK
 };
 
 #endif

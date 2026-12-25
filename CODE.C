@@ -171,17 +171,51 @@ static void leave_doc(void)
             buf_count(0, top, '\n') + 1);
 }
 
-/* Revient ou l'on etait la derniere fois. Le fichier a pu changer. */
-static void back_doc(void)
+/* Curseur en ligne l, colonne c (octets depuis le debut), t en haut de
+   l'ecran. Le texte a pu changer depuis. */
+static void put_cur(pos_t l, pos_t c, pos_t t)
 {
-    pos_t l, c, t, p, e;
+    pos_t p = line_pos(l), e = row_next(p) - 1;     /* fin de la ligne */
 
-    if (!pos_get(fname, &l, &c, &t)) return;
-    p = line_pos(l);
-    e = row_next(p) - 1;                /* fin de la ligne */
     set_cur(c < e - p ? p + c : e);
     top = line_pos(t);                  /* render montre le curseur */
     neednorm = 1;
+}
+
+/* Revient ou l'on etait la derniere fois */
+static void back_doc(void)
+{
+    pos_t l, c, t;
+
+    if (pos_get(fname, &l, &c, &t)) put_cur(l, c, t);
+}
+
+/* Endroits que l'on a quittes pour une definition, une ligne ou une
+   fonction, le dernier a la fin : C_BACK y revient */
+#define NJUMP   8
+static struct jump {
+    char  name[81];
+    pos_t line, col, top;
+} jumps[NJUMP];
+static int njump = 0;
+
+static void where_am_i(struct jump *j)
+{
+    strcpy(j->name, fname);
+    j->line = curpara;
+    j->col = cur - row_start(cur);
+    j->top = buf_count(0, top, '\n') + 1;
+}
+
+static void jump_from(struct jump *j)
+{
+    int i;
+
+    if (njump == NJUMP) {
+        for (i = 1; i < NJUMP; i++) jumps[i - 1] = jumps[i];
+        njump--;
+    }
+    jumps[njump++] = *j;
 }
 
 /* ---------------------------------------------------------- edition */
@@ -1762,13 +1796,17 @@ static void goto_line(pos_t n)
 /* Boite Aller a la fonction */
 static void do_func(void)
 {
+    struct jump j;
     pos_t p;
     int r = -1;
 
     if (!fname[0] || syn_isc(fname)) r = fun_box(curpara, &p);
     render();
-    if (r == 1) goto_pos(p);
-    else if (r < 0) say(T(r == -1 ? T_NOFUNC : T_NOMEM), r != -1);
+    if (r == 1) {
+        where_am_i(&j);
+        jump_from(&j);
+        goto_pos(p);
+    } else if (r < 0) say(T(r == -1 ? T_NOFUNC : T_NOMEM), r != -1);
 }
 
 /* Boite Aller a la ligne. Au-dela de la fin : la derniere ligne. */
@@ -1776,6 +1814,7 @@ static void do_goto(void)
 {
     static char num[9], range[24];
     struct dlg d;
+    struct jump j;
     pos_t n = 0;
     char *p;
     int r;
@@ -1805,25 +1844,76 @@ static void do_goto(void)
     r = dlg_run(&d);
     render();
     for (p = num; *p; p++) n = n * 10 + (*p - '0');
-    if (r != d.cancel && num[0]) goto_line(n);
+    if (r != d.cancel && num[0]) {
+        where_am_i(&j);
+        jump_from(&j);
+        goto_line(n);
+    }
 }
 
-/* Ouvre nm, s'il ne l'est pas deja, a la ligne line */
-static void goto_file(char *nm, pos_t line)
+/* Ouvre nm, s'il ne l'est pas deja ; rend 0 si on y renonce */
+static int open_other(char *nm)
 {
     int how;
 
-    if (strcmp(nm, fname) != 0) {
-        if (!fio_exists(nm)) {
-            say(T(T_NOFILE), 1);
-            return;
-        }
-        how = sav_choice(nm, 0);
-        if (how == S_CANCEL || !confirm_discard() || !load_file(nm, 0, how))
-            return;
+    if (strcmp(nm, fname) == 0) return 1;
+    if (!fio_exists(nm)) {
+        say(T(T_NOFILE), 1);
+        return 0;
     }
+    how = sav_choice(nm, 0);
+    return how != S_CANCEL && confirm_discard() && load_file(nm, 0, how);
+}
+
+/* ...a la ligne line */
+static void goto_file(char *nm, pos_t line)
+{
+    if (!open_other(nm)) return;
     goto_line(line);
     pfocus = 0;
+}
+
+/* Va a la definition de la fonction sous le curseur */
+static void do_def(void)
+{
+    struct jump j;
+    char path[160], nm[81];
+    pos_t p;
+    int r;
+
+    say(T(T_SEARCHING), 0);
+    render();
+    msg = 0;
+    r = doc_find(cur, fname, path, &p);
+    if (r == 2) return;                 /* on y est */
+    if (r == 0 || strlen(path) > 80) {
+        say(T(T_NODEF), 0);
+        return;
+    }
+    where_am_i(&j);
+    if (strcmp(path, fname) != 0) {
+        fdl_full(path, nm);
+        if (!open_other(nm)) return;
+    }
+    jump_from(&j);
+    goto_pos(p < BLEN() ? p : BLEN());
+}
+
+/* Revient d'ou l'on vient */
+static void do_back(void)
+{
+    struct jump *j;
+
+    while (njump > 0) {
+        j = jumps + njump - 1;
+        if (j->name[0] || !fname[0]) {
+            if (!open_other(j->name)) return;
+            put_cur(j->line, j->col, j->top);
+            njump--;
+            return;
+        }
+        njump--;                        /* un texte sans nom, abandonne */
+    }
 }
 
 /* Va a l'endroit du probleme n ; rend 0 s'il n'en a pas */
@@ -2007,6 +2097,7 @@ static int cmd_ok(int cmd)
     case C_REDO:     return (u_have && u_undone) || jn_len(ST_RED) > 0;
     case C_NEXTERR:
     case C_PREVERR:  return prob_count() > 0;
+    case C_BACK:     return njump > 0;
     case C_ZOOMOUT:  return scr_vga() && SROWS < MAXROWS;
     case C_ZOOMIN:   return SROWS > 25;
     }
@@ -2175,6 +2266,8 @@ static void handle(int k, int shift)
         break;
     case C_GOTO:     do_goto(); break;
     case C_FUNC:     do_func(); break;
+    case C_DEF:      do_def(); break;
+    case C_BACK:     do_back(); break;
     case C_KEYS:     keys_box(); break;
     case C_ABOUT:    about_box(); break;
     }

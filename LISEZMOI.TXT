@@ -189,7 +189,8 @@ commandes indisponibles (Copier sans selection...) sont grisees.
              Afficher/masquer le panneau Ctrl+J
   Recherche  Chercher Ctrl+F, Poursuivre la recherche F3,
              Remplacer Ctrl+H, Aller a la ligne Ctrl+G,
-             Aller a la fonction Maj+Ctrl+O
+             Aller a la fonction Maj+Ctrl+O, Aller a la definition F12,
+             Revenir Alt+Gauche
   Programme  Compiler F9, Tout recompiler, Executer Ctrl+F9, Erreur suivante
              F8, Erreur precedente Maj+F8
   Aide       Clavier F1 (liste des raccourcis), A propos de Ctrl+P
@@ -200,6 +201,14 @@ Aller a la fonction montre les fonctions definies dans le fichier, dans l'ordre
 du texte, avec leur ligne ; celle du curseur est choisie. Taper une partie du
 nom ne garde que les fonctions qui la contiennent. Les fleches choisissent,
 Entree y va.
+
+Aller a la definition (F12) cherche ou est definie la fonction sous le curseur :
+dans le fichier, dans les .H qu'il inclut avec des guillemets, dans le .C du
+meme nom que le .H qui la declare, puis dans les autres .C et les .ASM du
+repertoire (nom PROC, avec ou sans _ devant). A defaut, F12 va au prototype.
+Les autres fichiers sont lus sur le disque, tels qu'ils ont ete enregistres.
+Revenir (Alt+Gauche) ramene ou l'on etait avant F12, Aller a la ligne ou Aller
+a la fonction. Les 8 derniers endroits sont retenus.
 
 En revenant a un fichier, on retrouve le curseur et l'ecran la ou on les avait
 laisses. Les 32 derniers fichiers sont retenus ; en quittant, CODE les ecrit
@@ -214,6 +223,8 @@ Ctrl+Haut / Ctrl+Bas                   debut de la ligne precedente / suivante
 Ctrl+Debut / Ctrl+Fin                  debut / fin du texte
 Ctrl+G                                 aller a une ligne (numero)
 Maj+Ctrl+O                             aller a une fonction du fichier
+F12                                    aller a la definition de la fonction
+Alt+Gauche                             revenir ou l'on etait
 Maj + deplacement                      selection
 Ctrl+A                                 tout selectionner
 Ctrl+C / Ctrl+X / Ctrl+V               copier / couper / coller

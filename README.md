@@ -35,6 +35,8 @@ engine and the look of EDIT (MS-DOS 6.22).
   Microsoft C and MASM (`HELPFILES`).
 - **Go to function**: Shift+Ctrl+O lists the functions of the file; type part of
   a name to filter the list.
+- **Go to definition**: F12 finds a function in the `.C`, `.H` and `.ASM` files of
+  the directory. Alt+Left goes back.
 - **Last position**: when you come back to a file, the cursor is where you left
   it, even after quitting (`CODE.POS`).
 - **Zoom**: 25, 28, 30, 34 or 50 lines on a VGA card, changed with Ctrl+- and
@@ -86,6 +88,8 @@ To add a language, copy `LOCALE.EN` to `LOCALE.xx`, translate it and set
 | Tab / Shift+Tab | Indent / outdent the block |
 | Ctrl+G | Go to line |
 | Shift+Ctrl+O | Go to a function of the file |
+| F12 | Go to the definition of the function under the cursor |
+| Alt+Left | Go back |
 | Ctrl+F / F3 / Ctrl+H | Find / find next / replace |
 | Ctrl+Z / Ctrl+Y | Undo / redo |
 | Ctrl+N / Ctrl+O / Ctrl+S | New / open / save |

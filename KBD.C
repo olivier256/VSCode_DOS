@@ -260,6 +260,8 @@ static struct kmap kmap[] = {
     { CTRL('K'), C_DELLINE },       /* Maj+Ctrl+K seulement (voir handle) */
     { K_CTRLH,   C_REPLACE },
     { K_F3,      C_FINDNEXT},
+    { K_F12,     C_DEF     },
+    { K_ALEFT,   C_BACK    },
     { K_F1,      C_KEYS    },
     { K_F9,      C_BUILD   },
     { K_CF9,     C_RUN     },

@@ -18,7 +18,10 @@
  * doc_funcs() parcourt le document de la meme facon, et releve toutes les
  * fonctions qui y sont definies.
  *
- * Une touche interrompt la recherche. Le dernier resultat est garde
+ * doc_find() cherche ou une fonction est definie, dans le meme ordre, puis
+ * dans les .ASM du repertoire (nom PROC). A defaut, son prototype convient.
+ *
+ * Une touche interrompt la recherche d'un commentaire. Le dernier resultat est garde
  * tant que le texte ne change pas (buf_gen).
  */
 
@@ -179,8 +182,12 @@ static int wait;                    /* fonction vue : 1 jusqu'a { ou ;
                                        2 jusqu'a la fin de la ligne */
 static int kr;                      /* du texte entre f(a, b) et { : des
                                        parametres a l'ancienne */
-/* Pour doc_funcs, au lieu de want : */
+/* Pour doc_funcs et doc_find, au lieu de chercher un commentaire : */
 static void (*all)(char *name, pos_t p, pos_t line) = 0;
+static int stat;                    /* static, devant la fonction */
+static int here;                    /* on lit le document, pas un autre */
+static int hdef, hproto;            /* want : definition, prototype trouves */
+static pos_t hpos, ppos;            /* ...et ou */
 static pos_t at, ln;                /* position et ligne en cours */
 static pos_t wat, wln;              /* ...du dernier mot */
 static char fnm[NMAX];              /* fonction vue, avant son { */
@@ -192,8 +199,10 @@ static int pn;
 static void src_start(void)
 {
     mode = back = prev = esc = star = use = depth = paren = lcode = init = 0;
-    astr = have = fresh = gap = lc = wn = hit = wait = pn = kr = 0;
+    astr = have = fresh = gap = lc = wn = hit = wait = pn = kr = stat = 0;
     col0 = 1;
+    at = 0;
+    ln = 1;
 }
 
 static void take(void)
@@ -284,6 +293,7 @@ static int code(int c)
             wait = 0;
             if (res[0]) return 1;
         }
+        stat = 0;
         break;
     case '}':
         if (col0 || depth == 0) depth = paren = 0;
@@ -318,9 +328,14 @@ static int code(int c)
         break;
     case ';':
         if (depth || paren) break;
-        have = init = 0;
+        have = init = stat = 0;
         if (all) {
-            if (!kr) wait = 0;
+            if (kr) break;
+            if (wait && !hproto && strcmp(fnm, want) == 0) {
+                hproto = 1;
+                ppos = fat;
+            }
+            wait = 0;
         } else if (wait) {
             decl = 1;
             wait = 2;
@@ -374,6 +389,7 @@ static int feed(int c)
             if (all) {              /* un nom trop long est coupe */
                 w[wn < NMAX ? wn : NMAX - 1] = 0;
                 hit = (w[0] < '0' || w[0] > '9') && !syn_iskw(w);
+                if (!depth && strcmp(w, "static") == 0) stat = 1;
             } else
                 hit = wn < NMAX && want[wn] == 0 && memcmp(w, want, wn) == 0;
             wn = 0;
@@ -429,6 +445,16 @@ static int feed(int c)
 #define R_YES   1
 #define R_KEY   2                   /* une touche attend : abandon */
 
+/* Un caractere du source, en comptant positions et lignes */
+static int step(int c)
+{
+    int r = feed(c);
+
+    at++;
+    if (c == '\n') ln++;
+    return r || (all && hdef);
+}
+
 static int in_text(void)
 {
     unsigned char far *s = 0;
@@ -438,9 +464,9 @@ static int in_text(void)
     src_start();
     for (p = 0; p < L; p++) {
         if (n == 0) s = buf_span(p, &n);
-        if (feed(*s++)) return R_YES;
+        if (step(*s++)) return R_YES;
         n--;
-        if (((int)p & 1023) == 0 && kbd_pending()) return R_KEY;
+        if (!all && ((int)p & 1023) == 0 && kbd_pending()) return R_KEY;
     }
     return wait && res[0] ? R_YES : R_NO;
 }
@@ -449,21 +475,10 @@ static int in_text(void)
    position du nom, ligne (1 : la premiere) */
 void doc_funcs(void (*found)(char *name, pos_t p, pos_t line))
 {
-    unsigned char far *s = 0;
-    unsigned n = 0;
-    pos_t L = BLEN();
-    int c;
-
-    src_start();
+    want = "";
+    hdef = hproto = 0;
     all = found;
-    ln = 1;
-    for (at = 0; at < L; at++) {
-        if (n == 0) s = buf_span(at, &n);
-        c = *s++;
-        feed(c);
-        if (c == '\n') ln++;
-        n--;
-    }
+    in_text();
     all = 0;
 }
 
@@ -477,19 +492,54 @@ static int in_file(char *path)
     src_start();
     while (r == R_NO && (n = read(fd, b, RBUF)) > 0) {
         for (i = 0; i < n && b[i] != 0x1A; i++)
-            if (b[i] != '\r' && feed((unsigned char)b[i])) {
+            if (b[i] != '\r' && step((unsigned char)b[i])) {
                 r = R_YES;
                 break;
             }
-        if (r == R_NO && kbd_pending()) r = R_KEY;
+        if (!all && r == R_NO && kbd_pending()) r = R_KEY;
     }
     close(fd);
     return r == R_NO && wait && res[0] ? R_YES : r;
 }
 
+/* Longueur du repertoire de fname, \ compris */
+static int dirlen(char *fname)
+{
+    char *p;
+    int k = 0;
+
+    for (p = fname; *p; p++)
+        if (*p == '\\' || *p == '/' || *p == ':') k = (int)(p - fname) + 1;
+    return k;
+}
+
+/* Met dans path le nom complet du fichier inclus p */
+static void inc_path(char *p, char *fname, char *path)
+{
+    int k = 0;
+
+    if (*p != '\\' && *p != '/' && (!*p || p[1] != ':')) {
+        k = dirlen(fname);
+        memcpy(path, fname, k);
+    }
+    strcpy(path + k, p);
+}
+
+/* GLIDE.H devient GLIDE.C ; rend 0 si path n'a pas d'extension */
+static int to_c(char *path)
+{
+    char *p;
+
+    for (p = path + strlen(path); p > path && *p != '.' && *p != '\\'; p--)
+        ;
+    if (*p != '.') return 0;
+    strcpy(p, ".C");
+    return 1;
+}
+
 static int search(char *name, char *fname)
 {
-    char path[160], from[160], *p;      /* from : fichier du prototype */
+    char path[160], from[160];          /* from : fichier du prototype */
     struct ffblk f;
     int i, k, r;
 
@@ -497,17 +547,8 @@ static int search(char *name, char *fname)
     ninc = decl = defd = 0;
     res[0] = from[0] = 0;
     r = in_text();
-    for (k = 0, p = fname; *p; p++)
-        if (*p == '\\' || *p == '/' || *p == ':') k = (int)(p - fname) + 1;
-    memcpy(path, fname, k);
     for (i = 0; r == R_NO && i < ninc; i += strlen(inc + i) + 1) {
-        p = inc + i;
-        if (*p == '\\' || *p == '/' || (*p && p[1] == ':'))
-            strcpy(path, p);
-        else {
-            memcpy(path, fname, k);
-            strcpy(path + k, p);
-        }
+        inc_path(inc + i, fname, path);
         res[0] = 0;
         r = in_file(path);
         if (decl && !from[0]) strcpy(from, path);
@@ -515,13 +556,11 @@ static int search(char *name, char *fname)
     if (r != R_NO || !decl || defd) return r;
 
     /* GLIDE.H : on commence par GLIDE.C */
-    for (p = from + strlen(from); p > from && *p != '.' && *p != '\\'; p--)
-        ;
-    if (*p == '.') {
-        strcpy(p, ".C");
+    if (to_c(from)) {
         res[0] = 0;
         r = in_file(from);
     }
+    k = dirlen(fname);
     memcpy(path, fname, k);
     strcpy(path + k, "*.C");
     for (i = findfirst(path, &f, 0); r == R_NO && i == 0; i = findnext(&f)) {
@@ -576,4 +615,135 @@ char *doc_at(pos_t p, char *fname, int find)
         }
     }
     return dtext[0] ? dtext : (char *)0;
+}
+
+/* ----------------------------------------------- aller a la definition */
+
+/* Une fonction static d'un autre fichier n'est pas celle qu'on appelle */
+static void match(char *name, pos_t p, pos_t line)
+{
+    if (hdef || (stat && !here) || strcmp(name, want) != 0) return;
+    hdef = 1;
+    hpos = p;
+}
+
+/* Une ligne d'assembleur, qui commence en p : "_nom PROC", "nom PROC" ou
+   "_nom:" */
+static void asm_line(char *s, pos_t p)
+{
+    char *b = s, *e;
+    int u, n = strlen(want);
+
+    while (*s == ' ' || *s == '\t') s++;
+    u = *s == '_';
+    p += (int)(s - b);
+    s += u;
+    if (strnicmp(s, want, n) != 0 || syn_isid((unsigned char)s[n])) return;
+    for (e = s + n; *e == ' ' || *e == '\t'; e++)
+        ;
+    if ((u && *e == ':') ||
+            (strnicmp(e, "PROC", 4) == 0 && !syn_isid((unsigned char)e[4]))) {
+        hdef = 1;
+        hpos = p;
+    }
+}
+
+static void in_asm(char *path)
+{
+    char b[RBUF], t[80];
+    int fd, i, n, k = 0;
+    pos_t p = 0, start = 0;             /* debut de la ligne */
+
+    fd = open(path, O_RDONLY | O_BINARY);
+    if (fd < 0) return;
+    while (!hdef && (n = read(fd, b, RBUF)) > 0)
+        for (i = 0; i < n && !hdef; i++) {
+            if (b[i] == '\r') continue;
+            p++;
+            if (b[i] != '\n') {
+                if (k < sizeof(t) - 1) t[k++] = b[i];
+                continue;
+            }
+            t[k] = 0;
+            asm_line(t, start);
+            k = 0;
+            start = p;
+        }
+    close(fd);
+}
+
+/*
+ * Ou est definie la fonction dont le nom est sous p, ou finit en p ? Rend
+ * 1, le nom du fichier dans path (160 octets) et la position du nom dans
+ * *pos ; 2 : p y est deja ; 0 : on ne l'a pas trouvee.
+ */
+int doc_find(pos_t p, char *fname, char *path, pos_t *pos)
+{
+    static char *kind[2] = { "*.C", "*.ASM" };
+    char nm[NMAX], proto[160], cfile[160];
+    struct ffblk f;
+    pos_t L = BLEN(), start, pp = 0;
+    int i, j, k, n = 0;
+
+    if ((p >= L || !syn_isid(buf_at(p))) && p > 0) p--;
+    if (p >= L || !syn_isid(buf_at(p))) return 0;
+    while (p > 0 && syn_isid(buf_at(p - 1))) p--;
+    start = p;
+    for (; p < L && syn_isid(buf_at(p)); p++) {
+        if (n == NMAX - 1) return 0;
+        nm[n++] = (char)buf_at(p);
+    }
+    nm[n] = 0;
+    if (syn_iskw(nm) || (fname[0] && !syn_isc(fname))) return 0;
+
+    want = nm;
+    all = match;
+    ninc = hdef = hproto = 0;
+    res[0] = proto[0] = cfile[0] = 0;
+    here = 1;
+    in_text();
+    here = 0;
+    strcpy(path, fname);
+    if (hdef) {
+        all = 0;
+        *pos = hpos;
+        return hpos == start ? 2 : 1;
+    }
+    if (hproto) {
+        strcpy(proto, fname);
+        pp = ppos;
+    }
+    for (i = 0; !hdef && i < ninc; i += strlen(inc + i) + 1) {
+        inc_path(inc + i, fname, path);
+        in_file(path);
+        if (hproto && !proto[0]) {
+            strcpy(proto, path);
+            pp = ppos;
+        }
+    }
+    if (!hdef && proto[0]) {            /* GLIDE.H : d'abord GLIDE.C */
+        strcpy(cfile, proto);
+        if (to_c(cfile) && stricmp(cfile, fname) != 0) {
+            strcpy(path, cfile);
+            in_file(path);
+        }
+    }
+    k = dirlen(fname);
+    for (j = 0; j < 2 && !hdef; j++) {
+        memcpy(path, fname, k);
+        strcpy(path + k, kind[j]);
+        for (i = findfirst(path, &f, 0); !hdef && i == 0; i = findnext(&f)) {
+            strcpy(path + k, f.ff_name);
+            if (stricmp(path, fname) == 0 || stricmp(path, cfile) == 0) continue;
+            if (j) in_asm(path);
+            else in_file(path);
+        }
+    }
+    all = 0;
+    *pos = hpos;
+    if (hdef) return 1;
+    if (!proto[0]) return 0;
+    strcpy(path, proto);                /* a defaut, le prototype */
+    *pos = pp;
+    return strcmp(proto, fname) != 0 || pp != start;
 }

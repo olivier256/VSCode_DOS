@@ -80,7 +80,9 @@ static struct mitem m_search[] = {
     { T_I_REPL, T_H_REPL, C_REPLACE },
     { 0, 0, 0 },
     { T_I_GOTO, T_H_GOTO, C_GOTO },
-    { T_I_FUNC, T_H_FUNC, C_FUNC }
+    { T_I_FUNC, T_H_FUNC, C_FUNC },
+    { T_I_DEF, T_H_DEF, C_DEF },
+    { T_I_BACK, T_H_BACK, C_BACK }
 };
 
 static struct mitem m_prog[] = {
