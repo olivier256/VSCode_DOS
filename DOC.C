@@ -21,6 +21,9 @@
  * doc_find() cherche ou une fonction est definie, dans le meme ordre, puis
  * dans les .ASM du repertoire (nom PROC). A defaut, son prototype convient.
  *
+ * doc_uses() releve les appels d'une fonction (son nom, puis une parenthese)
+ * dans le document et dans les .C, .H et .ASM du repertoire.
+ *
  * Une touche interrompt la recherche d'un commentaire. Le dernier resultat est garde
  * tant que le texte ne change pas (buf_gen).
  */
@@ -188,6 +191,15 @@ static int stat;                    /* static, devant la fonction */
 static int here;                    /* on lit le document, pas un autre */
 static int hdef, hproto;            /* want : definition, prototype trouves */
 static pos_t hpos, ppos;            /* ...et ou */
+
+/* Pour doc_uses : */
+static void (*uses)(char *file, pos_t p, pos_t line, char *text) = 0;
+static char *ufile;                 /* nom du fichier lu, sans chemin */
+static int ustat;                   /* il definit sa propre want, static */
+static int upend;                   /* un appel sur cette ligne, en upos */
+static pos_t upos;
+static char ut[USEW];               /* debut de la ligne, sans l'indentation */
+static int un;
 static pos_t at, ln;                /* position et ligne en cours */
 static pos_t wat, wln;              /* ...du dernier mot */
 static char fnm[NMAX];              /* fonction vue, avant son { */
@@ -301,6 +313,12 @@ static int code(int c)
         have = init = 0;
         break;
     case '(':
+        /* hors de toute accolade, c'est un prototype ou la definition */
+        if (uses && hit && !upend && (depth || paren || init) &&
+                strcmp(w, want) == 0) {
+            upend = 1;
+            upos = wat;
+        }
         if (depth) break;
         if (all) {
             if (hit && !paren && !init && (!wait || kr)) {
@@ -445,11 +463,24 @@ static int feed(int c)
 #define R_YES   1
 #define R_KEY   2                   /* une touche attend : abandon */
 
+/* Fin d'une ligne, pour doc_uses */
+static void use_line(void)
+{
+    ut[un] = 0;
+    if (upend) uses(ufile, upos, ln, ut);
+    upend = un = 0;
+}
+
 /* Un caractere du source, en comptant positions et lignes */
 static int step(int c)
 {
     int r = feed(c);
 
+    if (uses) {
+        if (c == '\n') use_line();
+        else if (un < USEW - 1 && (un || (c != ' ' && c != '\t')))
+            ut[un++] = (char)(c == '\t' ? ' ' : c);
+    }
     at++;
     if (c == '\n') ln++;
     return r || (all && hdef);
@@ -648,11 +679,32 @@ static void asm_line(char *s, pos_t p)
     }
 }
 
+/* "call _nom", en p + quelque chose : ou est le nom ; -1 sinon */
+static int asm_call(char *s)
+{
+    static char *skip[] = { "near ptr ", "far ptr " };
+    char *b = s;
+    int i, n = strlen(want);
+
+    while (*s == ' ' || *s == '\t') s++;
+    if (strnicmp(s, "call", 4) == 0) s += 4;
+    else if (strnicmp(s, "invoke", 6) == 0) s += 6;
+    else return -1;
+    if (*s != ' ' && *s != '\t') return -1;
+    while (*s == ' ' || *s == '\t') s++;
+    for (i = 0; i < 2; i++)
+        if (strnicmp(s, skip[i], strlen(skip[i])) == 0) s += strlen(skip[i]);
+    while (*s == ' ' || *s == '\t') s++;
+    if (*s == '_') s++;
+    if (strnicmp(s, want, n) != 0 || syn_isid((unsigned char)s[n])) return -1;
+    return (int)(s - b);
+}
+
 static void in_asm(char *path)
 {
     char b[RBUF], t[80];
-    int fd, i, n, k = 0;
-    pos_t p = 0, start = 0;             /* debut de la ligne */
+    int fd, i, n, u, k = 0;
+    pos_t p = 0, start = 0, l = 1;      /* debut de la ligne ; son numero */
 
     fd = open(path, O_RDONLY | O_BINARY);
     if (fd < 0) return;
@@ -665,11 +717,42 @@ static void in_asm(char *path)
                 continue;
             }
             t[k] = 0;
-            asm_line(t, start);
+            if (!uses)
+                asm_line(t, start);
+            else if ((u = asm_call(t)) >= 0) {
+                for (k = 0; t[k] == ' ' || t[k] == '\t'; k++)
+                    ;
+                strncpy(ut, t + k, USEW - 1);
+                ut[USEW - 1] = 0;
+                for (k = 0; ut[k]; k++)
+                    if (ut[k] == '\t') ut[k] = ' ';
+                uses(ufile, start + u, l, ut);
+            }
             k = 0;
+            l++;
             start = p;
         }
     close(fd);
+}
+
+/* Met dans nm (NMAX octets) le nom de fonction sous p, ou qui finit en p,
+   et dans *start sa position ; rend 0 s'il n'y en a pas */
+static int name_at(pos_t p, char *fname, char *nm, pos_t *start)
+{
+    pos_t L = BLEN();
+    int n = 0;
+
+    if ((p >= L || !syn_isid(buf_at(p))) && p > 0) p--;
+    if (p >= L || !syn_isid(buf_at(p))) return 0;
+    while (p > 0 && syn_isid(buf_at(p - 1))) p--;
+    *start = p;
+    for (; p < L && syn_isid(buf_at(p)); p++) {
+        if (n == NMAX - 1) return 0;
+        nm[n++] = (char)buf_at(p);
+    }
+    nm[n] = 0;
+    return !syn_iskw(nm) && (nm[0] < '0' || nm[0] > '9') &&
+           (!fname[0] || syn_isc(fname));
 }
 
 /*
@@ -682,19 +765,10 @@ int doc_find(pos_t p, char *fname, char *path, pos_t *pos)
     static char *kind[2] = { "*.C", "*.ASM" };
     char nm[NMAX], proto[160], cfile[160];
     struct ffblk f;
-    pos_t L = BLEN(), start, pp = 0;
-    int i, j, k, n = 0;
+    pos_t start, pp = 0;
+    int i, j, k;
 
-    if ((p >= L || !syn_isid(buf_at(p))) && p > 0) p--;
-    if (p >= L || !syn_isid(buf_at(p))) return 0;
-    while (p > 0 && syn_isid(buf_at(p - 1))) p--;
-    start = p;
-    for (; p < L && syn_isid(buf_at(p)); p++) {
-        if (n == NMAX - 1) return 0;
-        nm[n++] = (char)buf_at(p);
-    }
-    nm[n] = 0;
-    if (syn_iskw(nm) || (fname[0] && !syn_isc(fname))) return 0;
+    if (!name_at(p, fname, nm, &start)) return 0;
 
     want = nm;
     all = match;
@@ -746,4 +820,62 @@ int doc_find(pos_t p, char *fname, char *path, pos_t *pos)
     strcpy(path, proto);                /* a defaut, le prototype */
     *pos = pp;
     return strcmp(proto, fname) != 0 || pp != start;
+}
+
+/* ------------------------------------------------------------- appels */
+
+static void own(char *name, pos_t p, pos_t line)
+{
+    if (stat && strcmp(name, want) == 0) ustat = 1;
+}
+
+/*
+ * Releve les appels de la fonction dont le nom est sous p ; ce nom va dans
+ * nm (32 octets). found recoit chaque ligne qui en contient un : fichier
+ * (sans chemin), position du nom, numero et debut de la ligne. drop(file)
+ * annule ceux d'un fichier qui a sa propre fonction static de ce nom.
+ * Rend 0 s'il n'y a pas de nom sous p.
+ */
+int doc_uses(pos_t p, char *fname, char *nm,
+             void (*found)(char *file, pos_t p, pos_t line, char *text),
+             void (*drop)(char *file))
+{
+    static char *kind[3] = { "*.C", "*.H", "*.ASM" };
+    char path[160];
+    struct ffblk f;
+    pos_t start;
+    int i, j, k;
+
+    if (!name_at(p, fname, nm, &start)) return 0;
+    want = nm;
+    all = own;
+    uses = found;
+    ninc = hdef = hproto = 0;
+    res[0] = 0;
+    k = dirlen(fname);
+
+    ufile = fname + k;
+    ustat = upend = un = 0;
+    in_text();
+    use_line();
+    for (j = 0; j < 3 && !ustat; j++) {     /* static : ce fichier suffit */
+        memcpy(path, fname, k);
+        strcpy(path + k, kind[j]);
+        for (i = findfirst(path, &f, 0); i == 0; i = findnext(&f)) {
+            strcpy(path + k, f.ff_name);
+            if (stricmp(path, fname) == 0) continue;
+            ufile = f.ff_name;
+            if (j == 2) {
+                in_asm(path);
+                continue;
+            }
+            in_file(path);
+            use_line();
+            if (ustat) drop(ufile);
+            ustat = 0;
+        }
+    }
+    all = 0;
+    uses = 0;
+    return 1;
 }

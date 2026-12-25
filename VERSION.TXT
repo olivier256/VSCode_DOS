@@ -2,6 +2,9 @@ Version
 =======
 (de la plus r‚cente … la plus ancienne)
 
+0.19.0	- Maj+F12 : liste des appels de la fonction sous le curseur, dans les
+	  .C, .H et .ASM du repertoire
+
 0.18.0	- F12 : aller a la definition de la fonction sous le curseur (.C, .H et
 	  .ASM du repertoire)
 	- Alt+Gauche : revenir ou l'on etait avant F12, Ctrl+G ou Maj+Ctrl+O

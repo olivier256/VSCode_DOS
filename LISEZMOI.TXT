@@ -190,7 +190,7 @@ commandes indisponibles (Copier sans selection...) sont grisees.
   Recherche  Chercher Ctrl+F, Poursuivre la recherche F3,
              Remplacer Ctrl+H, Aller a la ligne Ctrl+G,
              Aller a la fonction Maj+Ctrl+O, Aller a la definition F12,
-             Revenir Alt+Gauche
+             Aller aux appels Maj+F12, Revenir Alt+Gauche
   Programme  Compiler F9, Tout recompiler, Executer Ctrl+F9, Erreur suivante
              F8, Erreur precedente Maj+F8
   Aide       Clavier F1 (liste des raccourcis), A propos de Ctrl+P
@@ -207,8 +207,14 @@ dans le fichier, dans les .H qu'il inclut avec des guillemets, dans le .C du
 meme nom que le .H qui la declare, puis dans les autres .C et les .ASM du
 repertoire (nom PROC, avec ou sans _ devant). A defaut, F12 va au prototype.
 Les autres fichiers sont lus sur le disque, tels qu'ils ont ete enregistres.
-Revenir (Alt+Gauche) ramene ou l'on etait avant F12, Aller a la ligne ou Aller
-a la fonction. Les 8 derniers endroits sont retenus.
+Aller aux appels (Maj+F12) liste les lignes ou la fonction sous le curseur est
+appelee : son nom suivi d'une parenthese, dans les .C et les .H du repertoire,
+ou CALL et INVOKE dans les .ASM. Ce que l'on tape filtre la liste, par nom de
+fichier ou par texte. Pour une fonction static, seul son fichier compte. Les
+appels ecrits dans un #define ne sont pas vus, ni une fonction donnee en
+parametre sans etre appelee.
+Revenir (Alt+Gauche) ramene ou l'on etait avant F12, Maj+F12, Aller a la ligne
+ou Aller a la fonction. Les 8 derniers endroits sont retenus.
 
 En revenant a un fichier, on retrouve le curseur et l'ecran la ou on les avait
 laisses. Les 32 derniers fichiers sont retenus ; en quittant, CODE les ecrit
@@ -224,6 +230,7 @@ Ctrl+Debut / Ctrl+Fin                  debut / fin du texte
 Ctrl+G                                 aller a une ligne (numero)
 Maj+Ctrl+O                             aller a une fonction du fichier
 F12                                    aller a la definition de la fonction
+Maj+F12                                liste des appels de la fonction
 Alt+Gauche                             revenir ou l'on etait
 Maj + deplacement                      selection
 Ctrl+A                                 tout selectionner

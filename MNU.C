@@ -82,6 +82,7 @@ static struct mitem m_search[] = {
     { T_I_GOTO, T_H_GOTO, C_GOTO },
     { T_I_FUNC, T_H_FUNC, C_FUNC },
     { T_I_DEF, T_H_DEF, C_DEF },
+    { T_I_USES, T_H_USES, C_USES },
     { T_I_BACK, T_H_BACK, C_BACK }
 };
 

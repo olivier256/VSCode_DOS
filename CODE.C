@@ -1873,6 +1873,34 @@ static void goto_file(char *nm, pos_t line)
     pfocus = 0;
 }
 
+/* Boite des appels de la fonction sous le curseur */
+static void do_uses(void)
+{
+    struct jump j;
+    char path[96], nm[81], *q;
+    pos_t p;
+    int r, k = 0;
+
+    say(T(T_SEARCHING), 0);
+    render();
+    msg = 0;
+    strcpy(path, fname);
+    for (q = path; *q; q++)
+        if (*q == '\\' || *q == ':') k = (int)(q - path) + 1;
+    r = use_box(cur, fname, curpara, path + k, &p);
+    render();
+    if (r < 0) say(T(r == -1 ? T_NOUSE : T_NOMEM), r != -1);
+    if (r != 1) return;
+    where_am_i(&j);
+    if (strcmp(path, fname) != 0) {
+        if (strlen(path) > 80) return;
+        fdl_full(path, nm);
+        if (!open_other(nm)) return;
+    }
+    jump_from(&j);
+    goto_pos(p < BLEN() ? p : BLEN());
+}
+
 /* Va a la definition de la fonction sous le curseur */
 static void do_def(void)
 {
@@ -2267,6 +2295,7 @@ static void handle(int k, int shift)
     case C_GOTO:     do_goto(); break;
     case C_FUNC:     do_func(); break;
     case C_DEF:      do_def(); break;
+    case C_USES:     do_uses(); break;
     case C_BACK:     do_back(); break;
     case C_KEYS:     keys_box(); break;
     case C_ABOUT:    about_box(); break;

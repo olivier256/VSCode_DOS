@@ -36,7 +36,7 @@ engine and the look of EDIT (MS-DOS 6.22).
 - **Go to function**: Shift+Ctrl+O lists the functions of the file; type part of
   a name to filter the list.
 - **Go to definition**: F12 finds a function in the `.C`, `.H` and `.ASM` files of
-  the directory. Alt+Left goes back.
+  the directory, and Shift+F12 lists its calls. Alt+Left goes back.
 - **Last position**: when you come back to a file, the cursor is where you left
   it, even after quitting (`CODE.POS`).
 - **Zoom**: 25, 28, 30, 34 or 50 lines on a VGA card, changed with Ctrl+- and
@@ -89,6 +89,7 @@ To add a language, copy `LOCALE.EN` to `LOCALE.xx`, translate it and set
 | Ctrl+G | Go to line |
 | Shift+Ctrl+O | Go to a function of the file |
 | F12 | Go to the definition of the function under the cursor |
+| Shift+F12 | List the calls to this function |
 | Alt+Left | Go back |
 | Ctrl+F / F3 / Ctrl+H | Find / find next / replace |
 | Ctrl+Z / Ctrl+Y | Undo / redo |

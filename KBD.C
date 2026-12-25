@@ -261,6 +261,7 @@ static struct kmap kmap[] = {
     { K_CTRLH,   C_REPLACE },
     { K_F3,      C_FINDNEXT},
     { K_F12,     C_DEF     },
+    { K_SF12,    C_USES    },
     { K_ALEFT,   C_BACK    },
     { K_F1,      C_KEYS    },
     { K_F9,      C_BUILD   },
