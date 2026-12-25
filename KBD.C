@@ -181,7 +181,9 @@ int kbd_get(int *shift)
         return K_CTRLH;
     if (asc == 10 && scan != 0x1C && scan != 0xE0)  /* et non Ctrl+Entree */
         return K_CTRLJ;
-    if (asc == 13 && scan == 0x32 && *shift)        /* et non Entree */
+    /* Maj+Ctrl+M, et non Entree. La place du M depend du clavier : code 32h
+       en QWERTY, 27h en AZERTY */
+    if (asc == 13 && scan != 0x1C && scan != 0xE0 && *shift)
         return K_CTRLM;
     return asc;
 }
