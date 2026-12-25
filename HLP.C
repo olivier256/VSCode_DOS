@@ -301,7 +301,6 @@ int hlp_box(char *code)
         c[0].col = 2;
         c[0].w = d.w - 4;
         c[0].h = nl + 2 < SROWS - 8 ? nl + 2 : SROWS - 8;
-        if (c[0].h < 5) c[0].h = 5;     /* place de la barre */
         c[0].n = nl;
         c[0].cols = 1;
         c[0].ro = 1;

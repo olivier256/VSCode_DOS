@@ -311,9 +311,10 @@ static void draw_ctl(struct dctl *c, int focus, int *cr, int *cc)
             }
         if (c->cols > 1)
             sbar(r + c->h - 2, col + 1, c->w - 2, 1, (long)c->val, (long)c->n - 1);
-        else if (c->ro)
-            sbar(r + 1, col + c->w - 2, c->h - 2, 0, (long)c->top, (long)(c->n - nr));
-        else
+        else if (c->ro) {
+            if (c->n > nr)              /* sinon, on voit tout */
+                sbar(r + 1, col + c->w - 2, c->h - 2, 0, (long)c->top, (long)(c->n - nr));
+        } else
             sbar(r + 1, col + c->w - 2, c->h - 2, 0, (long)c->val, (long)c->n - 1);
         if (focus == 1 && (c->ro || c->n == 0)) {
             *cr = r + 1;

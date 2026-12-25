@@ -2,6 +2,8 @@ Version
 =======
 (de la plus r‚cente … la plus ancienne)
 
+0.16.1	- fiche d'aide : pas de barre de defilement quand tout est visible
+
 0.16.0	- panneau Problemes (Maj+Ctrl+M) : les erreurs et les avertissements,
 	  un par ligne. Ceux d'un source qui n'a pas ete recompile sont gardes
 	- F1 sur un message du panneau : sa fiche, lue dans les fichiers d'aide
