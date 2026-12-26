@@ -98,7 +98,7 @@ To add a language, copy `LOCALE.EN` to `LOCALE.xx`, translate it and set
 | Ctrl+Z / Ctrl+Y | Undo / redo |
 | Ctrl+N / Ctrl+O / Ctrl+S | New / open / save |
 | Ctrl+Q | Quit |
-| Alt or F10 | Menu bar |
+| Alt (left) or F10 | Menu bar |
 | F1 | Full list of shortcuts |
 
 An emulator or virtual machine may keep some key combinations for itself. Every

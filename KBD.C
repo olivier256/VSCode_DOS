@@ -118,6 +118,10 @@ void kbd_idle(void)
  * s'ouvre : ce n'est pas un nouvel appui, et le relacher ne doit pas
  * refermer le menu. alt_held le note ; il faut d'abord relacher Alt
  * pour qu'un nouvel appui puisse armer.
+ *
+ * AltGr (Alt de droite : 0040:0096, bit 3) n'arme jamais. Il sert a taper
+ * des caracteres, et une touche morte comme AltGr+N (~ sur un clavier de
+ * Mac) ne met rien dans le tampon : on croirait qu'Alt a ete presse seul.
  */
 static int alt_arm = 0;
 static int alt_held = 0;            /* Alt deja enfonce lors de la derniere touche lue */
@@ -127,6 +131,10 @@ int kbd_alttap(void)
     int f = *(unsigned char far *)MK_FP(0x40, 0x17) & 0x0F;
 
     if (f & 0x08) {                     /* Alt enfonce */
+        if (kbd_enh && (*(unsigned char far *)MK_FP(0x40, 0x96) & 0x08)) {
+            alt_arm = 0;
+            alt_held = 1;
+        }
         if (!alt_held)
             alt_arm = (f == 0x08) && (alt_arm || !kbd_pending());
         return 0;

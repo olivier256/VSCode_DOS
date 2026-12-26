@@ -173,7 +173,7 @@ demande un clavier etendu (101/102 touches). Tout est aussi dans les menus.
 
 Menus
 -----
-Alt (appuye puis relache seul) ou F10 active la barre de menus ; Alt+F,
+Alt de gauche (presse seul) ou F10 active la barre de menus ; Alt+F,
 Alt+E, Alt+H, Alt+R, Alt+P, Alt+A ouvrent directement Fichier, Edition,
 Affichage, Recherche, Programme, Aide.
 Fleches pour choisir, Entree ou la lettre en blanc pour executer, Echap
