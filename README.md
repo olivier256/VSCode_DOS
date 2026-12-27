@@ -1,59 +1,24 @@
 # CODE: a "VS Code" for MS-DOS
 
-CODE is a C source editor for real-mode, 16-bit MS-DOS, written in C
-with **Microsoft C 6.0**. It builds and runs your programs with Microsoft or
-Borland compilers without leaving the editor, and uses VS Code's keyboard shortcuts. It is based on
+CODE is a C source editor for real-mode, 16-bit MS-DOS. It looks like EDIT, uses
+VS Code's keyboard shortcuts, and builds and runs your programs with Microsoft
+or Borland compilers without leaving the editor.
+
+![Build errors in the Problems panel, with the current function kept at the top](docs/CODE_english.png)
+
+It is written in C with Microsoft C 6.0, and compiles itself. It is based on
 [ED](https://github.com/olivier256/ED) 5.0.2, from which it keeps the text
 engine and the look of EDIT (MS-DOS 6.22).
 
-![CODE showing build errors in the Output panel](docs/CODE_english.png)
-
-## Features
-
-- **Lines never wrap**: each line of text takes one screen row, and the view
-  scrolls sideways.
-- **C syntax highlighting** in `.C` and `.H` files: keywords, preprocessor
-  directives, strings, numbers and comments, including multi-line ones.
-- **Line numbers**, with the line and column in the status bar.
-- **Whole-line editing**: move, copy, delete, indent and outdent lines or
-  blocks.
-- **Auto-indent**: Enter keeps the indentation of the previous line and, right
-  after a `{`, adds the closing brace. Tabs are real tabs, shown 4 columns wide.
-- **Build and run**: compiler messages and program output appear live in a panel
-  at the bottom of the screen, where you can also type what the program asks for.
-  F8 jumps from error to error. Programs that use graphics or `conio` get the
-  whole screen.
-- **Function comments**: rest the cursor on a function call, and the status bar
-  shows the start of the function's comment: its Doxygen `@brief`, or its first
-  sentence. It is looked up in the open file, in the headers included with
-  quotes, then in the `.C` files of the directory.
-- **Terminal**: F6 opens the real DOS command prompt in the same panel, in the
-  file's directory. F6 again returns to the editor, Alt+Enter switches to full
-  screen and `EXIT` closes it. The file is not saved first.
-- **Problems**: errors and warnings, one per line. Warnings from files that were
-  not recompiled stay in the list. F1 explains a message, using the help files of
-  Microsoft C and MASM (`HELPFILES`).
-- **Sticky Scroll**: the first line of the current function stays at the top of
-  the text when it scrolls off the screen. View > Toggle Sticky Scroll turns it
-  off.
-- **Go to function**: Shift+Ctrl+O lists the functions of the file; type part of
-  a name to filter the list.
-- **Go to definition**: F12 finds a function in the `.C`, `.H` and `.ASM` files of
-  the directory, and Shift+F12 lists its calls. Alt+Left goes back.
-- **Last position**: when you come back to a file, the cursor is where you left
-  it, even after quitting (`CODE.POS`).
-- **Zoom**: 25, 28, 30, 34 or 50 lines on a VGA card, changed with Ctrl+- and
-  Shift+Ctrl+- and remembered in `CODE.CFG`.
-- **English and French interface**, and more languages by translating one text
-  file.
-- **From ED**: EDIT-style menus and dialogs, find and replace, multi-level undo
-  and redo, verified saves, automatic backup, and large files in EMS memory.
-
-![The terminal in the panel](docs/CODE_terminal.png)
-
 ## Getting started
 
-Copy `CODE.EXE`, `CODE.CFG`, `LOCALE.EN` and `LOCALE.FR` to the same directory.
+1. Download the latest ZIP from the
+   [releases page](https://github.com/olivier256/VSCode_DOS/releases/latest).
+2. Unzip it into a directory on your DOS machine.
+3. Run `CODE [file]`. `CODE /?` shows the syntax.
+
+F1 lists the keyboard shortcuts, and every command is in the menus.
+
 The interface is in English by default. For French, change this line in
 `CODE.CFG`:
 
@@ -61,15 +26,58 @@ The interface is in English by default. For French, change this line in
 locale=FR
 ```
 
-Then run:
-
-```
-CODE [file]
-CODE /?
-```
-
 To add a language, copy `LOCALE.EN` to `LOCALE.xx`, translate it and set
 `locale=xx`. Nothing needs to be recompiled.
+
+## Features
+
+### Writing code
+
+- **C syntax highlighting** in `.C` and `.H` files, and line numbers.
+- **Lines never wrap**: the view scrolls sideways.
+- **Whole-line editing**: move, copy, delete, indent and outdent lines or
+  blocks.
+- **Auto-indent**: Enter keeps the indentation of the previous line and, right
+  after a `{`, adds the closing brace. Tabs are real tabs, shown 4 columns wide.
+- **Sticky Scroll**: the first line of the current function stays at the top of
+  the text when it scrolls off the screen. View > Toggle Sticky Scroll turns it
+  off.
+- **From ED**: find and replace, multi-level undo and redo, verified saves,
+  automatic backup, and large files in EMS memory.
+
+### Finding your way
+
+- **Go to definition**: F12 finds the function under the cursor in the `.C`, `.H`
+  and `.ASM` files of the directory. Alt+Left goes back.
+- **Find the calls**: Shift+F12 lists every call to this function.
+- **Go to function**: Shift+Ctrl+O lists the functions of the file; type part of
+  a name to filter the list.
+- **Function comments**: rest the cursor on a function call, and the status bar
+  shows the start of the function's comment: its Doxygen `@brief`, or its first
+  sentence. It is looked up in the open file, in the headers included with
+  quotes, then in the `.C` files of the directory.
+- **Last position**: when you come back to a file, the cursor is where you left
+  it, even after quitting.
+
+![The calls to a function](docs/CODE_calls.png)
+
+### Building and running
+
+- **Build and run**: F9 builds, Ctrl+F9 runs. Compiler messages and program output
+  appear live in a panel at the bottom of the screen, where you can also type
+  what the program asks for. Programs that use graphics or `conio` get the whole
+  screen.
+- **Problems**: errors and warnings, one per line, and F8 jumps from one to the
+  next. Warnings from files that were not recompiled stay in the list.
+- **Message help**: F1 on a message in the panel explains it, using the help
+  files of Microsoft C and MASM (`HELPFILES`).
+- **Terminal**: F6 opens the real DOS command prompt in the same panel, in the
+  file's directory. F6 again returns to the editor, Alt+Enter switches to full
+  screen and `EXIT` closes it. The file is not saved first.
+- **Zoom**: 25, 28, 30, 34 or 50 lines on a VGA card, with Ctrl+- and
+  Shift+Ctrl+-.
+
+![The terminal in the panel](docs/CODE_terminal.png)
 
 ## Keyboard shortcuts
 
@@ -133,6 +141,16 @@ program runs in the Output panel. If it sets a video mode or uses `conio`, it ge
 the whole screen. A program that writes to video memory without ever calling the
 BIOS cannot be detected: it draws over CODE, which repaints its screen afterwards.
 
+## Limitations
+
+- No mouse support.
+- One file at a time.
+- Only Borland and Microsoft error messages are recognized.
+- Sticky Scroll covers the first 512 functions of a file.
+- The manual, the change history and `KEYS.EXE` are in French.
+
+CODE is tested with MS-DOS 6.22 on an emulated 486 (86Box), and in DOSBox.
+
 ## Compiling CODE
 
 You need Microsoft C 6.0 with its medium model library for the 8087
@@ -159,7 +177,7 @@ The sources use CRLF line endings and code page 850, as under DOS.
 | `BUF.C` | Text storage in 16 KB blocks (EMS or conventional memory) |
 | `LAY.C` | Line display and column computation |
 | `SYN.C` | C syntax highlighting |
-| `DOC.C` | Comment of the function under the cursor |
+| `DOC.C` | Finds functions: comments, definitions, calls |
 | `SCR.C` | Direct writes to video memory |
 | `KBD.C` | Keyboard (BIOS), HLT while idle, shortcut table |
 | `MNU.C` | Menu bar and drop-down menus |
@@ -176,11 +194,11 @@ The sources use CRLF line endings and code page 850, as under DOS.
 | `LOC_EN.C` | English texts built into the program |
 | `LOCALE.EN`, `LOCALE.FR` | Language files |
 | `CFG.C`, `CODE.CFG` | Settings |
-| `FUN.C` | Go to function |
+| `FUN.C` | Function list, definition and calls |
 | `STK.C` | Sticky Scroll |
 | `POS.C` | Last position in each file |
 | `MSC.C`, `MSC.H` | DOS functions missing from Microsoft C |
-| `KEYS.C` | `KEYS.EXE`: shows the keys DOS receives |
+| `KEYS.C` | `KEYS.EXE`: shows the keys DOS receives (`nmk KEYS.EXE`) |
 | `TEST.C` | Engine test bench (`MAKETEST.BAT`) |
 
 ## Linux test bench
