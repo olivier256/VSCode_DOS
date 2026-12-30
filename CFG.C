@@ -108,7 +108,8 @@ int cfg_next(char **name, char **val)
 /* Meme nom, sans tenir compte de la casse ? */
 static int same(char *p, char *q)
 {
-    while (*p && toupper(*p) == toupper(*q)) p++, q++;
+    while (*p && toupper((unsigned char)*p) == toupper((unsigned char)*q))
+        p++, q++;
     return !*p && !*q;
 }
 

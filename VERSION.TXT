@@ -2,6 +2,11 @@ Version
 =======
 (de la plus r‚cente … la plus ancienne)
 
+0.20.2	- boite Ouvrir : Entree sur le premier fichier de la liste, ou le seul,
+	  ne faisait rien
+	- boites de dialogue : Espace dans une liste vaut Entree
+	- toupper() sur un caractere accentue lisait hors de sa table
+
 0.20.1	- AltGr ne donne plus acces aux menus : les touches mortes qui passent par
 	  lui, comme ~ (Option droite + N, puis espace) avec FRMAC.SYS, marchent
 

@@ -13,7 +13,7 @@ engine and the look of EDIT (MS-DOS 6.22).
 ## Getting started
 
 1. Download the latest ZIP from the
-   [releases page](https://github.com/olivier256/VSCode_DOS/releases/latest).
+   [releases page](https://github.com/olivier256/CODE/releases/latest).
 2. Unzip it into a directory on your DOS machine.
 3. Run `CODE [file]`. `CODE /?` shows the syntax.
 

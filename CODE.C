@@ -2388,7 +2388,8 @@ int main(int argc, char *argv[])
     }
     kbd_init();
     if (cfg_get("lines", lang, sizeof(lang))) scr_h = height_ok(atoi(lang));
-    if (cfg_get("sticky", lang, sizeof(lang))) stk_on = toupper(lang[1]) != 'F';
+    if (cfg_get("sticky", lang, sizeof(lang)))
+        stk_on = toupper((unsigned char)lang[1]) != 'F';
     stk_init();
     if (!scr_init()) {
         puts(T(T_LOWMEM));

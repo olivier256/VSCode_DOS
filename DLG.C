@@ -26,7 +26,7 @@
  *   Tab / Maj+Tab : element suivant / precedent. Entree : bouton
  *   actif, sinon bouton par defaut. Echap : bouton Annuler.
  *   Sur un bouton ou une case, les fleches passent a l'element voisin,
- *   Espace actionne. Alt+lettre d'acces actionne un bouton, d'ou qu'on
+ *   Espace actionne. Sur une liste, Espace vaut Entree. Alt+lettre d'acces actionne un bouton, d'ou qu'on
  *   soit. Les boutons sont places automatiquement sur la
  *   rangee qui suit le trait (d->sep), a intervalles reguliers.
  *   Une liste a choix dont get est rempli est pilotee par le champ de saisie : elle
@@ -517,6 +517,8 @@ int dlg_run(struct dlg *d)
 
         if (k == K_ESC)
             return d->cancel;
+        if (k == ' ' && c->type == DC_LIST && !c->ro)
+            k = K_ENTER;                /* Espace sur une liste : comme Entree */
         if (k == K_TAB) { next_focus(d, 1); continue; }
         if (k == K_STAB) { next_focus(d, -1); continue; }
         if (k == K_ENTER) {

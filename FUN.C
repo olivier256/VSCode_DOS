@@ -80,7 +80,8 @@ static int where(char far *f, char *s)
     int i, j;
 
     for (i = 0; ; i++) {
-        for (j = 0; s[j] && toupper(f[i + j]) == toupper(s[j]); j++)
+        for (j = 0; s[j] && toupper((unsigned char)f[i + j]) ==
+                            toupper((unsigned char)s[j]); j++)
             ;
         if (!s[j]) return i;
         if (!f[i]) return -1;
