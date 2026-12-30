@@ -263,7 +263,7 @@ static void check_misc(void)
 
     a = rnd((unsigned)(rlen / 4 + 1)) * 4L;
     if (a > rlen) a = rlen;
-    b = a + rnd(40000L);
+    b = a + rnd(40000U);
     if (b > rlen) b = rlen;
     for (i = a; i < b; i++) if (*FARL(rseg, i) == '\n') k++;
     if (buf_count(a, b, '\n') != k) fail("buf_count", a, b);
