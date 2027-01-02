@@ -30,12 +30,14 @@ Edition de sources
   propres aux compilateurs du DOS) en blanc, directives # en magenta, chaines et
   caracteres en jaune, nombres en vert, commentaires en cyan. Un document
   sans nom n'est colore qu'une fois enregistre en .C ou .H.
-- Tab insere une vraie tabulation, affichee sur 4 colonnes (TABW dans
-  CODE.H). TYPE et EDIT, eux, les montrent sur 8 colonnes.
+- Tab insere une vraie tabulation, affichee sur 4 colonnes par defaut
+  (tabs= dans CODE.CFG, de 2 a 8 ; voir la section Tabulations). TYPE et
+  EDIT, eux, les montrent sur 8 colonnes.
 - Tab sur une selection de plusieurs lignes (ou d'une ligne entiere)
   l'indente ; Maj+Tab desindente le bloc, ou la ligne du curseur sans
-  selection : une tabulation, ou jusqu'a 4 espaces. Une selection a
-  l'interieur d'une ligne est remplacee par la tabulation.
+  selection : une tabulation, ou jusqu'a la largeur d'un taquet en
+  espaces. Une selection a l'interieur d'une ligne est remplacee par la
+  tabulation.
 - Entree reprend l'indentation de la ligne precedente. Juste apres une
   accolade ouvrante, elle indente d'un cran de plus et ajoute l'accolade
   fermante dessous si elle manque (fichiers .C et .H, ou sans nom).
@@ -162,6 +164,14 @@ Il faut une carte VGA en couleurs ; sinon, l'ecran reste a 25 lignes. Le choix
 est ecrit dans CODE.CFG (lines=), sans toucher au reste du fichier.
 Le terminal en plein ecran a autant de lignes que l'editeur. Un programme qui
 prend tout l'ecran retrouve 25 lignes, et le DOS aussi quand on quitte CODE.
+
+
+Tabulations
+-----------
+Les tabulations font 4 colonnes par defaut. La ligne tabs= de CODE.CFG change
+cette largeur, de 2 a 8 ; toute autre valeur, ou pas de ligne, garde 4. CODE
+la lit au demarrage ; l'indentation des lignes, le retour arriere dans une
+indentation d'espaces et Maj+Tab la suivent.
 
 
 Touches qui n'arrivent pas

@@ -5,9 +5,9 @@
  * moteur et l'ergonomie. Les lignes ne sont jamais coupees : l'affichage
  * defile de cote.
  *
- * Limites : environ 500ko en m‚moire conventionnelle,
- *           4Mo en m‚moire pagin‚e (HIMEM.SYS /NUMHANDLES=128)
- *           Prevoir environ trois fois la taille du texte en m‚moire
+ * Limites : environ 500ko en mï¿½moire conventionnelle,
+ *           4Mo en mï¿½moire paginï¿½e (HIMEM.SYS /NUMHANDLES=128)
+ *           Prevoir environ trois fois la taille du texte en mï¿½moire
  *
  * Compilation (Microsoft C 6.0, modele medium) : voir MAKEFILE
  * Usage : CODE [fichier]
@@ -628,7 +628,7 @@ static void type_bksp(void)
     for (p = r; p < cur && buf_at(p) == ' '; p++)
         ;
     if (p == cur && cur > r)
-        n = (int)((cur - r - 1) % TABW) + 1;
+        n = (int)((cur - r - 1) % lay_tab) + 1;
     while (n-- > 0)
         bksp_char();
 }
@@ -1582,7 +1582,7 @@ static int lead(pos_t r)
 {
     int n = 0, c;
 
-    while (n < TABW && r + n < BLEN()) {
+    while (n < lay_tab && r + n < BLEN()) {
         c = buf_at(r + n);
         if (c == '\t') return n + 1;
         if (c != ' ') break;
@@ -2390,6 +2390,10 @@ int main(int argc, char *argv[])
     if (cfg_get("lines", lang, sizeof(lang))) scr_h = height_ok(atoi(lang));
     if (cfg_get("sticky", lang, sizeof(lang)))
         stk_on = toupper((unsigned char)lang[1]) != 'F';
+    if (cfg_get("tabs", lang, sizeof(lang))) {
+        i = atoi(lang);
+        if (i >= 2 && i <= 8) lay_tab = i;
+    }
     stk_init();
     if (!scr_init()) {
         puts(T(T_LOWMEM));

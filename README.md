@@ -38,7 +38,8 @@ To add a language, copy `LOCALE.EN` to `LOCALE.xx`, translate it and set
 - **Whole-line editing**: move, copy, delete, indent and outdent lines or
   blocks.
 - **Auto-indent**: Enter keeps the indentation of the previous line and, right
-  after a `{`, adds the closing brace. Tabs are real tabs, shown 4 columns wide.
+  after a `{`, adds the closing brace. Tabs are real tabs, 4 columns wide by
+default (`tabs=` in `CODE.CFG`, from 2 to 8).
 - **Sticky Scroll**: the first line of the current function stays at the top of
   the text when it scrolls off the screen. View > Toggle Sticky Scroll turns it
   off.

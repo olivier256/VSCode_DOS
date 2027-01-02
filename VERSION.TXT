@@ -1,6 +1,11 @@
 Version
 =======
-(de la plus r‚cente … la plus ancienne)
+(de la plus rï¿½cente ï¿½ la plus ancienne)
+
+0.21.0	- reglage tabs= dans CODE.CFG : largeur des tabulations, de 2 a 8
+	  (4 si la valeur est absente ou hors limites) ; l'affichage,
+	  l'indentation, Maj+Tab et le retour arriere dans une indentation
+	  d'espaces la suivent
 
 0.20.2	- boite Ouvrir : Entree sur le premier fichier de la liste, ou le seul,
 	  ne faisait rien
